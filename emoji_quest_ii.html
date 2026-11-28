@@ -1,0 +1,3048 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EMOJI QUEST II ～悪霊の神々～</title>
+  <style>
+    /* ==========================================================================
+       レトロRPG（ドラクエ2風）スタイル＆1画面コンパクトレイアウト
+       ========================================================================== */
+    :root {
+      --bg-void: #000000;
+      --win-bg: #05070d;
+      --win-border: #ffffff;
+      --text-main: #ffffff;
+      --text-warn: #ffd43b;
+      --text-danger: #ff4d4d;
+      --text-dead: #ff5555;
+      --accent-gold: #ffd700;
+      --accent-cyan: #4dabf7;
+      --pad-bg: #161b26;
+      --pad-btn: #252d3d;
+      --pad-btn-active: #3b4761;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", "Hiragino Kaku Gothic ProN", monospace, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px;
+    }
+
+    /* ゲーム機本体フレーム */
+    .game-shell {
+      width: 100%;
+      max-width: 560px;
+      height: 100%;
+      max-height: 760px;
+      background: #080a10;
+      border: 2px solid #2b3245;
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.95);
+    }
+
+    /* ドラクエ伝統の黒背景＋白い二重線風角丸ウィンドウ */
+    .dq-window {
+      background-color: var(--win-bg);
+      border: 3px solid var(--win-border);
+      border-radius: 8px;
+      box-shadow:
+        inset 0 0 0 2px #000000,
+        0 0 0 1px #000000;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       最上部情報バー（現在地・ゴールド・サウンド切替）
+       ========================================================================== */
+    .top-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .location-badge {
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gold-display {
+      color: var(--accent-gold);
+      font-family: "Courier New", monospace;
+      font-weight: 900;
+    }
+
+    .sound-toggle {
+      background: #141926;
+      color: #fff;
+      border: 1.5px solid #fff;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sound-toggle:active {
+      transform: scale(0.95);
+    }
+
+    /* ==========================================================================
+       上部：パーティ3人ステータスウィンドウ（横3列）
+       ========================================================================== */
+    .party-status-grid {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .member-card {
+      padding: 4px 6px;
+      font-size: 0.74rem;
+      line-height: 1.25;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .member-card.empty-slot {
+      opacity: 0.35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #777;
+      font-size: 0.7rem;
+    }
+
+    .member-card.status-warn {
+      color: var(--text-warn);
+      border-color: var(--text-warn);
+    }
+
+    .member-card.status-danger {
+      color: var(--text-danger);
+      border-color: var(--text-danger);
+    }
+
+    .member-card.status-dead {
+      color: var(--text-dead);
+      border-color: var(--text-dead);
+    }
+
+    .member-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+      padding-bottom: 1px;
+      margin-bottom: 2px;
+      font-weight: 800;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: "Courier New", Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    /* ==========================================================================
+       中央：メインゲームキャンバス＆オーバーレイウィンドウ
+       ========================================================================== */
+    .viewport-wrapper {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #000;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* オーバーレイ共通（タイトル・メニュー・ショップ・選択肢・バトルコマンド） */
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px;
+      z-index: 10;
+    }
+
+    .interactive-box {
+      pointer-events: auto;
+    }
+
+    /* タイトル画面 */
+    .title-screen {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, #0d1630 0%, #000000 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .title-emblem {
+      font-size: 2.3rem;
+      letter-spacing: 0.2em;
+      filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.7));
+    }
+
+    .title-main {
+      font-size: clamp(1.3rem, 5vw, 1.85rem);
+      font-weight: 900;
+      color: var(--accent-gold);
+      text-shadow: 0 3px 0 #7a3e00, 0 0 15px rgba(255, 215, 0, 0.5);
+      letter-spacing: 0.06em;
+    }
+
+    .title-sub {
+      font-size: 0.9rem;
+      color: #a5d8ff;
+      letter-spacing: 0.15em;
+      margin-top: -6px;
+    }
+
+    .title-menu-box {
+      padding: 10px 18px;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-option {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: left;
+      padding: 5px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 4px;
+    }
+
+    .menu-option:hover, .menu-option.selected {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--accent-gold);
+    }
+
+    .menu-option.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .cursor-arrow {
+      display: inline-block;
+      width: 14px;
+      color: #fff;
+    }
+
+    /* サブウィンドウ（フィールドメニュー・ショップ・バトルコマンド） */
+    .popup-window {
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      max-height: 100%;
+      overflow-y: auto;
+    }
+
+    .popup-title {
+      font-weight: 900;
+      color: var(--accent-gold);
+      border-bottom: 1px solid rgba(255,255,255,0.3);
+      padding-bottom: 3px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .cmd-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+    }
+
+    .cmd-list-1col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .status-detail-card {
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-bottom: 6px;
+      background: rgba(255,255,255,0.04);
+      font-size: 0.76rem;
+      line-height: 1.35;
+    }
+
+    /* バトル中の下部コマンド配置 */
+    .battle-hud-bottom {
+      margin-top: auto;
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .battle-cmd-box {
+      width: 145px;
+      flex-shrink: 0;
+      padding: 6px 8px;
+    }
+
+    .battle-sub-box {
+      flex: 1;
+      padding: 6px 8px;
+      max-height: 145px;
+      overflow-y: auto;
+    }
+
+    /* ==========================================================================
+       下部：メッセージウィンドウ
+       ========================================================================== */
+    .message-window {
+      flex-shrink: 0;
+      height: 76px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      line-height: 1.42;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .message-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message-next-indicator {
+      align-self: flex-end;
+      font-size: 0.72rem;
+      color: var(--accent-gold);
+      animation: blinkCursor 0.7s infinite alternate;
+      height: 14px;
+    }
+
+    @keyframes blinkCursor {
+      from { opacity: 0.2; }
+      to { opacity: 1; }
+    }
+
+    /* ==========================================================================
+       最下部：仮想ゲームパッド（十字キー ＋ A/Bボタン）
+       ========================================================================== */
+    .gamepad-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--pad-bg);
+      border: 1.5px solid #2e374d;
+      border-radius: 10px;
+      padding: 6px 14px;
+    }
+
+    /* 十字キー */
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(3, 34px);
+      gap: 2px;
+    }
+
+    .dpad-btn {
+      background: var(--pad-btn);
+      border: 1.5px solid #4d5b7c;
+      border-radius: 6px;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .dpad-btn:active, .dpad-btn.pressed {
+      background: var(--pad-btn-active);
+      transform: scale(0.94);
+      border-color: #fff;
+    }
+
+    .dpad-center {
+      background: #1b2130;
+      border: 1px solid #2e374d;
+      border-radius: 4px;
+    }
+
+    /* 右側アクションボタン群 */
+    .action-pad {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .act-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.8);
+      touch-action: manipulation;
+    }
+
+    .act-btn:active {
+      transform: translateY(2px) scale(0.95);
+    }
+
+    .btn-b {
+      background: linear-gradient(180deg, #3b4254 0%, #1f2430 100%);
+      color: #f1f5f9;
+    }
+
+    .btn-a {
+      background: linear-gradient(180deg, #c92a2a 0%, #861616 100%);
+      color: #ffffff;
+      border-color: #ffd8a8;
+    }
+
+    .act-btn span.btn-sub {
+      font-size: 0.58rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .key-hint {
+      font-size: 0.65rem;
+      color: #7c8ba8;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    @media (max-width: 420px) {
+      .game-shell {
+        padding: 4px;
+        gap: 4px;
+        border-radius: 8px;
+      }
+      .dpad-grid {
+        grid-template-columns: repeat(3, 36px);
+        grid-template-rows: repeat(3, 30px);
+      }
+      .act-btn {
+        width: 50px;
+        height: 50px;
+      }
+      .message-window {
+        height: 68px;
+        font-size: 0.8rem;
+        padding: 5px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-shell">
+    <!-- 最上部情報バー -->
+    <header class="dq-window top-bar">
+      <div class="location-badge">
+        <span>🧭</span>
+        <span id="locationName">ローレシアの城</span>
+      </div>
+      <div class="top-right-group">
+        <span id="crestIcons" title="入手した紋章"></span>
+        <span class="gold-display">💰 <span id="goldAmount">120</span> G</span>
+        <button id="soundToggleBtn" class="sound-toggle" type="button">🔊 ON</button>
+      </div>
+    </header>
+
+    <!-- パーティ3人ステータスウィンドウ -->
+    <section class="party-status-grid" id="partyStatusGrid">
+      <!-- JSで3人分を動的レンダリング -->
+    </section>
+
+    <!-- メインビューポート（マップ・バトル・メニューオーバーレイ） -->
+    <main class="dq-window viewport-wrapper" id="viewportWrapper">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- 動的オーバーレイ（メニュー・ショップ・バトルコマンド等） -->
+      <div class="overlay-layer" id="overlayLayer"></div>
+
+      <!-- タイトル画面 -->
+      <div class="title-screen" id="titleScreen">
+        <div class="title-emblem">🤴 🧝‍♂️ 🧙‍♀️</div>
+        <div>
+          <h1 class="title-main">EMOJI QUEST II</h1>
+          <div class="title-sub">～ 悪霊の神々 ～</div>
+        </div>
+        <div class="dq-window title-menu-box">
+          <button class="menu-option selected" id="btnNewGame" type="button">
+            <span class="cursor-arrow">▶</span>ぼうけんをはじめる
+          </button>
+          <button class="menu-option" id="btnLoadGame" type="button">
+            <span class="cursor-arrow">　</span>ぼうけんのしょをよむ
+          </button>
+        </div>
+        <div style="font-size: 0.72rem; color: #94a3b8; line-height: 1.5;">
+          3人の仲間と船を集め、太陽・月・星の紋章で<br>破壊神シドーの野望を打ち砕け！
+        </div>
+      </div>
+    </main>
+
+    <!-- 下部メッセージウィンドウ -->
+    <section class="dq-window message-window" id="messageWindow">
+      <div class="message-text" id="messageText">ロトの血を引く者たちの新たな冒険が始まる！</div>
+      <div class="message-next-indicator" id="nextIndicator">▼</div>
+    </section>
+
+    <!-- 仮想ゲームパッド -->
+    <footer class="gamepad-bar">
+      <div class="dpad-grid">
+        <div></div>
+        <button class="dpad-btn" id="padUp" type="button" aria-label="上">▲</button>
+        <div></div>
+        <button class="dpad-btn" id="padLeft" type="button" aria-label="左">◀</button>
+        <div class="dpad-center"></div>
+        <button class="dpad-btn" id="padRight" type="button" aria-label="右">▶</button>
+        <div></div>
+        <button class="dpad-btn" id="padDown" type="button" aria-label="下">▼</button>
+        <div></div>
+      </div>
+
+      <div class="key-hint">
+        移動: 矢印 / WASD<br>
+        決定: Z / Enter<br>
+        メニュー: X / Esc
+      </div>
+
+      <div class="action-pad">
+        <button class="act-btn btn-b" id="padB" type="button">
+          <span>B</span>
+          <span class="btn-sub">メニュー/戻る</span>
+        </button>
+        <button class="act-btn btn-a" id="padA" type="button">
+          <span>A</span>
+          <span class="btn-sub">決定/話す</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * EMOJI QUEST II ～悪霊の神々～
+     * --------------------------------------------------------------------------
+     * 1. ChipSound: Web Audio API によるファミコン風チップチューン効果音・ジングル
+     * 2. GameData : キャラクター成長・呪文・装備・アイテム・モンスター・マップ定義
+     * 3. BattleSys: ドラクエ2風 複数体対応ターン制コマンドバトル＆2連戦ラスボス
+     * 4. FieldSys : 隊列歩行・船の乗り降り・毒の沼地・結界解除・町イベント
+     * ==========================================================================
+     */
+    (() => {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         1. Web Audio API チップチューンサウンドエンジン
+         ------------------------------------------------------------------------ */
+      class ChipSound {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) this.init();
+          return this.enabled;
+        }
+
+        tone(freq, duration, type = 'square', volume = 0.08, delay = 0, slideTo = null) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+          }
+
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        }
+
+        playCursor() {
+          this.tone(987.77, 0.045, 'square', 0.05);
+        }
+
+        playConfirm() {
+          this.tone(987.77, 0.05, 'square', 0.07, 0);
+          this.tone(1318.51, 0.09, 'square', 0.07, 0.05);
+        }
+
+        playTextBlip() {
+          this.tone(620, 0.025, 'triangle', 0.04);
+        }
+
+        playPoison() {
+          this.tone(150, 0.08, 'sawtooth', 0.09, 0, 95);
+          this.tone(120, 0.08, 'sawtooth', 0.09, 0.08, 80);
+        }
+
+        playEncounter() {
+          for (let i = 0; i < 6; i++) {
+            this.tone(900 - i * 110, 0.055, 'sawtooth', 0.09, i * 0.045, 300 - i * 35);
+          }
+        }
+
+        playAttack() {
+          this.tone(240, 0.07, 'sawtooth', 0.11, 0, 70);
+          this.tone(140, 0.09, 'square', 0.1, 0.04, 50);
+        }
+
+        playCritical() {
+          this.tone(1174.66, 0.06, 'square', 0.11, 0);
+          this.tone(1567.98, 0.08, 'square', 0.11, 0.05);
+          this.tone(2093.0, 0.16, 'square', 0.11, 0.11);
+        }
+
+        playSpell() {
+          const notes = [659.25, 880, 1174.66, 1567.98, 1975.53];
+          notes.forEach((f, i) => {
+            this.tone(f, 0.07, 'triangle', 0.08, i * 0.045);
+          });
+        }
+
+        playHeal() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+          notes.forEach((f, i) => {
+            this.tone(f, 0.09, 'sine', 0.1, i * 0.065);
+          });
+        }
+
+        playDamage() {
+          this.tone(180, 0.12, 'sawtooth', 0.12, 0, 65);
+        }
+
+        playInn() {
+          const melody = [
+            [523.25, 0.16], [587.33, 0.16], [659.25, 0.16], [783.99, 0.24],
+            [659.25, 0.16], [783.99, 0.45]
+          ];
+          let t = 0;
+          melody.forEach(([f, d]) => {
+            this.tone(f, d * 0.92, 'triangle', 0.1, t);
+            t += d;
+          });
+        }
+
+        playLevelUp() {
+          const notes = [
+            [523.25, 0.1], [523.25, 0.1], [523.25, 0.1], [523.25, 0.24],
+            [415.30, 0.22], [466.16, 0.22], [523.25, 0.16], [466.16, 0.1], [523.25, 0.45]
+          ];
+          let t = 0;
+          notes.forEach(([f, d]) => {
+            this.tone(f, d * 0.9, 'square', 0.09, t);
+            t += d;
+          });
+        }
+
+        playFanfare() {
+          const notes = [
+            [523.25, 0.14], [659.25, 0.14], [783.99, 0.14], [1046.5, 0.32],
+            [783.99, 0.14], [1046.5, 0.55]
+          ];
+          let t = 0;
+          notes.forEach(([f, d]) => {
+            this.tone(f, d * 0.92, 'square', 0.1, t);
+            t += d;
+          });
+        }
+      }
+
+      const sound = new ChipSound();
+
+      /* ------------------------------------------------------------------------
+         2. ゲームマスターデータ（呪文・装備・アイテム・モンスター・マップ）
+         ------------------------------------------------------------------------ */
+      const SPELLS = {
+        hoimi:   { id: 'hoimi',   name: 'ホイミ',     mp: 3,  type: 'heal',  target: 'ally',  power: 40,  fieldOk: true,  desc: '仲間1人のHPを約40回復' },
+        gira:    { id: 'gira',    name: 'ギラ',       mp: 4,  type: 'dmg',   target: 'all',   power: 24,  fieldOk: false, desc: '敵全体に炎のダメージ' },
+        behoimi: { id: 'behoimi', name: 'ベホイミ',   mp: 6,  type: 'heal',  target: 'ally',  power: 100, fieldOk: true,  desc: '仲間1人のHPを約100回復' },
+        zaoral:  { id: 'zaoral',  name: 'ザオラル',   mp: 10, type: 'revive',target: 'ally',  power: 0.5, fieldOk: true,  desc: '倒れた仲間をHP半分で蘇生' },
+        bagi:    { id: 'bagi',    name: 'バギ',       mp: 4,  type: 'dmg',   target: 'all',   power: 34,  fieldOk: false, desc: '敵全体に真空の刃を浴びせる' },
+        sukult:  { id: 'sukult',  name: 'スクルト',   mp: 4,  type: 'buff',  target: 'allies',power: 12,  fieldOk: false, desc: '味方全員の守備力を高める' },
+        behoma:  { id: 'behoma',  name: 'ベホマ',     mp: 8,  type: 'heal',  target: 'ally',  power: 999, fieldOk: true,  desc: '仲間1人のHPを完全回復' },
+        ionazun: { id: 'ionazun', name: 'イオナズン', mp: 15, type: 'dmg',   target: 'all',   power: 92,  fieldOk: false, desc: '敵全体に超大爆発を起こす' },
+        rura:    { id: 'rura',    name: 'ルーラ',     mp: 2,  type: 'warp',  target: 'self',  power: 0,   fieldOk: true,  desc: 'ローレシアの城へ一瞬で戻る' }
+      };
+
+      const EQUIP_DATA = {
+        // 武器
+        hinoki:     { id: 'hinoki',     name: 'ひのきのぼう',   slot: 'weapon', atk: 4,  price: 20,  users: ['loran', 'samal', 'moon'] },
+        copper:     { id: 'copper',     name: 'どうのつるぎ',   slot: 'weapon', atk: 12, price: 80,  users: ['loran', 'samal'] },
+        iron_spear: { id: 'iron_spear', name: 'てつのやり',     slot: 'weapon', atk: 22, price: 220, users: ['loran', 'samal'] },
+        wizard_rod: { id: 'wizard_rod', name: 'まどうしのつえ', slot: 'weapon', atk: 18, price: 240, users: ['samal', 'moon'] },
+        hagane:     { id: 'hagane',     name: 'はがねのつるぎ', slot: 'weapon', atk: 36, price: 520, users: ['loran', 'samal'] },
+        roto_sword: { id: 'roto_sword', name: 'いなずまのけん', slot: 'weapon', atk: 58, price: 1100,users: ['loran'] },
+        // 防具
+        cloth:      { id: 'cloth',      name: 'ぬののふく',     slot: 'armor',  def: 3,  price: 15,  users: ['loran', 'samal', 'moon'] },
+        leather:    { id: 'leather',    name: 'かわのよろい',   slot: 'armor',  def: 10, price: 70,  users: ['loran', 'samal', 'moon'] },
+        chain:      { id: 'chain',      name: 'くさりかたびら', slot: 'armor',  def: 18, price: 200, users: ['loran', 'samal'] },
+        magic_robe: { id: 'magic_robe', name: 'みかわしのふく', slot: 'armor',  def: 22, price: 280, users: ['samal', 'moon'] },
+        roto_armor: { id: 'roto_armor', name: 'ロトのよろい',   slot: 'armor',  def: 42, price: 950, users: ['loran'] }
+      };
+
+      const ITEM_DATA = {
+        herb:    { id: 'herb',    name: 'やくそう',         price: 15,  battleOk: true,  fieldOk: true,  desc: '仲間1人のHPを約45回復' },
+        water:   { id: 'water',   name: 'まほうのせいすい', price: 45,  battleOk: true,  fieldOk: true,  desc: '仲間1人のMPを約25回復' },
+        leaf:    { id: 'leaf',    name: 'せかいじゅのは',   price: 180, battleOk: true,  fieldOk: true,  desc: '倒れた仲間をHP全快で蘇生' }
+      };
+
+      const MONSTERS = {
+        slime:         { id: 'slime',         name: 'スライム',       emoji: '💧', hp: 18,  atk: 12, def: 4,  exp: 10,  gold: 12,  skill: null },
+        dracky:        { id: 'dracky',        name: 'ドラキー',       emoji: '🦇', hp: 25,  atk: 17, def: 6,  exp: 16,  gold: 18,  skill: null },
+        slug:          { id: 'slug',          name: 'おおナメクジ',   emoji: '🐌', hp: 36,  atk: 23, def: 9,  exp: 24,  gold: 26,  skill: null },
+        skeleton:      { id: 'skeleton',      name: 'がいこつ',       emoji: '💀', hp: 52,  atk: 32, def: 14, exp: 42,  gold: 45,  skill: null },
+        jelly:         { id: 'jelly',         name: 'しびれくらげ',   emoji: '🪼', hp: 62,  atk: 38, def: 18, exp: 55,  gold: 58,  skill: 'gira' },
+        golem:         { id: 'golem',         name: 'ゴールドマン',   emoji: '🗿', hp: 92,  atk: 50, def: 26, exp: 80,  gold: 180, skill: null },
+        killermachine: { id: 'killermachine', name: 'キラーマシン',   emoji: '🤖', hp: 118, atk: 64, def: 34, exp: 135, gold: 120, skill: 'double' },
+        dragon:        { id: 'dragon',        name: 'ドラゴン',       emoji: '🐉', hp: 150, atk: 76, def: 40, exp: 180, gold: 150, skill: 'fire' },
+        // ボス群
+        kraken:        { id: 'kraken',        name: 'うみのまもの',   emoji: '🐙', hp: 145, atk: 44, def: 18, exp: 160, gold: 250, skill: 'tidal', isBoss: true },
+        atlas:         { id: 'atlas',         name: '破壊神のしもべ アトラス', emoji: '🦍', hp: 240, atk: 72, def: 32, exp: 280, gold: 350, skill: 'smash', isBoss: true },
+        bazuzu:        { id: 'bazuzu',        name: '悪霊の使徒 バズズ',     emoji: '😈', hp: 220, atk: 62, def: 30, exp: 280, gold: 350, skill: 'bagi',  isBoss: true },
+        belial:        { id: 'belial',        name: '地獄の使い ベリアル',   emoji: '👿', hp: 265, atk: 78, def: 36, exp: 320, gold: 400, skill: 'fire',  isBoss: true },
+        hargon:        { id: 'hargon',        name: '邪教祖ハーゴン', emoji: '🧙‍♂️', hp: 310, atk: 84, def: 40, exp: 500, gold: 600, skill: 'hargon',isBoss: true },
+        sidoh:         { id: 'sidoh',         name: '破壊神シドー',   emoji: '👹', hp: 460, atk: 106,def: 48, exp: 999, gold: 1000,skill: 'sidoh', isBoss: true }
+      };
+
+      // 初期キャラクター定義
+      function createInitialParty() {
+        return [
+          {
+            id: 'loran',
+            name: 'ローレ',
+            emoji: '🤴',
+            joined: true,
+            lv: 1,
+            exp: 0,
+            nextExp: 22,
+            hp: 36, maxHp: 36,
+            mp: 0,  maxMp: 0,
+            baseAtk: 14,
+            baseDef: 8,
+            weapon: 'hinoki',
+            armor: 'cloth',
+            spells: [],
+            growth: { hp: 15, mp: 0, atk: 8, def: 5 },
+            learnset: {}
+          },
+          {
+            id: 'samal',
+            name: 'サマル',
+            emoji: '🧝‍♂️',
+            joined: false,
+            lv: 2,
+            exp: 22,
+            nextExp: 55,
+            hp: 34, maxHp: 34,
+            mp: 14, maxMp: 14,
+            baseAtk: 14,
+            baseDef: 9,
+            weapon: 'copper',
+            armor: 'leather',
+            spells: ['hoimi', 'gira'],
+            growth: { hp: 11, mp: 6, atk: 6, def: 4 },
+            learnset: { 3: 'rura', 4: 'behoimi', 6: 'zaoral' }
+          },
+          {
+            id: 'moon',
+            name: 'ムーン',
+            emoji: '🧙‍♀️',
+            joined: false,
+            lv: 3,
+            exp: 55,
+            nextExp: 100,
+            hp: 32, maxHp: 32,
+            mp: 26, maxMp: 26,
+            baseAtk: 10,
+            baseDef: 9,
+            weapon: 'hinoki',
+            armor: 'cloth',
+            spells: ['bagi', 'sukult'],
+            growth: { hp: 9, mp: 9, atk: 3, def: 4 },
+            learnset: { 5: 'behoma', 7: 'ionazun' }
+          }
+        ];
+      }
+
+      /* ------------------------------------------------------------------------
+         3. ワールドマップ＆各町・城・神殿のマップデータ
+         ------------------------------------------------------------------------ */
+      // タイル記号定義
+      const TILE_INFO = {
+        'W': { emoji: '🌊', bg: '#0c2d57', walk: false, boat: true,  enc: 0.08, zone: 'sea' },
+        'G': { emoji: '🟩', bg: '#1b4332', walk: true,  boat: false, enc: 0.08, zone: 'low' },
+        'F': { emoji: '🌲', bg: '#143626', walk: true,  boat: false, enc: 0.13, zone: 'mid' },
+        'D': { emoji: '🏜️', bg: '#5c4728', walk: true,  boat: false, enc: 0.13, zone: 'high' },
+        'P': { emoji: '🟪', bg: '#3c1642', walk: true,  boat: false, enc: 0.12, zone: 'high', poison: true },
+        'M': { emoji: '⛰️', bg: '#3b3734', walk: false, boat: false, enc: 0,    zone: 'none' },
+        'B': { emoji: '🌉', bg: '#4a3520', walk: true,  boat: false, enc: 0.05, zone: 'low' },
+        'K': { emoji: '⚡', bg: '#2b0918', walk: false, boat: false, enc: 0,    zone: 'none' },
+        // ワールド上の施設エントランス
+        '1': { emoji: '🏰', bg: '#2b3a55', walk: true,  boat: true,  enc: 0, enter: 'loran_castle', enterX: 5, enterY: 8 },
+        '2': { emoji: '🏘️', bg: '#2b3a55', walk: true,  boat: true,  enc: 0, enter: 'samal_town',   enterX: 5, enterY: 8 },
+        '3': { emoji: '🏚️', bg: '#3d332a', walk: true,  boat: true,  enc: 0, enter: 'moon_ruins',   enterX: 5, enterY: 8 },
+        '4': { emoji: '⚓', bg: '#1f3b5c', walk: true,  boat: true,  enc: 0, enter: 'port_town',    enterX: 5, enterY: 8 },
+        '5': { emoji: '⛩️', bg: '#4a1c1c', walk: true,  boat: true,  enc: 0, enter: 'sun_shrine',   enterX: 4, enterY: 7 },
+        '6': { emoji: '🗼', bg: '#1d264a', walk: true,  boat: true,  enc: 0, enter: 'moon_tower',   enterX: 4, enterY: 7 },
+        '7': { emoji: '🏛️', bg: '#243b3b', walk: true,  boat: true,  enc: 0, enter: 'star_shrine',  enterX: 4, enterY: 7 },
+        '8': { emoji: '🏯', bg: '#290d1e', walk: true,  boat: true,  enc: 0, enter: 'hargon_temple',enterX: 5, enterY: 9 },
+        // 屋内マップタイル
+        '#': { emoji: '🧱', bg: '#262936', walk: false, boat: false, enc: 0 },
+        '.': { emoji: '🟫', bg: '#2b2118', walk: true,  boat: false, enc: 0 },
+        '_': { emoji: '⬜', bg: '#3a3f52', walk: true,  boat: false, enc: 0 },
+        'E': { emoji: '🚪', bg: '#4a3219', walk: true,  boat: false, enc: 0, exitToWorld: true }
+      };
+
+      // 36x32 のコンパクトかつ密度の高いワールドマップ
+      const WORLD_RAW = [
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "WWWWMMMMMMMMWWWWWWWWWWWWWWWWWWWWWWWW",
+        "WWWMDDDDDDDDMWWWWWWWWWWWWWWWWWWWWWWW",
+        "WWWMDD6DDDDDMWWWWWWWMMMMMMWWWWWWWWWW",
+        "WWWMDDDDDDDDMWWWWWWMMFFFFMMWWWWWWWWW",
+        "WWWWMMMDBMMMWWWWWWMMFF2FFFMMWWWWWWWW",
+        "WWWWWWWGWWWWWWWWWWMMFFFFFFMMWWWWWWWW",
+        "WWWWWWWGWWWWWWWWWWWMMMBMMMMWWWWWWWWW",
+        "WWWWWWGGGGWWWWWWWWWWWWBWWWWWWWWWWWWW",
+        "WWWWWGGGGGGWWWWWWWWWGGGGWWWWWWWWWWWW",
+        "WWWWGG3GGGGWWWWWWWWGGGGGGWWWWWWWWWWW",
+        "WWWWGGGGGGWWWWWWWWGGG1GGGGWWWWWWWWWW",
+        "WWWWWGGGGWWWWWWWWWGGGGGGGGWWWWWWWWWW",
+        "WWWWWWBWWWWWWWWWWWWGGGGGGWWWWWWWWWWW",
+        "WWWWWGGGGWWWWWWWWWWWGGGGWWWWWWWWWWWW",
+        "WWWWGG4GGGWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "WWWWGGGGGWWWWWWWWWWWWWWWWWWWMMMMMWWW",
+        "WWWWWGGGWWWWWWWWWWWWWWWWWWWMMDDDMMWW",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWMDD7DDMWW",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWMMDDDMMWW",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWBWWWWW",
+        "WWWWWWWWWWMMMMMMWWWWWWWWWWWWWWWWWWWW",
+        "WWWWWWWWWMMFFFFMMWWWWWWWWWWWWWWWWWWW",
+        "WWWWWWWWMMFF5FFFMMWWWWWWWWWWWWWWWWWW",
+        "WWWWWWWWMMFFFFFFMMWWWWWWWWWWWWWWWWWW",
+        "WWWWWWWWWMMMMMMMMWWWWWWWWWKKKKKKKKWW",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWKPPPPPPKWW",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWKPP8PPPKWW",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWKPPPPPPKWW",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWKKKKKKKKWW",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+      ];
+
+      // 屋内マップ定義
+      const INDOOR_MAPS = {
+        loran_castle: {
+          name: 'ローレシアの城',
+          worldX: 21, worldY: 12,
+          grid: [
+            "###########",
+            "#____K____#",
+            "#_________#",
+            "#__I___W__#",
+            "#_________#",
+            "#__S___G__#",
+            "#_________#",
+            "#_________#",
+            "#____E____#",
+            "###########"
+          ],
+          objects: {
+            'K': { emoji: '👑', type: 'king' },
+            'I': { emoji: '🛏️', type: 'inn', price: 10 },
+            'W': { emoji: '⚔️', type: 'shop', items: ['hinoki', 'copper', 'cloth', 'leather'] },
+            'S': { emoji: '🧪', type: 'shop', items: ['herb', 'water'] },
+            'G': { emoji: '💂', type: 'talk', lines: ['兵士「まずは北の橋を渡り\nサマルトリアの町へ向かうのです！', 'そこでロトの血を引く仲間と\n合流できるはずですぞ！」'] }
+          }
+        },
+        samal_town: {
+          name: 'サマルトリアの町',
+          worldX: 22, worldY: 6,
+          grid: [
+            "###########",
+            "#____P____#",
+            "#.........#",
+            "#..I...W..#",
+            "#.........#",
+            "#..S...V..#",
+            "#.........#",
+            "#.........#",
+            "#....E....#",
+            "###########"
+          ],
+          objects: {
+            'P': { emoji: '🧝‍♂️', type: 'join_samal' },
+            'I': { emoji: '🛏️', type: 'inn', price: 20 },
+            'W': { emoji: '⚔️', type: 'shop', items: ['copper', 'iron_spear', 'wizard_rod', 'leather', 'chain'] },
+            'S': { emoji: '🧪', type: 'shop', items: ['herb', 'water'] },
+            'V': { emoji: '🧑', type: 'talk', lines: ['町人「西のムーンブルクの城は\nハーゴン軍に滅ぼされたそうじゃ…。', '王女様が呪いで姿を変えられた\nという噂を聞いたが…。」'] }
+          }
+        },
+        moon_ruins: {
+          name: 'ムーンブルクの遺跡',
+          worldX: 6, worldY: 11,
+          grid: [
+            "###########",
+            "#....D....#",
+            "#.........#",
+            "#.......M.#",
+            "#.........#",
+            "#..G......#",
+            "#.........#",
+            "#.........#",
+            "#....E....#",
+            "###########"
+          ],
+          objects: {
+            'D': { emoji: '🐕', type: 'moon_dog' },
+            'M': { emoji: '🪞', type: 'ra_mirror' },
+            'G': { emoji: '👻', type: 'talk', lines: ['王の亡霊「おお、ロトの末裔よ…。\n娘は呪いで犬の姿にされたのじゃ。', 'この遺跡の右奥に光る\n『ラーの鏡』を使うのじゃ…！」'] }
+          }
+        },
+        port_town: {
+          name: '港町ルプガナ',
+          worldX: 6, worldY: 16,
+          grid: [
+            "###########",
+            "#....C....#",
+            "#.........#",
+            "#..I...W..#",
+            "#.........#",
+            "#....B....#",
+            "#.........#",
+            "#.........#",
+            "#....E....#",
+            "###########"
+          ],
+          objects: {
+            'C': { emoji: '👳‍♂️', type: 'port_mayor' },
+            'I': { emoji: '🛏️', type: 'inn', price: 35 },
+            'W': { emoji: '⚔️', type: 'shop', items: ['iron_spear', 'wizard_rod', 'hagane', 'chain', 'magic_robe'] },
+            'B': { emoji: '🐙', type: 'boss_kraken' }
+          }
+        },
+        sun_shrine: {
+          name: '炎の祠（太陽の紋章）',
+          worldX: 12, worldY: 24,
+          grid: [
+            "#########",
+            "#___A___#",
+            "#_______#",
+            "#_______#",
+            "#_______#",
+            "#_______#",
+            "#_______#",
+            "#___E___#",
+            "#########"
+          ],
+          objects: {
+            'A': { emoji: '🦍', type: 'boss_atlas' }
+          }
+        },
+        moon_tower: {
+          name: '月の塔（月の紋章）',
+          worldX: 6, worldY: 4,
+          grid: [
+            "#########",
+            "#___Z___#",
+            "#_______#",
+            "#_______#",
+            "#_______#",
+            "#_______#",
+            "#_______#",
+            "#___E___#",
+            "#########"
+          ],
+          objects: {
+            'Z': { emoji: '😈', type: 'boss_bazuzu' }
+          }
+        },
+        star_shrine: {
+          name: '星の祠（星の紋章）',
+          worldX: 30, worldY: 19,
+          grid: [
+            "#########",
+            "#___L___#",
+            "#_______#",
+            "#_______#",
+            "#_______#",
+            "#_______#",
+            "#_______#",
+            "#___E___#",
+            "#########"
+          ],
+          objects: {
+            'L': { emoji: '👿', type: 'boss_belial' }
+          }
+        },
+        hargon_temple: {
+          name: 'ハーゴン神殿',
+          worldX: 29, worldY: 28,
+          grid: [
+            "###########",
+            "#____H____#",
+            "#_________#",
+            "#_________#",
+            "#__I___W__#",
+            "#_________#",
+            "#_________#",
+            "#_________#",
+            "#_________#",
+            "#____E____#",
+            "###########"
+          ],
+          objects: {
+            'H': { emoji: '🧙‍♂️', type: 'boss_hargon' },
+            'I': { emoji: '🛏️', type: 'inn', price: 80 },
+            'W': { emoji: '⚔️', type: 'shop', items: ['hagane', 'roto_sword', 'magic_robe', 'roto_armor', 'leaf'] }
+          }
+        }
+      };
+
+      /* ------------------------------------------------------------------------
+         4. ゲーム状態管理 & セーブ/ロード
+         ------------------------------------------------------------------------ */
+      const SAVE_KEY = 'emoji_quest_2_save_v1';
+
+      const game = {
+        mode: 'TITLE', // 'TITLE' | 'FIELD' | 'DIALOG' | 'CHOICE' | 'MENU' | 'BATTLE' | 'ENDING'
+        mapId: 'loran_castle',
+        player: { x: 5, y: 6, dir: 'up' },
+        trail: [], // 隊列歩行用の過去座標履歴
+        inBoat: false,
+        gold: 120,
+        party: createInitialParty(),
+        bag: [
+          { id: 'herb', count: 3 },
+          { id: 'water', count: 1 }
+        ],
+        flags: {
+          samalJoined: false,
+          hasRaMirror: false,
+          moonJoined: false,
+          hasBoat: false,
+          crestSun: false,
+          crestMoon: false,
+          crestStar: false,
+          barrierBroken: false,
+          hargonDefeated: false
+        },
+        // メッセージ表示用
+        dialog: {
+          queue: [],
+          currentFull: '',
+          shownChars: 0,
+          timer: 0,
+          onComplete: null
+        },
+        // 選択肢・メニュー用
+        choice: {
+          title: '',
+          options: [],
+          cursor: 0,
+          onSelect: null,
+          onCancel: null
+        },
+        // 戦闘システム用
+        battle: {
+          enemies: [],
+          isBoss: false,
+          bossType: null,
+          turnIndex: 0,
+          subState: 'COMMAND', // 'COMMAND' | 'TARGET' | 'SPELL' | 'ITEM' | 'ANIM'
+          cmdCursor: 0,
+          subCursor: 0,
+          selectedSpell: null,
+          selectedItem: null,
+          flashColor: null,
+          flashTimer: 0,
+          shakeTimer: 0,
+          animEmoji: null,
+          animTimer: 0
+        }
+      };
+
+      // DOM要素参照
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const viewportWrapper = document.getElementById('viewportWrapper');
+      const overlayLayer = document.getElementById('overlayLayer');
+      const titleScreen = document.getElementById('titleScreen');
+      const messageTextEl = document.getElementById('messageText');
+      const nextIndicatorEl = document.getElementById('nextIndicator');
+      const locationNameEl = document.getElementById('locationName');
+      const goldAmountEl = document.getElementById('goldAmount');
+      const crestIconsEl = document.getElementById('crestIcons');
+      const partyStatusGrid = document.getElementById('partyStatusGrid');
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const btnNewGame = document.getElementById('btnNewGame');
+      const btnLoadGame = document.getElementById('btnLoadGame');
+
+      /* ------------------------------------------------------------------------
+         5. ステータス計算・UI更新・セーブ機能
+         ------------------------------------------------------------------------ */
+      function getMemberAtk(m) {
+        const w = EQUIP_DATA[m.weapon];
+        return m.baseAtk + (w ? w.atk : 0);
+      }
+
+      function getMemberDef(m) {
+        const a = EQUIP_DATA[m.armor];
+        return m.baseDef + (a ? a.def : 0) + (m.buffDef || 0);
+      }
+
+      function updateStatusUI() {
+        goldAmountEl.textContent = game.gold;
+
+        // 入手紋章アイコン表示
+        let crests = '';
+        if (game.flags.hasBoat) crests += '⛵';
+        if (game.flags.crestSun) crests += '☀️';
+        if (game.flags.crestMoon) crests += '🌙';
+        if (game.flags.crestStar) crests += '⭐';
+        crestIconsEl.textContent = crests;
+
+        // 場所名更新
+        if (game.mapId === 'world') {
+          locationNameEl.textContent = game.inBoat ? '大海原（船）' : 'アレフガルド大陸';
+        } else {
+          locationNameEl.textContent = INDOOR_MAPS[game.mapId].name;
+        }
+
+        // パーティ3人分のステータスカード描画
+        partyStatusGrid.innerHTML = '';
+        game.party.forEach(m => {
+          const card = document.createElement('div');
+          if (!m.joined) {
+            card.className = 'dq-window member-card empty-slot';
+            card.textContent = '---';
+            partyStatusGrid.appendChild(card);
+            return;
+          }
+
+          let statusClass = '';
+          if (m.hp <= 0) {
+            statusClass = 'status-dead';
+          } else if (m.hp <= m.maxHp * 0.25) {
+            statusClass = 'status-danger';
+          } else if (m.hp <= m.maxHp * 0.5) {
+            statusClass = 'status-warn';
+          }
+
+          card.className = `dq-window member-card ${statusClass}`;
+          card.innerHTML = `
+            <div class="member-header">
+              <span>${m.emoji}${m.name}</span>
+              <span>LV:${m.lv}</span>
+            </div>
+            <div class="stat-row">
+              <span>HP</span>
+              <span>${Math.max(0, m.hp)}/${m.maxHp}</span>
+            </div>
+            <div class="stat-row">
+              <span>MP</span>
+              <span>${m.mp}/${m.maxMp}</span>
+            </div>
+          `;
+          partyStatusGrid.appendChild(card);
+        });
+      }
+
+      function saveGame() {
+        try {
+          const data = {
+            mapId: game.mapId,
+            player: game.player,
+            inBoat: game.inBoat,
+            gold: game.gold,
+            party: game.party,
+            bag: game.bag,
+            flags: game.flags
+          };
+          localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function hasSaveData() {
+        try {
+          return !!localStorage.getItem(SAVE_KEY);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function loadGame() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          game.mapId = data.mapId || 'loran_castle';
+          game.player = data.player || { x: 5, y: 6, dir: 'up' };
+          game.inBoat = !!data.inBoat;
+          game.gold = data.gold ?? 120;
+          game.party = data.party || createInitialParty();
+          game.bag = data.bag || [];
+          game.flags = Object.assign({}, game.flags, data.flags || {});
+          resetTrail();
+          updateStatusUI();
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function resetTrail() {
+        game.trail = [
+          { x: game.player.x, y: game.player.y },
+          { x: game.player.x, y: game.player.y },
+          { x: game.player.x, y: game.player.y }
+        ];
+      }
+
+      /* ------------------------------------------------------------------------
+         6. タイプライター式メッセージ＆選択肢システム
+         ------------------------------------------------------------------------ */
+      function showMessages(lines, onComplete = null, returnMode = 'FIELD') {
+        game.dialog.queue = Array.isArray(lines) ? [...lines] : [lines];
+        game.dialog.onComplete = () => {
+          overlayLayer.innerHTML = '';
+          game.mode = returnMode;
+          if (onComplete) onComplete();
+        };
+        game.mode = 'DIALOG';
+        advanceDialogLine();
+      }
+
+      function advanceDialogLine() {
+        if (game.dialog.queue.length === 0) {
+          const cb = game.dialog.onComplete;
+          game.dialog.onComplete = null;
+          if (cb) cb();
+          return;
+        }
+        game.dialog.currentFull = game.dialog.queue.shift();
+        game.dialog.shownChars = 0;
+        game.dialog.timer = 0;
+        messageTextEl.textContent = '';
+        nextIndicatorEl.style.visibility = 'hidden';
+      }
+
+      function handleDialogConfirm() {
+        if (game.dialog.shownChars < game.dialog.currentFull.length) {
+          // タイプライター演出をスキップして全文即表示
+          game.dialog.shownChars = game.dialog.currentFull.length;
+          messageTextEl.textContent = game.dialog.currentFull;
+          nextIndicatorEl.style.visibility = 'visible';
+        } else {
+          sound.playConfirm();
+          advanceDialogLine();
+        }
+      }
+
+      function openChoiceWindow(title, options, onSelect, onCancel = null) {
+        game.mode = 'CHOICE';
+        game.choice = {
+          title,
+          options,
+          cursor: 0,
+          onSelect,
+          onCancel
+        };
+        renderChoiceOverlay();
+      }
+
+      function renderChoiceOverlay() {
+        const c = game.choice;
+        const html = `
+          <div class="dq-window popup-window interactive-box" style="max-width: 340px; margin: auto;">
+            <div class="popup-title"><span>${c.title}</span></div>
+            <div class="cmd-list-1col">
+              ${c.options.map((opt, idx) => `
+                <button class="menu-option ${idx === c.cursor ? 'selected' : ''}" data-idx="${idx}" type="button">
+                  <span class="cursor-arrow">${idx === c.cursor ? '▶' : '　'}</span>
+                  <span>${opt.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        overlayLayer.innerHTML = html;
+
+        overlayLayer.querySelectorAll('.menu-option').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            c.cursor = idx;
+            sound.playConfirm();
+            const chosen = c.options[idx];
+            overlayLayer.innerHTML = '';
+            if (c.onSelect) c.onSelect(chosen, idx);
+          });
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         7. フィールド探索・イベント・ショップ・宿屋・王様セーブ
+         ------------------------------------------------------------------------ */
+      function getMapDimensions() {
+        if (game.mapId === 'world') {
+          return { w: WORLD_RAW[0].length, h: WORLD_RAW.length };
+        }
+        const grid = INDOOR_MAPS[game.mapId].grid;
+        return { w: grid[0].length, h: grid.length };
+      }
+
+      function getTileChar(x, y) {
+        const { w, h } = getMapDimensions();
+        if (x < 0 || y < 0 || x >= w || y >= h) return 'W';
+        if (game.mapId === 'world') {
+          let ch = WORLD_RAW[y][x];
+          if (ch === 'K' && game.flags.barrierBroken) return 'W';
+          return ch;
+        }
+        return INDOOR_MAPS[game.mapId].grid[y][x];
+      }
+
+      function getObjectAt(x, y) {
+        if (game.mapId === 'world') return null;
+        const ch = getTileChar(x, y);
+        const mapObj = INDOOR_MAPS[game.mapId].objects[ch];
+        if (!mapObj) return null;
+
+        // すでに仲間加入済みやボス撃破済みの場合は表示・判定を変化させる
+        if (mapObj.type === 'join_samal' && game.flags.samalJoined) return null;
+        if (mapObj.type === 'moon_dog' && game.flags.moonJoined) return null;
+        if (mapObj.type === 'ra_mirror' && game.flags.hasRaMirror) return null;
+        if (mapObj.type === 'boss_kraken' && game.flags.hasBoat) return null;
+        if (mapObj.type === 'boss_atlas' && game.flags.crestSun) return null;
+        if (mapObj.type === 'boss_bazuzu' && game.flags.crestMoon) return null;
+        if (mapObj.type === 'boss_belial' && game.flags.crestStar) return null;
+        return mapObj;
+      }
+
+      function tryMove(dx, dy) {
+        if (game.mode !== 'FIELD') return;
+
+        if (dx < 0) game.player.dir = 'left';
+        else if (dx > 0) game.player.dir = 'right';
+        else if (dy < 0) game.player.dir = 'up';
+        else if (dy > 0) game.player.dir = 'down';
+
+        const nx = game.player.x + dx;
+        const ny = game.player.y + dy;
+
+        // 屋内オブジェクトとの衝突判定
+        const obj = getObjectAt(nx, ny);
+        if (obj) {
+          triggerObjectEvent(obj);
+          return;
+        }
+
+        const tileCh = getTileChar(nx, ny);
+        const info = TILE_INFO[tileCh] || TILE_INFO['W'];
+
+        // 移動可能判定（船乗車中 vs 徒歩）
+        let canStep = false;
+        if (game.mapId === 'world') {
+          if (game.inBoat) {
+            if (info.boat) {
+              canStep = true;
+              // 海から陸地（または町）へ上陸
+              if (tileCh !== 'W') {
+                game.inBoat = false;
+                resetTrail();
+              }
+            }
+          } else {
+            if (info.walk) {
+              canStep = true;
+            } else if (tileCh === 'W' && game.flags.hasBoat) {
+              // 船を持っている状態で海に踏み出すと自動乗船！
+              canStep = true;
+              game.inBoat = true;
+            }
+          }
+        } else {
+          canStep = !!info.walk;
+        }
+
+        if (!canStep) return;
+
+        // 隊列履歴の更新
+        game.trail.unshift({ x: game.player.x, y: game.player.y });
+        if (game.trail.length > 4) game.trail.pop();
+
+        game.player.x = nx;
+        game.player.y = ny;
+        updateStatusUI();
+
+        // 毒の沼地ダメージ判定
+        if (info.poison && !game.inBoat) {
+          sound.playPoison();
+          game.party.forEach(m => {
+            if (m.joined && m.hp > 0) {
+              m.hp = Math.max(1, m.hp - 2);
+            }
+          });
+          updateStatusUI();
+          messageTextEl.textContent = '毒の沼地だ！ パーティはダメージを受けた！';
+        }
+
+        // 町・城・祠への進入判定
+        if (info.enter) {
+          sound.playConfirm();
+          game.mapId = info.enter;
+          game.player.x = info.enterX;
+          game.player.y = info.enterY;
+          game.player.dir = 'up';
+          game.inBoat = false;
+          resetTrail();
+          updateStatusUI();
+          messageTextEl.textContent = `${INDOOR_MAPS[game.mapId].name}に入った。`;
+          return;
+        }
+
+        // 屋内からワールドマップへの退出判定
+        if (info.exitToWorld) {
+          sound.playConfirm();
+          const prevMap = INDOOR_MAPS[game.mapId];
+          game.mapId = 'world';
+          game.player.x = prevMap.worldX;
+          game.player.y = prevMap.worldY;
+          game.player.dir = 'down';
+          resetTrail();
+          updateStatusUI();
+          messageTextEl.textContent = '外の世界へ出た。';
+          return;
+        }
+
+        // ランダムエンカウント判定（ワールドマップのみ）
+        if (game.mapId === 'world' && info.enc > 0) {
+          if (Math.random() < info.enc) {
+            startRandomEncounter(info.zone);
+          }
+        }
+      }
+
+      // Aボタン（目の前または足元を調べる・話す）
+      function inspectFront() {
+        if (game.mode !== 'FIELD') return;
+        const dirs = {
+          up: [0, -1],
+          down: [0, 1],
+          left: [-1, 0],
+          right: [1, 0]
+        };
+        const [dx, dy] = dirs[game.player.dir] || [0, -1];
+        const fx = game.player.x + dx;
+        const fy = game.player.y + dy;
+
+        const obj = getObjectAt(fx, fy) || getObjectAt(game.player.x, game.player.y);
+        if (obj) {
+          triggerObjectEvent(obj);
+          return;
+        }
+
+        // 結界の前で紋章チェック
+        if (game.mapId === 'world' && WORLD_RAW[fy]?.[fx] === 'K' && !game.flags.barrierBroken) {
+          showMessages(['邪悪な結界が道を阻んでいる！\n太陽・月・星の3つの紋章が必要だ！']);
+          return;
+        }
+
+        sound.playConfirm();
+        showMessages(['しかし なにも みつからなかった。']);
+      }
+
+      // 3つの紋章が揃ったか確認し、結界を解除する
+      function checkThreeCrests() {
+        if (game.flags.crestSun && game.flags.crestMoon && game.flags.crestStar && !game.flags.barrierBroken) {
+          game.flags.barrierBroken = true;
+          sound.playFanfare();
+          showMessages([
+            '☀️太陽・🌙月・⭐星の\n3つの紋章がまばゆく共鳴した！！',
+            '南東の魔の島を覆っていた\nハーゴン神殿の結界が砕け散った！！'
+          ]);
+        }
+      }
+
+      // 各種NPC・イベント処理
+      function triggerObjectEvent(obj) {
+        sound.playConfirm();
+
+        if (obj.type === 'talk') {
+          showMessages(obj.lines);
+          return;
+        }
+
+        // 王様（ヒント＆セーブ）
+        if (obj.type === 'king') {
+          let hint = 'まずは北のサマルトリアと西のムーンブルクで\n2人の仲間を探し出すのじゃ！';
+          if (game.flags.samalJoined && game.flags.moonJoined && !game.flags.hasBoat) {
+            hint = '3人揃ったか！次は南西の港町ルプガナで\n海の魔物を倒し、船を手に入れるのじゃ！';
+          } else if (game.flags.hasBoat && !game.flags.barrierBroken) {
+            hint = '船で世界中の祠や塔を巡り、\n太陽☀️・月🌙・星⭐の紋章を集めるのじゃ！';
+          } else if (game.flags.barrierBroken) {
+            hint = '結界は破られた！南東のハーゴン神殿へ乗り込み\n破壊神シドーの復活を阻止するのじゃ！';
+          }
+
+          showMessages([
+            `王様「おお、よくぞ戻った！\n${hint}`,
+            'これまでの冒険を\nぼうけんのしょに記録するか？」'
+          ], () => {
+            openChoiceWindow('ぼうけんのしょに記録しますか？', [
+              { label: 'はい（セーブする）', val: 'yes' },
+              { label: 'いいえ', val: 'no' }
+            ], (choice) => {
+              if (choice.val === 'yes') {
+                const ok = saveGame();
+                showMessages([ok ? '王様「しっかりと記録しておいたぞ。\n気をつけて行くのじゃ！」' : 'セーブに失敗しました。']);
+              } else {
+                showMessages(['王様「そうか、無理をするでないぞ。」']);
+              }
+            });
+          });
+          return;
+        }
+
+        // 宿屋
+        if (obj.type === 'inn') {
+          openChoiceWindow(`宿屋へようこそ！ 一晩 ${obj.price}G です`, [
+            { label: `泊まる（${obj.price}G）`, val: 'stay' },
+            { label: 'やめる', val: 'no' }
+          ], (choice) => {
+            if (choice.val === 'stay') {
+              if (game.gold < obj.price) {
+                showMessages(['店主「おや、ゴールドが足りないようですよ。」']);
+              } else {
+                game.gold -= obj.price;
+                game.party.forEach(m => {
+                  if (m.joined) {
+                    m.hp = m.maxHp;
+                    m.mp = m.maxMp;
+                  }
+                });
+                updateStatusUI();
+                sound.playInn();
+                showMessages(['ぐっすり眠って 全員のHPとMPが\n完全に回復した！']);
+              }
+            }
+          });
+          return;
+        }
+
+        // 武器防具・道具屋
+        if (obj.type === 'shop') {
+          openShopMenu(obj.items);
+          return;
+        }
+
+        // サマル加入イベント
+        if (obj.type === 'join_samal') {
+          game.flags.samalJoined = true;
+          game.party[1].joined = true;
+          updateStatusUI();
+          sound.playFanfare();
+          showMessages([
+            'サマル「やあ、ローレの王子！\nずっと待っていたよ！',
+            'ぼくも一緒にハーゴン討伐の旅に出るよ！\n剣も呪文も任せてくれ！」',
+            '🧝‍♂️ サマルが 仲間に加わった！'
+          ]);
+          return;
+        }
+
+        // ラーの鏡入手
+        if (obj.type === 'ra_mirror') {
+          game.flags.hasRaMirror = true;
+          sound.playFanfare();
+          showMessages([
+            '足元の瓦礫の中から 神秘的な鏡を見つけた！',
+            '🪞『ラーの鏡』を手に入れた！'
+          ]);
+          return;
+        }
+
+        // ムーンブルク王女（犬）イベント
+        if (obj.type === 'moon_dog') {
+          if (!game.flags.hasRaMirror) {
+            showMessages([
+              '犬「クゥーン… クゥーン…。」',
+              '悲しそうな瞳でこちらを見つめている。\nこの遺跡のどこかに真実を映す鏡があるはずだ！'
+            ]);
+          } else {
+            game.flags.moonJoined = true;
+            game.party[2].joined = true;
+            updateStatusUI();
+            sound.playFanfare();
+            showMessages([
+              '犬に向かって 🪞『ラーの鏡』をかざした！',
+              'まばゆい光とともに 呪いが解けていく…！',
+              'ムーン「ありがとうございます…！\n私はムーンブルクの王女です。',
+              '祖国を滅ぼしたハーゴンを倒すため、\n強力な攻撃呪文でお力になります！」',
+              '🧙‍♀️ ムーンが 仲間に加わった！'
+            ]);
+          }
+          return;
+        }
+
+        // 港町町長
+        if (obj.type === 'port_mayor') {
+          if (game.flags.hasBoat) {
+            showMessages(['町長「港の船はいつでも使ってくれ！\n世界中の海を自由に渡れるぞ！」']);
+          } else {
+            showMessages([
+              '町長「助けてくれ！ 南の桟橋に巨大な\n海の魔物が居座って船が出せないのじゃ！',
+              'あの魔物を退治してくれたら、\nわしの自慢の『船』を差し上げよう！」'
+            ]);
+          }
+          return;
+        }
+
+        // 中ボス・大ボス戦トリガー
+        if (obj.type === 'boss_kraken') {
+          showMessages(['巨大な触手が海面から現れた！\n「グオオオオッ！ 海はオレ様のものだ！」'], () => {
+            startBossBattle(['kraken'], 'kraken');
+          });
+        } else if (obj.type === 'boss_atlas') {
+          showMessages(['巨神アトラスが立ちはだかる！\n「フン、小僧どもめ！ 太陽の紋章は渡さん！」'], () => {
+            startBossBattle(['atlas'], 'atlas');
+          });
+        } else if (obj.type === 'boss_bazuzu') {
+          showMessages(['悪霊の使徒バズズが笑い声を上げた！\n「ヒヒヒ… 月の紋章が欲しくば死ねい！」'], () => {
+            startBossBattle(['bazuzu'], 'bazuzu');
+          });
+        } else if (obj.type === 'boss_belial') {
+          showMessages(['地獄の使いベリアルが炎を纏う！\n「我が業火に焼かれよ！ 星の紋章は守る！」'], () => {
+            startBossBattle(['belial'], 'belial');
+          });
+        } else if (obj.type === 'boss_hargon') {
+          showMessages([
+            '邪教祖ハーゴン「よくぞここまで辿り着いた…。\nだが、もはや手遅れだ！',
+            '我が命を捧げ、破壊神シドーを召喚する前の\n余興として貴様らを葬ってくれよう！！」'
+          ], () => {
+            startBossBattle(['hargon'], 'hargon');
+          });
+        }
+      }
+
+      // ショップ画面
+      function openShopMenu(itemIds) {
+        const opts = itemIds.map(id => {
+          const eq = EQUIP_DATA[id];
+          if (eq) {
+            const statStr = eq.slot === 'weapon' ? `攻+${eq.atk}` : `守+${eq.def}`;
+            return { label: `${eq.name} (${statStr}) - ${eq.price}G`, id, kind: 'equip' };
+          }
+          const it = ITEM_DATA[id];
+          return { label: `${it.name} - ${it.price}G`, id, kind: 'item' };
+        });
+        opts.push({ label: '店を出る', kind: 'exit' });
+
+        openChoiceWindow(`いらっしゃいませ！ (所持金: ${game.gold}G)`, opts, (chosen) => {
+          if (chosen.kind === 'exit') return;
+
+          if (chosen.kind === 'item') {
+            const it = ITEM_DATA[chosen.id];
+            if (game.gold < it.price) {
+              showMessages(['店主「ゴールドが足りないようですな。」'], () => openShopMenu(itemIds));
+              return;
+            }
+            game.gold -= it.price;
+            addItemToBag(it.id, 1);
+            updateStatusUI();
+            showMessages([`${it.name}を 購入した！`], () => openShopMenu(itemIds));
+            return;
+          }
+
+          if (chosen.kind === 'equip') {
+            const eq = EQUIP_DATA[chosen.id];
+            if (game.gold < eq.price) {
+              showMessages(['店主「ゴールドが足りないようですな。」'], () => openShopMenu(itemIds));
+              return;
+            }
+            // 装備可能な仲間を選択
+            const candidates = game.party.filter(m => m.joined && eq.users.includes(m.id));
+            if (candidates.length === 0) {
+              showMessages(['今は装備できる仲間がいないようだ。'], () => openShopMenu(itemIds));
+              return;
+            }
+            const charOpts = candidates.map(m => ({ label: `${m.emoji}${m.name} に装備する`, member: m }));
+            charOpts.push({ label: 'やめる', cancel: true });
+
+            openChoiceWindow(`誰が ${eq.name} を装備しますか？`, charOpts, (cChosen) => {
+              if (cChosen.cancel) {
+                openShopMenu(itemIds);
+                return;
+              }
+              game.gold -= eq.price;
+              cChosen.member[eq.slot] = eq.id;
+              updateStatusUI();
+              sound.playFanfare();
+              showMessages([`${cChosen.member.name}は ${eq.name} を装備した！`], () => openShopMenu(itemIds));
+            });
+          }
+        });
+      }
+
+      function addItemToBag(itemId, count = 1) {
+        const existing = game.bag.find(b => b.id === itemId);
+        if (existing) {
+          existing.count += count;
+        } else {
+          game.bag.push({ id: itemId, count });
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         8. フィールドメニュー（Bボタン：つよさ・じゅもん・どうぐ・もちもの）
+         ------------------------------------------------------------------------ */
+      function openFieldMenu() {
+        sound.playConfirm();
+        openChoiceWindow('コマンド', [
+          { label: '📊 つよさ', val: 'status' },
+          { label: '✨ じゅもん', val: 'spell' },
+          { label: '🎒 どうぐ', val: 'item' },
+          { label: '🧭 もちもの・紋章', val: 'key' },
+          { label: '閉じる', val: 'close' }
+        ], (chosen) => {
+          if (chosen.val === 'close') {
+            game.mode = 'FIELD';
+            return;
+          }
+          if (chosen.val === 'status') showPartyDetailStatus();
+          else if (chosen.val === 'spell') openFieldSpellMenu();
+          else if (chosen.val === 'item') openFieldItemMenu();
+          else if (chosen.val === 'key') showKeyItems();
+        }, () => {
+          game.mode = 'FIELD';
+        });
+      }
+
+      function showPartyDetailStatus() {
+        game.mode = 'MENU';
+        const joined = game.party.filter(m => m.joined);
+        overlayLayer.innerHTML = `
+          <div class="dq-window popup-window interactive-box" style="margin: auto; width: 95%;">
+            <div class="popup-title"><span>パーティのつよさ</span><span>A/Bで戻る</span></div>
+            ${joined.map(m => {
+              const wName = EQUIP_DATA[m.weapon]?.name || 'なし';
+              const aName = EQUIP_DATA[m.armor]?.name || 'なし';
+              return `
+                <div class="status-detail-card">
+                  <div style="font-weight:900; color:#ffd700; display:flex; justify-content:space-between;">
+                    <span>${m.emoji} ${m.name} (LV ${m.lv})</span>
+                    <span>EXP: ${m.exp} / 次まで ${Math.max(0, m.nextExp - m.exp)}</span>
+                  </div>
+                  <div>HP: ${m.hp}/${m.maxHp}　MP: ${m.mp}/${m.maxMp}　攻撃力: ${getMemberAtk(m)}　守備力: ${getMemberDef(m)}</div>
+                  <div style="color:#a5d8ff;">武器: ${wName} ／ 防具: ${aName}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function showKeyItems() {
+        game.mode = 'MENU';
+        const list = [];
+        if (game.flags.hasRaMirror) list.push('🪞 ラーの鏡：真実の姿を映し出す神聖な鏡');
+        if (game.flags.hasBoat) list.push('⛵ 船：世界中の海を自由に航海できる');
+        if (game.flags.crestSun) list.push('☀️ 太陽の紋章：炎の祠で手に入れた紋章');
+        if (game.flags.crestMoon) list.push('🌙 月の紋章：月の塔で手に入れた紋章');
+        if (game.flags.crestStar) list.push('⭐ 星の紋章：星の祠で手に入れた紋章');
+        if (list.length === 0) list.push('まだ大切なものは持っていない。');
+
+        overlayLayer.innerHTML = `
+          <div class="dq-window popup-window interactive-box" style="margin: auto; width: 92%;">
+            <div class="popup-title"><span>大切なもの・紋章</span><span>A/Bで戻る</span></div>
+            <div class="cmd-list-1col" style="line-height: 1.6;">
+              ${list.map(t => `<div>・${t}</div>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function openFieldSpellMenu() {
+        const casters = game.party.filter(m => m.joined && m.hp > 0 && m.spells.some(s => SPELLS[s].fieldOk));
+        if (casters.length === 0) {
+          showMessages(['移動中に使える呪文を覚えている仲間がいない！']);
+          return;
+        }
+        const spellOpts = [];
+        casters.forEach(m => {
+          m.spells.forEach(sId => {
+            const sp = SPELLS[sId];
+            if (sp.fieldOk) {
+              spellOpts.push({ label: `${m.name}: ${sp.name} (MP${sp.mp})`, caster: m, spell: sp });
+            }
+          });
+        });
+        spellOpts.push({ label: 'やめる', cancel: true });
+
+        openChoiceWindow('どの呪文を使いますか？', spellOpts, (chosen) => {
+          if (chosen.cancel) {
+            openFieldMenu();
+            return;
+          }
+          const { caster, spell } = chosen;
+          if (caster.mp < spell.mp) {
+            showMessages([`${caster.name}は MPが足りない！`], () => openFieldSpellMenu());
+            return;
+          }
+          if (spell.id === 'rura') {
+            caster.mp -= spell.mp;
+            updateStatusUI();
+            sound.playSpell();
+            game.mapId = 'loran_castle';
+            game.player = { x: 5, y: 6, dir: 'down' };
+            game.inBoat = false;
+            resetTrail();
+            updateStatusUI();
+            showMessages([`${caster.name}は ルーラを唱えた！\nローレシアの城へ瞬時に移動した！`]);
+            return;
+          }
+          // 対象選択
+          const targets = game.party.filter(m => m.joined).map(m => ({
+            label: `${m.emoji}${m.name} (HP ${m.hp}/${m.maxHp})`,
+            target: m
+          }));
+          openChoiceWindow('誰に唱えますか？', targets, (tChosen) => {
+            const tgt = tChosen.target;
+            caster.mp -= spell.mp;
+            sound.playHeal();
+            if (spell.type === 'revive') {
+              if (tgt.hp > 0) {
+                showMessages(['しかし 効果がなかった！']);
+              } else {
+                tgt.hp = Math.floor(tgt.maxHp * 0.5);
+                updateStatusUI();
+                showMessages([`${tgt.name}は 生き返った！`]);
+              }
+            } else {
+              if (tgt.hp <= 0) {
+                showMessages(['倒れている仲間には効かない！']);
+              } else {
+                const rec = Math.min(tgt.maxHp - tgt.hp, spell.power);
+                tgt.hp += rec;
+                updateStatusUI();
+                showMessages([`${tgt.name}の HPが ${rec} 回復した！`]);
+              }
+            }
+          });
+        });
+      }
+
+      function openFieldItemMenu() {
+        const usable = game.bag.filter(b => b.count > 0 && ITEM_DATA[b.id].fieldOk);
+        if (usable.length === 0) {
+          showMessages(['使える道具を持っていない！']);
+          return;
+        }
+        const opts = usable.map(b => ({
+          label: `${ITEM_DATA[b.id].name} ×${b.count}`,
+          bagItem: b
+        }));
+        opts.push({ label: 'やめる', cancel: true });
+
+        openChoiceWindow('どの道具を使いますか？', opts, (chosen) => {
+          if (chosen.cancel) {
+            openFieldMenu();
+            return;
+          }
+          const itemDef = ITEM_DATA[chosen.bagItem.id];
+          const targets = game.party.filter(m => m.joined).map(m => ({
+            label: `${m.emoji}${m.name} (HP ${m.hp}/${m.maxHp} MP ${m.mp}/${m.maxMp})`,
+            target: m
+          }));
+          openChoiceWindow(`${itemDef.name} を誰に使いますか？`, targets, (tChosen) => {
+            const tgt = tChosen.target;
+            chosen.bagItem.count -= 1;
+            sound.playHeal();
+
+            if (itemDef.id === 'herb') {
+              if (tgt.hp <= 0) {
+                showMessages(['倒れている仲間には効かない！']);
+              } else {
+                const rec = Math.min(tgt.maxHp - tgt.hp, 45);
+                tgt.hp += rec;
+                updateStatusUI();
+                showMessages([`${tgt.name}の HPが ${rec} 回復した！`]);
+              }
+            } else if (itemDef.id === 'water') {
+              const rec = Math.min(tgt.maxMp - tgt.mp, 25);
+              tgt.mp += rec;
+              updateStatusUI();
+              showMessages([`${tgt.name}の MPが ${rec} 回復した！`]);
+            } else if (itemDef.id === 'leaf') {
+              if (tgt.hp > 0) {
+                showMessages(['しかし 効果がなかった！']);
+              } else {
+                tgt.hp = tgt.maxHp;
+                updateStatusUI();
+                showMessages([`${tgt.name}は 完全に生き返った！`]);
+              }
+            }
+          });
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         9. ターン制コマンドバトルシステム（複数体対応＆2連戦ラスボス）
+         ------------------------------------------------------------------------ */
+      function startRandomEncounter(zone) {
+        const pools = {
+          low:  [['slime'], ['slime', 'slime'], ['dracky'], ['slime', 'dracky']],
+          mid:  [['dracky', 'dracky'], ['slug'], ['slug', 'dracky'], ['skeleton']],
+          sea:  [['jelly'], ['jelly', 'jelly'], ['skeleton', 'jelly']],
+          high: [['skeleton', 'skeleton'], ['golem'], ['killermachine'], ['dragon']]
+        };
+        const table = pools[zone] || pools.low;
+        const pick = table[Math.floor(Math.random() * table.length)];
+        initBattle(pick, false, null);
+      }
+
+      function startBossBattle(enemyIds, bossType) {
+        initBattle(enemyIds, true, bossType);
+      }
+
+      function initBattle(enemyIds, isBoss, bossType) {
+        sound.playEncounter();
+        game.mode = 'BATTLE';
+
+        // 戦闘中のバフ初期化
+        game.party.forEach(m => { m.buffDef = 0; });
+
+        const enemies = enemyIds.map((id, idx) => {
+          const base = MONSTERS[id];
+          const suffix = enemyIds.length > 1 ? ['A', 'B', 'C'][idx] : '';
+          return {
+            ...base,
+            displayName: base.name + suffix,
+            maxHp: base.hp,
+            hp: base.hp
+          };
+        });
+
+        game.battle = {
+          enemies,
+          isBoss,
+          bossType,
+          turnIndex: 0,
+          subState: 'COMMAND',
+          cmdCursor: 0,
+          subCursor: 0,
+          selectedSpell: null,
+          selectedItem: null,
+          flashColor: null,
+          flashTimer: 0,
+          shakeTimer: 0,
+          animEmoji: null,
+          animTimer: 0
+        };
+
+        const names = enemies.map(e => e.displayName).join(' と ');
+        messageTextEl.textContent = `${names} が あらわれた！`;
+        nextIndicatorEl.style.visibility = 'hidden';
+
+        advanceToNextAliveActor(0);
+      }
+
+      function advanceToNextAliveActor(startIdx) {
+        for (let i = startIdx; i < game.party.length; i++) {
+          const m = game.party[i];
+          if (m.joined && m.hp > 0) {
+            game.battle.turnIndex = i;
+            game.battle.subState = 'COMMAND';
+            game.battle.cmdCursor = 0;
+            messageTextEl.textContent = `${m.emoji}${m.name} は どうする？`;
+            renderBattleOverlay();
+            return;
+          }
+        }
+        // 全員の行動入力が終わったら敵のターンを実行
+        executeEnemyTurn();
+      }
+
+      function renderBattleOverlay() {
+        if (game.mode !== 'BATTLE') {
+          overlayLayer.innerHTML = '';
+          return;
+        }
+        const b = game.battle;
+        if (b.subState === 'ANIM') {
+          overlayLayer.innerHTML = '';
+          return;
+        }
+
+        const actor = game.party[b.turnIndex];
+        const cmds = ['たたかう', 'じゅもん', 'どうぐ', 'にげる'];
+
+        let subHtml = '';
+        if (b.subState === 'TARGET') {
+          const aliveEnemies = b.enemies.filter(e => e.hp > 0);
+          subHtml = `
+            <div class="dq-window battle-sub-box interactive-box">
+              <div class="popup-title"><span>誰を攻撃する？</span></div>
+              <div class="cmd-list-1col">
+                ${aliveEnemies.map((e, idx) => `
+                  <button class="menu-option ${idx === b.subCursor ? 'selected' : ''}" data-target="${idx}" type="button">
+                    <span class="cursor-arrow">${idx === b.subCursor ? '▶' : '　'}</span>
+                    <span>${e.emoji} ${e.displayName}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (b.subState === 'SPELL') {
+          const spells = actor.spells.map(id => SPELLS[id]);
+          subHtml = `
+            <div class="dq-window battle-sub-box interactive-box">
+              <div class="popup-title"><span>じゅもん (MP:${actor.mp})</span></div>
+              <div class="cmd-list-1col">
+                ${spells.length === 0 ? '<div style="color:#888;">呪文を覚えていない</div>' : spells.map((sp, idx) => `
+                  <button class="menu-option ${idx === b.subCursor ? 'selected' : ''}" data-spell="${idx}" type="button">
+                    <span class="cursor-arrow">${idx === b.subCursor ? '▶' : '　'}</span>
+                    <span>${sp.name} (${sp.mp})</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (b.subState === 'ALLY_TARGET') {
+          const allies = game.party.filter(m => m.joined);
+          subHtml = `
+            <div class="dq-window battle-sub-box interactive-box">
+              <div class="popup-title"><span>誰に使う？</span></div>
+              <div class="cmd-list-1col">
+                ${allies.map((m, idx) => `
+                  <button class="menu-option ${idx === b.subCursor ? 'selected' : ''}" data-ally="${idx}" type="button">
+                    <span class="cursor-arrow">${idx === b.subCursor ? '▶' : '　'}</span>
+                    <span>${m.emoji}${m.name} (${m.hp}/${m.maxHp})</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (b.subState === 'ITEM') {
+          const items = game.bag.filter(it => it.count > 0 && ITEM_DATA[it.id].battleOk);
+          subHtml = `
+            <div class="dq-window battle-sub-box interactive-box">
+              <div class="popup-title"><span>どうぐ</span></div>
+              <div class="cmd-list-1col">
+                ${items.length === 0 ? '<div style="color:#888;">使える道具がない</div>' : items.map((it, idx) => `
+                  <button class="menu-option ${idx === b.subCursor ? 'selected' : ''}" data-item="${idx}" type="button">
+                    <span class="cursor-arrow">${idx === b.subCursor ? '▶' : '　'}</span>
+                    <span>${ITEM_DATA[it.id].name} ×${it.count}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        overlayLayer.innerHTML = `
+          <div class="battle-hud-bottom">
+            <div class="dq-window battle-cmd-box interactive-box">
+              <div class="popup-title"><span>${actor.name}</span></div>
+              <div class="cmd-list-1col">
+                ${cmds.map((c, idx) => `
+                  <button class="menu-option ${b.subState === 'COMMAND' && idx === b.cmdCursor ? 'selected' : ''}" data-cmd="${idx}" type="button">
+                    <span class="cursor-arrow">${b.subState === 'COMMAND' && idx === b.cmdCursor ? '▶' : '　'}</span>
+                    <span>${c}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            ${subHtml}
+          </div>
+        `;
+
+        // クリック操作バインド
+        overlayLayer.querySelectorAll('[data-cmd]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            b.cmdCursor = Number(btn.dataset.cmd);
+            b.subState = 'COMMAND';
+            handleBattleConfirm();
+          });
+        });
+        overlayLayer.querySelectorAll('[data-target]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            b.subCursor = Number(btn.dataset.target);
+            handleBattleConfirm();
+          });
+        });
+        overlayLayer.querySelectorAll('[data-spell]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            b.subCursor = Number(btn.dataset.spell);
+            handleBattleConfirm();
+          });
+        });
+        overlayLayer.querySelectorAll('[data-ally]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            b.subCursor = Number(btn.dataset.ally);
+            handleBattleConfirm();
+          });
+        });
+        overlayLayer.querySelectorAll('[data-item]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            b.subCursor = Number(btn.dataset.item);
+            handleBattleConfirm();
+          });
+        });
+      }
+
+      function handleBattleConfirm() {
+        const b = game.battle;
+        const actor = game.party[b.turnIndex];
+
+        if (b.subState === 'COMMAND') {
+          sound.playConfirm();
+          if (b.cmdCursor === 0) {
+            // たたかう -> ターゲット選択
+            b.subState = 'TARGET';
+            b.subCursor = 0;
+            renderBattleOverlay();
+          } else if (b.cmdCursor === 1) {
+            // じゅもん
+            if (actor.spells.length === 0) {
+              messageTextEl.textContent = `${actor.name}は 呪文を覚えていない！`;
+              return;
+            }
+            b.subState = 'SPELL';
+            b.subCursor = 0;
+            renderBattleOverlay();
+          } else if (b.cmdCursor === 2) {
+            // どうぐ
+            const items = game.bag.filter(it => it.count > 0 && ITEM_DATA[it.id].battleOk);
+            if (items.length === 0) {
+              messageTextEl.textContent = '使える道具を持っていない！';
+              return;
+            }
+            b.subState = 'ITEM';
+            b.subCursor = 0;
+            renderBattleOverlay();
+          } else if (b.cmdCursor === 3) {
+            // にげる
+            if (b.isBoss) {
+              messageTextEl.textContent = 'ボス戦からは 逃げられない！';
+              return;
+            }
+            if (Math.random() < 0.65) {
+              overlayLayer.innerHTML = '';
+              showMessages([`${actor.name}たちは うまく逃げ出した！`], () => {
+                game.mode = 'FIELD';
+              });
+            } else {
+              overlayLayer.innerHTML = '';
+              showMessages([`${actor.name}たちは 逃げ出した！\nしかし 回り込まれてしまった！`], () => {
+                executeEnemyTurn();
+              }, 'BATTLE');
+            }
+          }
+          return;
+        }
+
+        if (b.subState === 'TARGET') {
+          const aliveEnemies = b.enemies.filter(e => e.hp > 0);
+          const target = aliveEnemies[b.subCursor] || aliveEnemies[0];
+          executePlayerAttack(actor, target);
+          return;
+        }
+
+        if (b.subState === 'SPELL') {
+          const spell = SPELLS[actor.spells[b.subCursor]];
+          if (actor.mp < spell.mp) {
+            messageTextEl.textContent = `${actor.name}は MPが足りない！`;
+            return;
+          }
+          b.selectedSpell = spell;
+          b.selectedItem = null;
+          if (spell.target === 'ally') {
+            b.subState = 'ALLY_TARGET';
+            b.subCursor = 0;
+            renderBattleOverlay();
+          } else {
+            executePlayerSpell(actor, spell, null);
+          }
+          return;
+        }
+
+        if (b.subState === 'ITEM') {
+          const items = game.bag.filter(it => it.count > 0 && ITEM_DATA[it.id].battleOk);
+          const chosenBag = items[b.subCursor];
+          b.selectedItem = chosenBag;
+          b.selectedSpell = null;
+          b.subState = 'ALLY_TARGET';
+          b.subCursor = 0;
+          renderBattleOverlay();
+          return;
+        }
+
+        if (b.subState === 'ALLY_TARGET') {
+          const allies = game.party.filter(m => m.joined);
+          const targetAlly = allies[b.subCursor] || allies[0];
+          if (b.selectedSpell) {
+            executePlayerSpell(actor, b.selectedSpell, targetAlly);
+          } else if (b.selectedItem) {
+            executePlayerItem(actor, b.selectedItem, targetAlly);
+          }
+        }
+      }
+
+      function triggerBattleEffect(emoji, flashColor, shake = false) {
+        game.battle.animEmoji = emoji;
+        game.battle.animTimer = 0.45;
+        game.battle.flashColor = flashColor;
+        game.battle.flashTimer = 0.25;
+        if (shake) game.battle.shakeTimer = 0.3;
+      }
+
+      function executePlayerAttack(actor, target) {
+        game.battle.subState = 'ANIM';
+        overlayLayer.innerHTML = '';
+
+        const atk = getMemberAtk(actor);
+        const isCrit = Math.random() < (actor.id === 'loran' ? 0.16 : 0.08);
+        let dmg = isCrit
+          ? Math.max(2, Math.floor(atk * (0.95 + Math.random() * 0.2)))
+          : Math.max(1, Math.floor((atk - target.def * 0.5) * (0.85 + Math.random() * 0.3)));
+
+        target.hp = Math.max(0, target.hp - dmg);
+
+        if (isCrit) {
+          sound.playCritical();
+          triggerBattleEffect('💥', 'rgba(255, 215, 0, 0.45)', true);
+        } else {
+          sound.playAttack();
+          triggerBattleEffect('⚔️', 'rgba(255, 255, 255, 0.3)', true);
+        }
+
+        const lines = [`${actor.name}の 攻撃！`];
+        if (isCrit) lines.push('会心の一撃！！');
+        lines.push(`${target.displayName}に ${dmg} のダメージを与えた！`);
+        if (target.hp <= 0) lines.push(`${target.displayName}を やっつけた！`);
+
+        showMessages(lines, () => checkBattleEndOrNextActor(), 'BATTLE');
+      }
+
+      function executePlayerSpell(actor, spell, targetAlly) {
+        game.battle.subState = 'ANIM';
+        overlayLayer.innerHTML = '';
+        actor.mp -= spell.mp;
+        updateStatusUI();
+        sound.playSpell();
+
+        const lines = [`${actor.name}は ${spell.name} を唱えた！`];
+
+        if (spell.type === 'dmg') {
+          const animIcon = spell.id === 'ionazun' ? '💥' : (spell.id === 'bagi' ? '🌪️' : '🔥');
+          const flashCol = spell.id === 'ionazun' ? 'rgba(255, 180, 0, 0.5)' : 'rgba(100, 220, 255, 0.35)';
+          triggerBattleEffect(animIcon, flashCol, true);
+
+          game.battle.enemies.forEach(e => {
+            if (e.hp > 0) {
+              const dmg = Math.floor(spell.power * (0.85 + Math.random() * 0.3));
+              e.hp = Math.max(0, e.hp - dmg);
+              lines.push(`${e.displayName}に ${dmg} のダメージ！`);
+              if (e.hp <= 0) lines.push(`${e.displayName}を やっつけた！`);
+            }
+          });
+        } else if (spell.type === 'heal') {
+          sound.playHeal();
+          triggerBattleEffect('✨', 'rgba(80, 255, 160, 0.3)', false);
+          if (targetAlly.hp <= 0) {
+            lines.push('しかし 倒れている仲間には効果がなかった！');
+          } else {
+            const rec = Math.min(targetAlly.maxHp - targetAlly.hp, spell.power);
+            targetAlly.hp += rec;
+            updateStatusUI();
+            lines.push(`${targetAlly.name}の HPが ${rec} 回復した！`);
+          }
+        } else if (spell.type === 'revive') {
+          sound.playHeal();
+          triggerBattleEffect('🕊️', 'rgba(255, 255, 200, 0.4)', false);
+          if (targetAlly.hp > 0) {
+            lines.push('しかし 効果がなかった！');
+          } else {
+            targetAlly.hp = Math.floor(targetAlly.maxHp * 0.5);
+            updateStatusUI();
+            lines.push(`${targetAlly.name}は 息を吹き返した！`);
+          }
+        } else if (spell.type === 'buff') {
+          triggerBattleEffect('🛡️', 'rgba(100, 180, 255, 0.35)', false);
+          game.party.forEach(m => {
+            if (m.joined && m.hp > 0) m.buffDef = (m.buffDef || 0) + spell.power;
+          });
+          lines.push('味方全員の 守備力が上がった！');
+        }
+
+        showMessages(lines, () => checkBattleEndOrNextActor(), 'BATTLE');
+      }
+
+      function executePlayerItem(actor, bagItem, targetAlly) {
+        game.battle.subState = 'ANIM';
+        overlayLayer.innerHTML = '';
+        bagItem.count -= 1;
+        const itemDef = ITEM_DATA[bagItem.id];
+        sound.playHeal();
+        triggerBattleEffect('🧪', 'rgba(80, 255, 160, 0.3)', false);
+
+        const lines = [`${actor.name}は ${itemDef.name} を使った！`];
+        if (itemDef.id === 'herb') {
+          if (targetAlly.hp <= 0) lines.push('しかし 効果がなかった！');
+          else {
+            const rec = Math.min(targetAlly.maxHp - targetAlly.hp, 45);
+            targetAlly.hp += rec;
+            lines.push(`${targetAlly.name}の HPが ${rec} 回復した！`);
+          }
+        } else if (itemDef.id === 'water') {
+          const rec = Math.min(targetAlly.maxMp - targetAlly.mp, 25);
+          targetAlly.mp += rec;
+          lines.push(`${targetAlly.name}の MPが ${rec} 回復した！`);
+        } else if (itemDef.id === 'leaf') {
+          if (targetAlly.hp > 0) lines.push('しかし 効果がなかった！');
+          else {
+            targetAlly.hp = targetAlly.maxHp;
+            lines.push(`${targetAlly.name}は 完全に生き返った！`);
+          }
+        }
+        updateStatusUI();
+        showMessages(lines, () => checkBattleEndOrNextActor(), 'BATTLE');
+      }
+
+      function checkBattleEndOrNextActor() {
+        const allDead = game.battle.enemies.every(e => e.hp <= 0);
+        if (allDead) {
+          handleBattleVictory();
+          return;
+        }
+        advanceToNextAliveActor(game.battle.turnIndex + 1);
+      }
+
+      // 敵のターン実行
+      function executeEnemyTurn() {
+        const aliveEnemies = game.battle.enemies.filter(e => e.hp > 0);
+        const lines = [];
+
+        const runOneEnemy = (idx) => {
+          if (idx >= aliveEnemies.length) {
+            // 全滅チェック
+            const partyAlive = game.party.some(m => m.joined && m.hp > 0);
+            if (!partyAlive) {
+              handlePartyWipeout();
+            } else {
+              advanceToNextAliveActor(0);
+            }
+            return;
+          }
+
+          const enemy = aliveEnemies[idx];
+          const aliveAllies = game.party.filter(m => m.joined && m.hp > 0);
+          if (aliveAllies.length === 0) {
+            handlePartyWipeout();
+            return;
+          }
+
+          const target = aliveAllies[Math.floor(Math.random() * aliveAllies.length)];
+          const turnLines = [];
+
+          // ボスや強敵の特殊行動
+          const roll = Math.random();
+          if (enemy.skill === 'fire' && roll < 0.4) {
+            sound.playDamage();
+            triggerBattleEffect('🔥', 'rgba(255, 80, 0, 0.45)', true);
+            turnLines.push(`${enemy.displayName}は 激しい炎を吐いた！`);
+            aliveAllies.forEach(m => {
+              const d = Math.max(8, Math.floor(26 - getMemberDef(m) * 0.25 + Math.random() * 8));
+              m.hp = Math.max(0, m.hp - d);
+              turnLines.push(`${m.name}に ${d} のダメージ！`);
+            });
+          } else if (enemy.skill === 'bagi' && roll < 0.45) {
+            sound.playSpell();
+            triggerBattleEffect('🌪️', 'rgba(100, 220, 255, 0.35)', true);
+            turnLines.push(`${enemy.displayName}は バギを唱えた！`);
+            aliveAllies.forEach(m => {
+              const d = Math.floor(22 + Math.random() * 10);
+              m.hp = Math.max(0, m.hp - d);
+              turnLines.push(`${m.name}に ${d} のダメージ！`);
+            });
+          } else if (enemy.skill === 'hargon' && roll < 0.45) {
+            sound.playSpell();
+            triggerBattleEffect('💥', 'rgba(220, 50, 255, 0.45)', true);
+            turnLines.push(`${enemy.displayName}は イオナズンを唱えた！！`);
+            aliveAllies.forEach(m => {
+              const d = Math.floor(34 + Math.random() * 12);
+              m.hp = Math.max(0, m.hp - d);
+              turnLines.push(`${m.name}に ${d} のダメージ！`);
+            });
+          } else if (enemy.skill === 'sidoh' && roll < 0.5) {
+            sound.playDamage();
+            triggerBattleEffect('🌋', 'rgba(255, 30, 30, 0.5)', true);
+            turnLines.push(`${enemy.displayName}の 灼熱のブレスが襲いかかる！！`);
+            aliveAllies.forEach(m => {
+              const d = Math.max(15, Math.floor(46 - getMemberDef(m) * 0.25 + Math.random() * 12));
+              m.hp = Math.max(0, m.hp - d);
+              turnLines.push(`${m.name}に ${d} のダメージ！`);
+            });
+          } else {
+            // 通常攻撃（キラーマシンは2回攻撃）
+            const hits = enemy.skill === 'double' ? 2 : 1;
+            sound.playDamage();
+            triggerBattleEffect('爪', 'rgba(255, 50, 50, 0.35)', true);
+            for (let h = 0; h < hits; h++) {
+              const t = aliveAllies[Math.floor(Math.random() * aliveAllies.length)];
+              if (t.hp <= 0) continue;
+              const dmg = Math.max(1, Math.floor((enemy.atk - getMemberDef(t) * 0.5) * (0.85 + Math.random() * 0.3)));
+              t.hp = Math.max(0, t.hp - dmg);
+              turnLines.push(`${enemy.displayName}の 攻撃！\n${t.name}に ${dmg} のダメージ！`);
+              if (t.hp <= 0) turnLines.push(`${t.name}は 力尽きた！`);
+            }
+          }
+
+          updateStatusUI();
+          showMessages(turnLines, () => runOneEnemy(idx + 1), 'BATTLE');
+        };
+
+        runOneEnemy(0);
+      }
+
+      // 勝利・経験値・レベルアップ・ボス撃破報酬処理
+      function handleBattleVictory() {
+        overlayLayer.innerHTML = '';
+        const totalExp = game.battle.enemies.reduce((s, e) => s + e.exp, 0);
+        const totalGold = game.battle.enemies.reduce((s, e) => s + e.gold, 0);
+        game.gold += totalGold;
+
+        const lines = [
+          '魔物たちを やっつけた！',
+          `経験値 ${totalExp} と ${totalGold}G を手に入れた！`
+        ];
+
+        let leveledUp = false;
+        game.party.forEach(m => {
+          if (!m.joined || m.hp <= 0) return;
+          m.exp += totalExp;
+          while (m.exp >= m.nextExp) {
+            leveledUp = true;
+            m.lv += 1;
+            m.nextExp = Math.floor(m.nextExp * 1.65) + 18;
+            m.maxHp += m.growth.hp;
+            m.hp = m.maxHp;
+            m.maxMp += m.growth.mp;
+            m.mp = m.maxMp;
+            m.baseAtk += m.growth.atk;
+            m.baseDef += m.growth.def;
+            lines.push(`🎉 ${m.name}は レベル ${m.lv} に上がった！`);
+
+            const newSpellId = m.learnset[m.lv];
+            if (newSpellId && !m.spells.includes(newSpellId)) {
+              m.spells.push(newSpellId);
+              lines.push(`✨ ${m.name}は ${SPELLS[newSpellId].name} を覚えた！`);
+            }
+          }
+        });
+
+        updateStatusUI();
+        if (leveledUp) sound.playLevelUp();
+        else sound.playFanfare();
+
+        const bossType = game.battle.bossType;
+
+        showMessages(lines, () => {
+          if (bossType === 'kraken') {
+            game.flags.hasBoat = true;
+            updateStatusUI();
+            sound.playFanfare();
+            showMessages([
+              '町長「おおっ、海の魔物を退治してくれたか！\n約束通り ⛵『船』を授けよう！」',
+              '海（🌊）に向かって進むと 船に乗って\n世界中の海を自由に航海できるようになった！'
+            ]);
+          } else if (bossType === 'atlas') {
+            game.flags.crestSun = true;
+            updateStatusUI();
+            sound.playFanfare();
+            showMessages(['☀️『太陽の紋章』を 手に入れた！'], () => checkThreeCrests());
+          } else if (bossType === 'bazuzu') {
+            game.flags.crestMoon = true;
+            updateStatusUI();
+            sound.playFanfare();
+            showMessages(['🌙『月の紋章』を 手に入れた！'], () => checkThreeCrests());
+          } else if (bossType === 'belial') {
+            game.flags.crestStar = true;
+            updateStatusUI();
+            sound.playFanfare();
+            showMessages(['⭐『星の紋章』を 手に入れた！'], () => checkThreeCrests());
+          } else if (bossType === 'hargon') {
+            // ハーゴン撃破直後、破壊神シドーとの2連戦へ！
+            showMessages([
+              'ハーゴン「グフッ… だが 儀式は完了した…。\nいでよ、破壊神シドー！！ すべてを無に帰せ！！」',
+              '神殿が激しく揺れ、異界の門から\n最凶の破壊神シドーが降臨した！！'
+            ], () => {
+              startBossBattle(['sidoh'], 'sidoh');
+            });
+          } else if (bossType === 'sidoh') {
+            // エンディングへ！
+            triggerEnding();
+          } else {
+            game.mode = 'FIELD';
+          }
+        });
+      }
+
+      // 全滅処理（ローレシアの城へ帰還）
+      function handlePartyWipeout() {
+        overlayLayer.innerHTML = '';
+        game.gold = Math.floor(game.gold * 0.5);
+        game.party.forEach(m => {
+          if (m.joined) {
+            m.hp = m.maxHp;
+            m.mp = m.maxMp;
+          }
+        });
+        game.mapId = 'loran_castle';
+        game.player = { x: 5, y: 6, dir: 'up' };
+        game.inBoat = false;
+        resetTrail();
+        updateStatusUI();
+
+        showMessages([
+          'ローレたちは 全滅してしまった…！',
+          '王様「おお、気がついたか！\n決して諦めてはならぬぞ！」'
+        ]);
+      }
+
+      // エンディング演出
+      function triggerEnding() {
+        game.mode = 'ENDING';
+        sound.playFanfare();
+        overlayLayer.innerHTML = `
+          <div class="dq-window popup-window interactive-box" style="margin: auto; text-align: center; padding: 18px; max-width: 380px;">
+            <div style="font-size: 2rem; margin-bottom: 8px;">👑 🤴 🧝‍♂️ 🧙‍♀️ 👑</div>
+            <div style="font-size: 1.25rem; font-weight: 900; color: #ffd700; margin-bottom: 10px;">
+              CONGRATULATIONS!
+            </div>
+            <div style="font-size: 0.85rem; line-height: 1.65; margin-bottom: 14px;">
+              破壊神シドーは滅び去り、<br>
+              世界に再び光と平和が戻った！<br><br>
+              ロトの血を引く3人の若者の勇気は<br>
+              伝説として永遠に語り継がれるだろう！
+            </div>
+            <button class="menu-option selected" id="btnBackTitle" style="justify-content: center; width: 100%; border: 1px solid #ffd700;" type="button">
+              ▶ タイトル画面へ戻る
+            </button>
+          </div>
+        `;
+        messageTextEl.textContent = '～ EMOJI QUEST II 完 ～';
+        document.getElementById('btnBackTitle').addEventListener('click', () => {
+          overlayLayer.innerHTML = '';
+          game.mode = 'TITLE';
+          titleScreen.style.display = 'flex';
+          updateTitleScreen();
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         10. Canvas 2D レンダリング（タイルマップ・隊列歩行・バトル画面）
+         ------------------------------------------------------------------------ */
+      function renderCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = viewportWrapper.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, w, h);
+
+        if (game.mode === 'BATTLE') {
+          renderBattleScene(w, h);
+        } else {
+          renderMapScene(w, h);
+        }
+
+        ctx.restore();
+      }
+
+      // マップ＆隊列歩行の描画
+      function renderMapScene(w, h) {
+        const tileSize = Math.max(30, Math.floor(Math.min(w / 11, h / 9)));
+        const cols = Math.ceil(w / tileSize) + 2;
+        const rows = Math.ceil(h / tileSize) + 2;
+
+        const { w: mapW, h: mapH } = getMapDimensions();
+        const camX = game.player.x * tileSize + tileSize * 0.5 - w * 0.5;
+        const camY = game.player.y * tileSize + tileSize * 0.5 - h * 0.5;
+
+        const startCol = Math.floor(camX / tileSize);
+        const startRow = Math.floor(camY / tileSize);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `${Math.floor(tileSize * 0.74)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+
+        // 1) 地形・床タイルの描画
+        for (let r = startRow; r < startRow + rows; r++) {
+          for (let c = startCol; c < startCol + cols; c++) {
+            const sx = Math.floor(c * tileSize - camX);
+            const sy = Math.floor(r * tileSize - camY);
+
+            const ch = getTileChar(c, r);
+            const info = TILE_INFO[ch] || TILE_INFO['W'];
+
+            ctx.fillStyle = info.bg;
+            ctx.fillRect(sx, sy, tileSize + 1, tileSize + 1);
+
+            // グリッドの微かな境界線（レトロ感）
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+            ctx.strokeRect(sx, sy, tileSize, tileSize);
+
+            // 屋内床はシンプルに、特徴あるタイルは絵文字を描画
+            if (ch !== '.' && ch !== '_') {
+              ctx.fillText(info.emoji, sx + tileSize * 0.5, sy + tileSize * 0.53);
+            }
+
+            // 屋内オブジェクトの描画
+            if (game.mapId !== 'world' && c >= 0 && r >= 0 && c < mapW && r < mapH) {
+              const obj = getObjectAt(c, r);
+              if (obj) {
+                ctx.fillText(obj.emoji, sx + tileSize * 0.5, sy + tileSize * 0.53);
+              }
+            }
+          }
+        }
+
+        // 2) パーティメンバーの隊列描画（後ろの仲間から先に描き、先頭の主人公を最前面に）
+        ctx.font = `${Math.floor(tileSize * 0.8)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+
+        if (game.inBoat) {
+          const px = game.player.x * tileSize - camX + tileSize * 0.5;
+          const py = game.player.y * tileSize - camY + tileSize * 0.52;
+          ctx.fillText('⛵', px, py);
+        } else {
+          // 後ろをついて歩く仲間たち
+          const joinedMembers = game.party.filter(m => m.joined);
+          for (let i = joinedMembers.length - 1; i >= 1; i--) {
+            const pos = game.trail[i - 1] || game.player;
+            const mx = pos.x * tileSize - camX + tileSize * 0.5;
+            const my = pos.y * tileSize - camY + tileSize * 0.52;
+            const member = joinedMembers[i];
+            ctx.fillText(member.hp > 0 ? member.emoji : '⚰️', mx, my);
+          }
+          // 先頭の主人公
+          const leader = joinedMembers[0];
+          const lx = game.player.x * tileSize - camX + tileSize * 0.5;
+          const ly = game.player.y * tileSize - camY + tileSize * 0.52;
+          ctx.fillText(leader.emoji, lx, ly);
+        }
+      }
+
+      // バトル画面の描画
+      function renderBattleScene(w, h) {
+        const b = game.battle;
+
+        ctx.save();
+        // ダメージ時の画面振動
+        if (b.shakeTimer > 0) {
+          const ox = (Math.random() - 0.5) * 10;
+          const oy = (Math.random() - 0.5) * 10;
+          ctx.translate(ox, oy);
+        }
+
+        // レトロな暗闇＋ダンジョン背景グラデーション
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, b.isBoss ? '#220612' : '#080c1a');
+        bg.addColorStop(1, '#000000');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // 生存モンスターを横並びで大きく描画
+        const alive = b.enemies.filter(e => e.hp > 0);
+        const count = alive.length;
+        const centerY = h * 0.36;
+        const emojiSize = Math.min(78, Math.floor(w / (count + 1.4)));
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        alive.forEach((enemy, idx) => {
+          const spacing = w / (count + 1);
+          const ex = spacing * (idx + 1);
+
+          // 足元の影
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+          ctx.beginPath();
+          ctx.ellipse(ex, centerY + emojiSize * 0.52, emojiSize * 0.42, emojiSize * 0.12, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // モンスター絵文字
+          ctx.font = `${emojiSize}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+          ctx.fillText(enemy.emoji, ex, centerY);
+
+          // モンスター名プレート
+          ctx.font = 'bold 12px sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(enemy.displayName, ex, centerY + emojiSize * 0.72);
+        });
+
+        // 攻撃・呪文エフェクト絵文字
+        if (b.animTimer > 0 && b.animEmoji) {
+          ctx.font = '64px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+          ctx.fillText(b.animEmoji, w * 0.5, centerY);
+        }
+
+        // 画面フラッシュ
+        if (b.flashTimer > 0 && b.flashColor) {
+          ctx.fillStyle = b.flashColor;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------------
+         11. 統合入力ハンドラ（キーボード & 仮想ゲームパッド）
+         ------------------------------------------------------------------------ */
+      function onInputUp() {
+        if (game.mode === 'FIELD') tryMove(0, -1);
+        else if (game.mode === 'CHOICE') {
+          sound.playCursor();
+          const len = game.choice.options.length;
+          game.choice.cursor = (game.choice.cursor - 1 + len) % len;
+          renderChoiceOverlay();
+        } else if (game.mode === 'BATTLE') {
+          const b = game.battle;
+          sound.playCursor();
+          if (b.subState === 'COMMAND') {
+            b.cmdCursor = (b.cmdCursor - 1 + 4) % 4;
+          } else if (b.subState === 'TARGET') {
+            const len = b.enemies.filter(e => e.hp > 0).length;
+            b.subCursor = (b.subCursor - 1 + len) % len;
+          } else if (b.subState === 'SPELL') {
+            const len = game.party[b.turnIndex].spells.length;
+            b.subCursor = (b.subCursor - 1 + len) % len;
+          } else if (b.subState === 'ITEM') {
+            const len = game.bag.filter(it => it.count > 0 && ITEM_DATA[it.id].battleOk).length;
+            b.subCursor = (b.subCursor - 1 + len) % len;
+          } else if (b.subState === 'ALLY_TARGET') {
+            const len = game.party.filter(m => m.joined).length;
+            b.subCursor = (b.subCursor - 1 + len) % len;
+          }
+          renderBattleOverlay();
+        }
+      }
+
+      function onInputDown() {
+        if (game.mode === 'FIELD') tryMove(0, 1);
+        else if (game.mode === 'CHOICE') {
+          sound.playCursor();
+          const len = game.choice.options.length;
+          game.choice.cursor = (game.choice.cursor + 1) % len;
+          renderChoiceOverlay();
+        } else if (game.mode === 'BATTLE') {
+          const b = game.battle;
+          sound.playCursor();
+          if (b.subState === 'COMMAND') {
+            b.cmdCursor = (b.cmdCursor + 1) % 4;
+          } else if (b.subState === 'TARGET') {
+            const len = b.enemies.filter(e => e.hp > 0).length;
+            b.subCursor = (b.subCursor + 1) % len;
+          } else if (b.subState === 'SPELL') {
+            const len = game.party[b.turnIndex].spells.length;
+            b.subCursor = (b.subCursor + 1) % len;
+          } else if (b.subState === 'ITEM') {
+            const len = game.bag.filter(it => it.count > 0 && ITEM_DATA[it.id].battleOk).length;
+            b.subCursor = (b.subCursor + 1) % len;
+          } else if (b.subState === 'ALLY_TARGET') {
+            const len = game.party.filter(m => m.joined).length;
+            b.subCursor = (b.subCursor + 1) % len;
+          }
+          renderBattleOverlay();
+        }
+      }
+
+      function onInputLeft() {
+        if (game.mode === 'FIELD') tryMove(-1, 0);
+      }
+
+      function onInputRight() {
+        if (game.mode === 'FIELD') tryMove(1, 0);
+      }
+
+      function onInputA() {
+        sound.init();
+        if (game.mode === 'DIALOG') {
+          handleDialogConfirm();
+        } else if (game.mode === 'FIELD') {
+          inspectFront();
+        } else if (game.mode === 'CHOICE') {
+          sound.playConfirm();
+          const chosen = game.choice.options[game.choice.cursor];
+          overlayLayer.innerHTML = '';
+          if (game.choice.onSelect) game.choice.onSelect(chosen, game.choice.cursor);
+        } else if (game.mode === 'MENU') {
+          sound.playConfirm();
+          overlayLayer.innerHTML = '';
+          openFieldMenu();
+        } else if (game.mode === 'BATTLE') {
+          handleBattleConfirm();
+        }
+      }
+
+      function onInputB() {
+        sound.init();
+        if (game.mode === 'DIALOG') {
+          handleDialogConfirm();
+        } else if (game.mode === 'FIELD') {
+          openFieldMenu();
+        } else if (game.mode === 'CHOICE') {
+          sound.playCursor();
+          overlayLayer.innerHTML = '';
+          if (game.choice.onCancel) game.choice.onCancel();
+          else game.mode = 'FIELD';
+        } else if (game.mode === 'MENU') {
+          sound.playCursor();
+          overlayLayer.innerHTML = '';
+          openFieldMenu();
+        } else if (game.mode === 'BATTLE') {
+          const b = game.battle;
+          if (b.subState === 'ALLY_TARGET') {
+            sound.playCursor();
+            b.subState = b.selectedSpell ? 'SPELL' : 'ITEM';
+            b.subCursor = 0;
+            renderBattleOverlay();
+          } else if (b.subState !== 'COMMAND' && b.subState !== 'ANIM') {
+            sound.playCursor();
+            b.subState = 'COMMAND';
+            renderBattleOverlay();
+          }
+        }
+      }
+
+      // キーボードリスナー
+      window.addEventListener('keydown', (e) => {
+        if (game.mode === 'TITLE') return;
+        const k = e.key.toLowerCase();
+        if (k === 'arrowup' || k === 'w') { e.preventDefault(); onInputUp(); }
+        else if (k === 'arrowdown' || k === 's') { e.preventDefault(); onInputDown(); }
+        else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); onInputLeft(); }
+        else if (k === 'arrowright' || k === 'd') { e.preventDefault(); onInputRight(); }
+        else if (k === 'z' || k === 'enter' || k === ' ') { e.preventDefault(); onInputA(); }
+        else if (k === 'x' || k === 'escape') { e.preventDefault(); onInputB(); }
+      });
+
+      // 仮想パッドリスナー
+      document.getElementById('padUp').addEventListener('click', onInputUp);
+      document.getElementById('padDown').addEventListener('click', onInputDown);
+      document.getElementById('padLeft').addEventListener('click', onInputLeft);
+      document.getElementById('padRight').addEventListener('click', onInputRight);
+      document.getElementById('padA').addEventListener('click', onInputA);
+      document.getElementById('padB').addEventListener('click', onInputB);
+      document.getElementById('messageWindow').addEventListener('click', () => {
+        if (game.mode === 'DIALOG') handleDialogConfirm();
+      });
+
+      // サウンド切替ボタン
+      soundToggleBtn.addEventListener('click', () => {
+        const on = sound.toggle();
+        soundToggleBtn.textContent = on ? '🔊 ON' : '🔇 OFF';
+      });
+
+      /* ------------------------------------------------------------------------
+         12. タイトル画面＆メインアニメーションループ
+         ------------------------------------------------------------------------ */
+      function updateTitleScreen() {
+        const saved = hasSaveData();
+        btnLoadGame.classList.toggle('disabled', !saved);
+      }
+
+      btnNewGame.addEventListener('click', () => {
+        sound.playConfirm();
+        game.mapId = 'loran_castle';
+        game.player = { x: 5, y: 6, dir: 'up' };
+        game.inBoat = false;
+        game.gold = 120;
+        game.party = createInitialParty();
+        game.bag = [{ id: 'herb', count: 3 }, { id: 'water', count: 1 }];
+        game.flags = {
+          samalJoined: false,
+          hasRaMirror: false,
+          moonJoined: false,
+          hasBoat: false,
+          crestSun: false,
+          crestMoon: false,
+          crestStar: false,
+          barrierBroken: false,
+          hargonDefeated: false
+        };
+        resetTrail();
+        updateStatusUI();
+        titleScreen.style.display = 'none';
+        showMessages([
+          'ローレシアの王「おお、わが息子 ローレよ！\n邪教祖ハーゴンが 破壊神シドーを復活させようとしておる！',
+          '同じロトの血を引く サマルトリアの王子と\nムーンブルクの王女を探し出し、共に旅立つのじゃ！」'
+        ]);
+      });
+
+      btnLoadGame.addEventListener('click', () => {
+        if (!hasSaveData()) return;
+        sound.playConfirm();
+        if (loadGame()) {
+          titleScreen.style.display = 'none';
+          game.mode = 'FIELD';
+          messageTextEl.textContent = 'ぼうけんのしょを 読み込みました！';
+        }
+      });
+
+      let lastTime = 0;
+      function mainLoop(timestamp) {
+        const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+        lastTime = timestamp;
+
+        // タイプライター文字送り更新
+        if (game.mode === 'DIALOG') {
+          if (game.dialog.shownChars < game.dialog.currentFull.length) {
+            game.dialog.timer += dt;
+            if (game.dialog.timer >= 0.028) {
+              game.dialog.timer = 0;
+              game.dialog.shownChars += 1;
+              messageTextEl.textContent = game.dialog.currentFull.slice(0, game.dialog.shownChars);
+              if (game.dialog.shownChars % 2 === 1) sound.playTextBlip();
+              if (game.dialog.shownChars >= game.dialog.currentFull.length) {
+                nextIndicatorEl.style.visibility = 'visible';
+              }
+            }
+          }
+        }
+
+        // バトルエフェクトタイマー更新
+        if (game.mode === 'BATTLE') {
+          if (game.battle.flashTimer > 0) game.battle.flashTimer -= dt;
+          if (game.battle.shakeTimer > 0) game.battle.shakeTimer -= dt;
+          if (game.battle.animTimer > 0) game.battle.animTimer -= dt;
+        }
+
+        renderCanvas();
+        requestAnimationFrame(mainLoop);
+      }
+
+      window.onload = () => {
+        resetTrail();
+        updateStatusUI();
+        updateTitleScreen();
+        requestAnimationFrame(mainLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
