@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>もずくポスト ～オーナーブリーダー物語～</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background: radial-gradient(circle at top, #064e3b 0%, #051b14 100%);
+      min-height: 100vh;
+    }
+
+    .turf-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(9, 14, 26, 0.97) 100%);
+      border: 2px solid #d97706;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), inset 0 0 0 1.5px rgba(251, 191, 36, 0.2);
+    }
+
+    .stat-bar-bg {
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 8px;
+    }
+  </style>
+</head>
+<body class="text-slate-100 flex flex-col items-center justify-center p-2.5 sm:p-4">
+
+  <!-- メイン筐体 -->
+  <div class="w-full max-w-2xl turf-card rounded-2xl p-3.5 sm:p-5 flex flex-col gap-3.5 relative overflow-hidden">
+
+    <!-- 1. トップヘッダー（牧場名・資金・年月週・サウンド） -->
+    <header class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-800/70 pb-2.5">
+      <div class="flex items-center gap-2">
+        <span class="bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-black text-xs px-2.5 py-1 rounded-full shadow">
+          🐎 競馬SLG
+        </span>
+        <h1 class="text-base sm:text-xl font-black tracking-tight bg-gradient-to-r from-amber-200 via-yellow-400 to-emerald-300 bg-clip-text text-transparent">
+          もずくポスト
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs font-extrabold">
+        <span id="dateBadge" class="bg-emerald-950 border border-emerald-600 text-emerald-200 px-2.5 py-1 rounded-lg">
+          1年目 4月1週
+        </span>
+        <span id="moneyBadge" class="bg-amber-950/90 border border-amber-500 text-amber-300 px-2.5 py-1 rounded-lg">
+          💰 3,000万円
+        </span>
+        <button id="soundToggle" type="button"
+          class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1 rounded-lg transition active:scale-95">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. メイン画面切替（牧場ホーム / レース実況 / 血統配合 / 殿堂＆ライバル名鑑） -->
+    <nav class="grid grid-cols-4 gap-1.5" id="navTabs">
+      <button type="button" data-tab="stable"
+        class="tab-btn bg-amber-500 text-slate-950 font-black text-xs py-2 px-2 rounded-xl border border-amber-300 transition">
+        🐴 厩舎・調教
+      </button>
+      <button type="button" data-tab="race"
+        class="tab-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs py-2 px-2 rounded-xl border border-slate-600 transition">
+        🏁 レース出走
+      </button>
+      <button type="button" data-tab="breed"
+        class="tab-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs py-2 px-2 rounded-xl border border-slate-600 transition">
+        💕 血統配合
+      </button>
+      <button type="button" data-tab="hall"
+        class="tab-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs py-2 px-2 rounded-xl border border-slate-600 transition">
+        🏆 名馬・戦績
+      </button>
+    </nav>
+
+    <!-- ====================================================================
+         VIEW A: 厩舎・調教画面
+         ==================================================================== -->
+    <section id="viewStable" class="flex flex-col gap-3">
+      <!-- 愛馬プロフィールカード -->
+      <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+          <div class="flex items-center gap-3">
+            <div id="horseAvatar"
+              class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-800 to-slate-900 border-2 border-amber-400 flex items-center justify-center text-3xl shadow-inner">
+              🐎
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="horseAgeGender" class="text-[11px] font-black px-2 py-0.5 rounded bg-emerald-900 text-emerald-200 border border-emerald-700">
+                  3歳 牡
+                </span>
+                <span id="horseStyleBadge" class="text-[11px] font-black px-2 py-0.5 rounded bg-amber-900/80 text-amber-200 border border-amber-700">
+                  脚質：差し
+                </span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <h2 id="horseNameDisplay" class="text-lg sm:text-xl font-black text-white">モズクインパクト</h2>
+                <button id="renameBtn" type="button"
+                  class="text-[11px] bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 px-2 py-0.5 rounded">
+                  ✏️改名
+                </button>
+              </div>
+              <div id="horsePedigreeText" class="text-[11px] text-slate-400 mt-0.5">
+                父：サンデーサイレンサー × 母：もずくクイーン
+              </div>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <div class="text-[11px] font-bold text-slate-400">通算戦績 / 獲得賞金</div>
+            <div id="horseRecordText" class="text-sm font-black text-amber-300">0戦0勝 (0万円)</div>
+            <div id="horseG1Text" class="text-[11px] font-bold text-emerald-400">G1勝利：なし</div>
+          </div>
+        </div>
+
+        <!-- 4大パラメータ＆疲労ゲージ -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2">
+            <div class="flex justify-between font-bold mb-1">
+              <span class="text-rose-400">スピード</span>
+              <span id="statSpd" class="text-white">62</span>
+            </div>
+            <div class="stat-bar-bg"><div id="barSpd" class="h-full bg-rose-500 transition-all" style="width:62%"></div></div>
+          </div>
+
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2">
+            <div class="flex justify-between font-bold mb-1">
+              <span class="text-sky-400">スタミナ</span>
+              <span id="statSta" class="text-white">58</span>
+            </div>
+            <div class="stat-bar-bg"><div id="barSta" class="h-full bg-sky-500 transition-all" style="width:58%"></div></div>
+          </div>
+
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2">
+            <div class="flex justify-between font-bold mb-1">
+              <span class="text-amber-400">瞬発力</span>
+              <span id="statPow" class="text-white">64</span>
+            </div>
+            <div class="stat-bar-bg"><div id="barPow" class="h-full bg-amber-500 transition-all" style="width:64%"></div></div>
+          </div>
+
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2">
+            <div class="flex justify-between font-bold mb-1">
+              <span class="text-purple-400">根性</span>
+              <span id="statGuts" class="text-white">55</span>
+            </div>
+            <div class="stat-bar-bg"><div id="barGuts" class="h-full bg-purple-500 transition-all" style="width:55%"></div></div>
+          </div>
+
+          <div class="col-span-2 sm:col-span-1 bg-slate-950/90 border border-slate-800 rounded-xl p-2">
+            <div class="flex justify-between font-bold mb-1">
+              <span class="text-emerald-400">疲労度</span>
+              <span id="statFatigue" class="text-white">10%</span>
+            </div>
+            <div class="stat-bar-bg"><div id="barFatigue" class="h-full bg-emerald-400 transition-all" style="width:10%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 週送り調教メニュー（4ボタン） -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button type="button" data-train="turf"
+          class="train-btn bg-gradient-to-b from-rose-600 to-rose-800 hover:brightness-110 active:translate-y-0.5 border border-rose-400 rounded-xl p-2.5 text-left transition cursor-pointer">
+          <div class="font-black text-sm text-white">🌿 芝コース追切</div>
+          <div class="text-[11px] text-rose-100 mt-0.5">スピード・瞬発UP</div>
+          <div class="text-[10px] text-amber-200 mt-1">疲労 +18 / 費用 30万</div>
+        </button>
+
+        <button type="button" data-train="hill"
+          class="train-btn bg-gradient-to-b from-sky-600 to-sky-800 hover:brightness-110 active:translate-y-0.5 border border-sky-400 rounded-xl p-2.5 text-left transition cursor-pointer">
+          <div class="font-black text-sm text-white">⛰️ 坂路ハード</div>
+          <div class="text-[11px] text-sky-100 mt-0.5">スタミナ・根性UP</div>
+          <div class="text-[10px] text-amber-200 mt-1">疲労 +22 / 費用 40万</div>
+        </button>
+
+        <button type="button" data-train="match"
+          class="train-btn bg-gradient-to-b from-amber-600 to-amber-800 hover:brightness-110 active:translate-y-0.5 border border-amber-400 rounded-xl p-2.5 text-left transition cursor-pointer">
+          <div class="font-black text-sm text-white">🔥 併せ馬調教</div>
+          <div class="text-[11px] text-amber-100 mt-0.5">全能力バランスUP</div>
+          <div class="text-[10px] text-amber-200 mt-1">疲労 +25 / 費用 60万</div>
+        </button>
+
+        <button type="button" data-train="rest"
+          class="train-btn bg-gradient-to-b from-emerald-600 to-emerald-800 hover:brightness-110 active:translate-y-0.5 border border-emerald-400 rounded-xl p-2.5 text-left transition cursor-pointer">
+          <div class="font-black text-sm text-white">♨️ 温泉放牧</div>
+          <div class="text-[11px] text-emerald-100 mt-0.5">疲労を大きく回復</div>
+          <div class="text-[10px] text-amber-200 mt-1">疲労 -45 / 費用 20万</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW B: レース選択＆2D白熱レース実況画面
+         ==================================================================== -->
+    <section id="viewRace" class="hidden flex-col gap-3">
+      <!-- レース選択リスト -->
+      <div id="raceSelectPanel" class="flex flex-col gap-2">
+        <div class="text-xs font-extrabold text-amber-300 flex items-center justify-between">
+          <span>🏆 出走するレースを選択（疲労70%以上は危険！）</span>
+          <span class="text-slate-400">1着賞金を獲得！</span>
+        </div>
+        <div id="raceList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- レース実況Canvasエリア -->
+      <div id="raceArenaPanel" class="hidden flex-col gap-2.5">
+        <div class="flex items-center justify-between bg-slate-900 border border-amber-500/60 rounded-xl px-3 py-1.5 text-xs font-black">
+          <span id="activeRaceTitle" class="text-amber-300">G1 モズクダービー (芝2400m)</span>
+          <span id="raceDistanceRemain" class="text-emerald-300">残り 2400m</span>
+        </div>
+
+        <div class="w-full h-52 sm:h-60 bg-emerald-950 border-2 border-amber-500 rounded-2xl overflow-hidden relative">
+          <canvas id="raceCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- 実況テロップ＆ムチ連打ボタン -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div id="commentaryBox"
+            class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-amber-200 min-h-[44px] flex items-center">
+            ゲートイン完了！スタートを待っています…
+          </div>
+          <button id="whipBtn" type="button" disabled
+            class="bg-gradient-to-b from-rose-500 to-red-700 disabled:opacity-40 hover:brightness-110 active:scale-95 text-white font-black text-sm px-4 py-2.5 rounded-xl border border-rose-300 shadow-lg transition shrink-0 cursor-pointer">
+            ⚡ ムチを入れる！(残3)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW C: 血統配合（次世代の仔馬生産）
+         ==================================================================== -->
+    <section id="viewBreed" class="hidden flex-col gap-3">
+      <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-amber-300">💕 血統配合＆次世代ホース生産</h2>
+            <p class="text-[11px] text-slate-400">名種牡馬と繁殖牝馬を掛け合わせて新馬デビュー！（現在の愛馬は引退・殿堂入りします）</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <!-- 父（種牡馬）選択 -->
+          <div class="bg-slate-950 border border-sky-800/70 rounded-xl p-2.5 flex flex-col gap-2">
+            <div class="font-black text-sky-400">💙 父（種牡馬を選択）</div>
+            <select id="sireSelect" class="bg-slate-900 border border-slate-600 rounded-lg p-2 text-white font-bold"></select>
+            <div id="sireDesc" class="text-[11px] text-slate-300 leading-relaxed"></div>
+          </div>
+
+          <!-- 母（繁殖牝馬）選択 -->
+          <div class="bg-slate-950 border border-pink-800/70 rounded-xl p-2.5 flex flex-col gap-2">
+            <div class="font-black text-pink-400">❤️ 母（繁殖牝馬を選択）</div>
+            <select id="damSelect" class="bg-slate-900 border border-slate-600 rounded-lg p-2 text-white font-bold"></select>
+            <div id="damDesc" class="text-[11px] text-slate-300 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- 配合プレビュー＆新馬名入力 -->
+        <div class="bg-amber-950/30 border border-amber-500/40 rounded-xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <div>
+            <div id="nicksLabel" class="text-xs font-black text-amber-300">✨ 配合評価：ニックス成立！（スピード＆瞬発補正）</div>
+            <div id="breedCostLabel" class="text-[11px] text-slate-300 mt-0.5">種付け費用：500万円</div>
+          </div>
+          <div class="flex gap-2">
+            <input id="foalNameInput" type="text" maxlength="12" placeholder="仔馬の名前（空欄で自動命名）"
+              class="bg-slate-950 border border-slate-600 rounded-lg px-2.5 py-2 text-xs font-bold text-white w-44" />
+            <button id="breedExecBtn" type="button"
+              class="bg-gradient-to-r from-pink-500 to-amber-500 hover:brightness-110 active:scale-95 text-slate-950 font-black text-xs px-4 py-2 rounded-lg shadow cursor-pointer shrink-0">
+              🐣 生産する！
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW D: 殿堂入り名馬＆パロディライバル名鑑
+         ==================================================================== -->
+    <section id="viewHall" class="hidden flex-col gap-3">
+      <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 flex flex-col gap-2.5 max-h-72 overflow-y-auto">
+        <h2 class="text-sm font-black text-amber-300 border-b border-slate-800 pb-1.5">
+          🏆 牧場の殿堂入り名馬（種牡馬・繁殖牝馬登録済み）
+        </h2>
+        <div id="hallList" class="flex flex-col gap-2 text-xs">
+          <div class="text-slate-500 text-center py-3">まだ引退した名馬はいません（血統配合で次世代へ繋ぐと登録されます）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 下部メッセージログ -->
+    <footer class="bg-slate-950/95 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-200 flex items-center justify-between gap-2">
+      <span id="logMessage">ようこそ『もずくポスト』へ！まずは調教で愛馬を鍛えてレースに出走しよう！</span>
+    </footer>
+
+    <!-- 改名モーダル（alert/promptの代替） -->
+    <div id="renameModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+      <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-4 w-full max-w-sm flex flex-col gap-3">
+        <div class="font-black text-sm text-amber-300">✏️ 愛馬の名前を変更</div>
+        <input id="renameInput" type="text" maxlength="12"
+          class="bg-slate-950 border border-slate-600 rounded-lg px-3 py-2 text-sm font-bold text-white" />
+        <div class="flex justify-end gap-2">
+          <button id="renameCancel" type="button" class="bg-slate-800 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg">キャンセル</button>
+          <button id="renameSave" type="button" class="bg-amber-500 text-slate-950 text-xs font-black px-4 py-2 rounded-lg">決定</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. Web Audio API ファンファーレ＆蹄音サウンドエンジン
+         ---------------------------------------------------------------------- */
+      class TurfAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) this.init();
+          return this.enabled;
+        }
+        tone(freq, dur, type = 'triangle', vol = 0.06, delay = 0) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.01);
+        }
+        playTrain() {
+          this.tone(523.25, 0.08, 'triangle', 0.06, 0);
+          this.tone(659.25, 0.12, 'triangle', 0.06, 0.07);
+        }
+        playGateOpen() {
+          this.tone(180, 0.08, 'sawtooth', 0.09, 0);
+          this.tone(880, 0.14, 'square', 0.06, 0.06);
+        }
+        playWhip() {
+          this.tone(1200, 0.04, 'sawtooth', 0.08, 0);
+          this.tone(420, 0.07, 'triangle', 0.08, 0.03);
+        }
+        playFanfare() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.11, 0.22, 0.34, 0.50, 0.64];
+          notes.forEach((f, i) => this.tone(f, i === 5 ? 0.38 : 0.11, 'square', 0.065, times[i]));
+        }
+      }
+
+      const sound = new TurfAudio();
+
+      /* ----------------------------------------------------------------------
+         2. パロディ血統・レース・ライバル馬マスターデータ
+         ---------------------------------------------------------------------- */
+      const SIRES = [
+        { id: 'sunday', name: 'サンデーサイレンサー', line: 'SS系', spd: 14, sta: 8,  pow: 18, guts: 10, fee: 500,  desc: '圧倒的な瞬発力と切れ味を伝える大種牡馬' },
+        { id: 'northern', name: 'ノーザンダンシング', line: 'ND系', spd: 15, sta: 14, pow: 10, guts: 12, fee: 600,  desc: 'スピードとスタミナを高水準で伝える万能型' },
+        { id: 'deep', name: 'ディープインパクチ',     line: 'SS系', spd: 18, sta: 12, pow: 20, guts: 12, fee: 900,  desc: '飛ぶような末脚を遺伝させる伝説の三冠馬' },
+        { id: 'kitasan', name: 'キタサンブラウン',    line: 'SS系', spd: 14, sta: 20, pow: 10, guts: 18, fee: 800,  desc: '豊富なスタミナとタフな先行力を誇る祭りの主役' },
+        { id: 'golshi', name: 'ゴールドシップマン',   line: 'GS系', spd: 12, sta: 18, pow: 16, guts: 20, fee: 700,  desc: '破天荒な捲りと底知れぬ根性を伝える個性派' }
+      ];
+
+      const DAMS = [
+        { id: 'mozuku_q', name: 'もずくクイーン',     line: 'MQ系', spd: 12, sta: 10, pow: 14, guts: 12, desc: 'もずく牧場ゆかりの良血牝馬。どの種牡馬とも好相性' },
+        { id: 'scarlet', name: 'ダイワスカーレッチ',  line: 'ND系', spd: 16, sta: 14, pow: 14, guts: 16, desc: '抜群の先行力と勝負根性を誇る女傑' },
+        { id: 'vodka', name: 'ウオッカニック',        line: 'SS系', spd: 18, sta: 10, pow: 18, guts: 14, desc: '府中の直線を突き抜ける豪脚を伝える名牝' },
+        { id: 'air', name: 'エアグルーヴィー',        line: 'AG系', spd: 15, sta: 15, pow: 15, guts: 15, desc: '母系から名馬を次々と送り出す名門牝系' }
+      ];
+
+      const RACES = [
+        { id: 'maiden',  grade: '未勝利', name: 'もずく未勝利戦',   dist: 1600, prize: 500,  req: 48, badgeCls: 'bg-slate-700 text-slate-200' },
+        { id: 'g3',      grade: 'G3',     name: 'ガリゴンステークス', dist: 1800, prize: 1500, req: 62, badgeCls: 'bg-emerald-700 text-white' },
+        { id: 'g2',      grade: 'G2',     name: 'メンヘラ記念',     dist: 2000, prize: 3000, req: 74, badgeCls: 'bg-sky-700 text-white' },
+        { id: 'derby',   grade: 'G1',     name: 'モズクダービー',   dist: 2400, prize: 8000, req: 85, badgeCls: 'bg-amber-500 text-slate-950' },
+        { id: 'arima',   grade: 'G1',     name: 'ガリマ記念',       dist: 2500, prize: 10000, req: 92, badgeCls: 'bg-rose-600 text-white' },
+        { id: 'arc',     grade: 'G1',     name: '凱旋門モズク賞',   dist: 2400, prize: 15000, req: 98, badgeCls: 'bg-purple-600 text-white' }
+      ];
+
+      const RIVAL_NAMES = [
+        'オニギリキャップ', 'トウカイテイオーラ', 'メジロマックイーンズ',
+        'サイレンススズカゼ', 'スペシャルウィークエンド', 'エルコンドルパサーン',
+        'グラスワンダーランド', 'シンボリルドルフ王', 'ナリタブライアンズ',
+        'オルフェーヴル黄金', 'アーモンドアイズ', 'イクイノックス極'
+      ];
+
+      /* ----------------------------------------------------------------------
+         3. ゲーム状態管理
+         ---------------------------------------------------------------------- */
+      const state = {
+        year: 1,
+        month: 4,
+        week: 1,
+        money: 3000, // 万円
+        horse: {
+          name: 'モズクインパクト',
+          age: 3,
+          gender: '牡',
+          style: '差し',
+          sire: 'サンデーサイレンサー',
+          dam: 'もずくクイーン',
+          spd: 58,
+          sta: 55,
+          pow: 60,
+          guts: 54,
+          fatigue: 10,
+          runs: 0,
+          wins: 0,
+          earnings: 0,
+          g1Wins: []
+        },
+        hallOfFame: [],
+        customSires: [],
+        customDams: [],
+        raceActive: false,
+        raceAnimId: null,
+        whipsLeft: 3,
+        whipBoostTimer: 0
+      };
+
+      /* ----------------------------------------------------------------------
+         4. DOM参照 & UI更新
+         ---------------------------------------------------------------------- */
+      const dateBadge = document.getElementById('dateBadge');
+      const moneyBadge = document.getElementById('moneyBadge');
+      const logMessage = document.getElementById('logMessage');
+      const soundToggle = document.getElementById('soundToggle');
+
+      function setLog(msg) {
+        logMessage.textContent = msg;
+      }
+
+      function advanceWeek() {
+        state.week += 1;
+        if (state.week > 4) {
+          state.week = 1;
+          state.month += 1;
+          if (state.month > 12) {
+            state.month = 1;
+            state.year += 1;
+            state.horse.age += 1;
+            setLog(`🎍 新年あけましておめでとうございます！${state.horse.name}は ${state.horse.age}歳 になりました！`);
+          }
+        }
+      }
+
+      function updateUI() {
+        const h = state.horse;
+        dateBadge.textContent = `${state.year}年目 ${state.month}月${state.week}週`;
+        moneyBadge.textContent = `💰 ${state.money.toLocaleString()}万円`;
+
+        document.getElementById('horseAgeGender').textContent = `${h.age}歳 ${h.gender}`;
+        document.getElementById('horseStyleBadge').textContent = `脚質：${h.style}`;
+        document.getElementById('horseNameDisplay').textContent = h.name;
+        document.getElementById('horsePedigreeText').textContent = `父：${h.sire} × 母：${h.dam}`;
+        document.getElementById('horseRecordText').textContent = `${h.runs}戦${h.wins}勝 (${h.earnings.toLocaleString()}万円)`;
+        document.getElementById('horseG1Text').textContent = h.g1Wins.length > 0
+          ? `G1制覇：${h.g1Wins.join('・')}`
+          : 'G1勝利：なし';
+
+        document.getElementById('statSpd').textContent = h.spd;
+        document.getElementById('barSpd').style.width = `${Math.min(100, h.spd)}%`;
+
+        document.getElementById('statSta').textContent = h.sta;
+        document.getElementById('barSta').style.width = `${Math.min(100, h.sta)}%`;
+
+        document.getElementById('statPow').textContent = h.pow;
+        document.getElementById('barPow').style.width = `${Math.min(100, h.pow)}%`;
+
+        document.getElementById('statGuts').textContent = h.guts;
+        document.getElementById('barGuts').style.width = `${Math.min(100, h.guts)}%`;
+
+        document.getElementById('statFatigue').textContent = `${h.fatigue}%`;
+        const barFat = document.getElementById('barFatigue');
+        barFat.style.width = `${Math.min(100, h.fatigue)}%`;
+        barFat.className = `h-full transition-all ${h.fatigue >= 70 ? 'bg-rose-500' : (h.fatigue >= 45 ? 'bg-amber-400' : 'bg-emerald-400')}`;
+      }
+
+      function switchTab(tabName) {
+        if (state.raceActive) {
+          setLog('レース実況中は画面を切り替えられません！');
+          return;
+        }
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'tab-btn bg-amber-500 text-slate-950 font-black text-xs py-2 px-2 rounded-xl border border-amber-300 transition'
+            : 'tab-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs py-2 px-2 rounded-xl border border-slate-600 transition';
+        });
+
+        document.getElementById('viewStable').classList.toggle('hidden', tabName !== 'stable');
+        document.getElementById('viewRace').classList.toggle('hidden', tabName !== 'race');
+        document.getElementById('viewRace').classList.toggle('flex', tabName === 'race');
+        document.getElementById('viewBreed').classList.toggle('hidden', tabName !== 'breed');
+        document.getElementById('viewBreed').classList.toggle('flex', tabName === 'breed');
+        document.getElementById('viewHall').classList.toggle('hidden', tabName !== 'hall');
+        document.getElementById('viewHall').classList.toggle('flex', tabName === 'hall');
+
+        if (tabName === 'race') renderRaceList();
+        if (tabName === 'breed') renderBreedSelectors();
+        if (tabName === 'hall') renderHallList();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      /* ----------------------------------------------------------------------
+         5. 調教ロジック
+         ---------------------------------------------------------------------- */
+      function clampStat(v) {
+        return Math.max(10, Math.min(100, Math.round(v)));
+      }
+
+      document.querySelectorAll('.train-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.train;
+          const h = state.horse;
+          const costs = { turf: 30, hill: 40, match: 60, rest: 20 };
+          const cost = costs[type];
+
+          if (state.money < cost) {
+            setLog('資金が足りません！レースに出走して賞金を稼ぎましょう！');
+            return;
+          }
+
+          if (type !== 'rest' && h.fatigue >= 85) {
+            setLog(`⚠️ ${h.name}は疲労が限界（${h.fatigue}%）です！まずは「温泉放牧」で休ませましょう！`);
+            return;
+          }
+
+          state.money -= cost;
+          sound.playTrain();
+
+          // 疲労が高いと伸び率が落ちる
+          const eff = h.fatigue >= 60 ? 0.5 : 1.0;
+
+          if (type === 'turf') {
+            const dSpd = Math.max(1, Math.round((2 + Math.random() * 2.5) * eff));
+            const dPow = Math.max(1, Math.round((2 + Math.random() * 2.5) * eff));
+            h.spd = clampStat(h.spd + dSpd);
+            h.pow = clampStat(h.pow + dPow);
+            h.fatigue = Math.min(100, h.fatigue + 18);
+            setLog(`🌿 芝コース追切！スピード+${dSpd}、瞬発力+${dPow}！（疲労 ${h.fatigue}%）`);
+          } else if (type === 'hill') {
+            const dSta = Math.max(1, Math.round((2 + Math.random() * 2.5) * eff));
+            const dGuts = Math.max(1, Math.round((2 + Math.random() * 2.5) * eff));
+            h.sta = clampStat(h.sta + dSta);
+            h.guts = clampStat(h.guts + dGuts);
+            h.fatigue = Math.min(100, h.fatigue + 22);
+            setLog(`⛰️ 坂路ハード調教！スタミナ+${dSta}、根性+${dGuts}！（疲労 ${h.fatigue}%）`);
+          } else if (type === 'match') {
+            const up = Math.max(1, Math.round((1.5 + Math.random() * 1.8) * eff));
+            h.spd = clampStat(h.spd + up);
+            h.sta = clampStat(h.sta + up);
+            h.pow = clampStat(h.pow + up);
+            h.guts = clampStat(h.guts + up);
+            h.fatigue = Math.min(100, h.fatigue + 25);
+            setLog(`🔥 併せ馬調教！全能力が+${up}ずつ成長した！（疲労 ${h.fatigue}%）`);
+          } else if (type === 'rest') {
+            h.fatigue = Math.max(0, h.fatigue - 45);
+            setLog(`♨️ 温泉放牧でリフレッシュ！疲労が ${h.fatigue}% まで回復した！`);
+          }
+
+          advanceWeek();
+          updateUI();
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         6. レース選択＆2D白熱レース実況エンジン
+         ---------------------------------------------------------------------- */
+      function renderRaceList() {
+        const listEl = document.getElementById('raceList');
+        listEl.innerHTML = RACES.map(r => `
+          <div class="bg-slate-900 border border-slate-700 hover:border-amber-400 rounded-xl p-2.5 flex items-center justify-between gap-2 transition">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded ${r.badgeCls}">${r.grade}</span>
+                <span class="font-black text-sm text-white">${r.name}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1">
+                芝 ${r.dist}m ｜ 1着賞金 <b class="text-amber-300">${r.prize.toLocaleString()}万円</b> ｜ 目安能力 ${r.req}
+              </div>
+            </div>
+            <button type="button" data-race="${r.id}"
+              class="enter-race-btn bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black text-xs px-3 py-2 rounded-lg shrink-0 cursor-pointer">
+              出走！
+            </button>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('.enter-race-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const raceObj = RACES.find(x => x.id === btn.dataset.race);
+            if (raceObj) startRace(raceObj);
+          });
+        });
+      }
+
+      function startRace(race) {
+        state.raceActive = true;
+        state.whipsLeft = 3;
+        state.whipBoostTimer = 0;
+
+        document.getElementById('raceSelectPanel').classList.add('hidden');
+        const arena = document.getElementById('raceArenaPanel');
+        arena.classList.remove('hidden');
+        arena.classList.add('flex');
+
+        document.getElementById('activeRaceTitle').textContent = `${race.grade} ${race.name} (芝${race.dist}m)`;
+        const whipBtn = document.getElementById('whipBtn');
+        whipBtn.disabled = false;
+        whipBtn.textContent = '⚡ ムチを入れる！(残3)';
+
+        sound.playGateOpen();
+
+        // 出走馬8頭（1番枠がプレイヤー愛馬、2〜8番がライバル馬）
+        const shuffledRivals = [...RIVAL_NAMES].sort(() => Math.random() - 0.5).slice(0, 7);
+        const h = state.horse;
+        const fatiguePenalty = h.fatigue >= 70 ? 0.84 : (h.fatigue >= 45 ? 0.93 : 1.0);
+        const playerPower = ((h.spd * 0.35 + h.sta * 0.25 + h.pow * 0.25 + h.guts * 0.15) * fatiguePenalty);
+
+        const runners = [
+          {
+            isPlayer: true,
+            num: 1,
+            name: h.name,
+            color: '#fbbf24',
+            power: playerPower,
+            powStat: h.pow,
+            progress: 0,
+            lane: 0,
+            finished: false,
+            finishTime: 0
+          },
+          ...shuffledRivals.map((rName, idx) => {
+            const spread = (idx - 3) * 3.2 + (Math.random() - 0.5) * 6;
+            return {
+              isPlayer: false,
+              num: idx + 2,
+              name: rName,
+              color: ['#f87171', '#38bdf8', '#4ade80', '#c084fc', '#fb923c', '#f472b6', '#94a3b8'][idx],
+              power: race.req + spread,
+              powStat: race.req + (Math.random() - 0.5) * 10,
+              progress: 0,
+              lane: idx + 1,
+              finished: false,
+              finishTime: 0
+            };
+          })
+        ];
+
+        const canvas = document.getElementById('raceCanvas');
+        const ctx = canvas.getContext('2d');
+        const commentBox = document.getElementById('commentaryBox');
+        const remainEl = document.getElementById('raceDistanceRemain');
+
+        let elapsed = 0;
+        let finishOrder = [];
+        let lastTs = 0;
+
+        commentBox.textContent = `ガシャン！各馬一斉にスタート！${h.name}は好スタートを切った！`;
+
+        function raceStep(ts) {
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          elapsed += dt;
+
+          if (state.whipBoostTimer > 0) {
+            state.whipBoostTimer = Math.max(0, state.whipBoostTimer - dt);
+          }
+
+          // 各馬の進行更新（約8.5秒でゴールするテンポ）
+          runners.forEach(r => {
+            if (r.finished) return;
+            const isFinalSpurt = r.progress > 0.72;
+            const spurtBonus = isFinalSpurt ? (r.powStat / 100) * 0.032 : 0;
+            const whipBonus = (r.isPlayer && state.whipBoostTimer > 0) ? 0.048 : 0;
+            const baseSpeed = 0.088 + (r.power / 100) * 0.036 + spurtBonus + whipBonus + (Math.random() - 0.5) * 0.012;
+
+            r.progress += baseSpeed * dt;
+            if (r.progress >= 1.0) {
+              r.progress = 1.0;
+              r.finished = true;
+              r.finishTime = elapsed;
+              finishOrder.push(r);
+            }
+          });
+
+          const playerRunner = runners[0];
+          const remainMeters = Math.max(0, Math.round(race.dist * (1 - playerRunner.progress)));
+          remainEl.textContent = `残り ${remainMeters}m`;
+
+          // 実況コメントの自動変化
+          if (!playerRunner.finished) {
+            if (playerRunner.progress > 0.75 && state.whipBoostTimer > 0) {
+              commentBox.textContent = `🔥 ムチに応えて${h.name}が猛然と伸びる！！先頭を捉えるか！？`;
+            } else if (playerRunner.progress > 0.72) {
+              commentBox.textContent = `さあ最後の直線！残り400m！ここで「ムチを入れる」でスパートだ！`;
+            } else if (playerRunner.progress > 0.4) {
+              commentBox.textContent = `第3コーナーをカーブ！${h.name}は中団で脚を溜めている！`;
+            }
+          }
+
+          // Canvas描画
+          renderRaceCanvas(ctx, canvas, runners, elapsed);
+
+          // 全馬ゴールまたはプレイヤーゴール後1.2秒で結果確定
+          if (finishOrder.length === runners.length || (playerRunner.finished && elapsed - playerRunner.finishTime > 1.1)) {
+            runners.filter(r => !r.finished).sort((a, b) => b.progress - a.progress).forEach(r => finishOrder.push(r));
+            finishRace(race, finishOrder);
+            return;
+          }
+
+          state.raceAnimId = requestAnimationFrame(raceStep);
+        }
+
+        state.raceAnimId = requestAnimationFrame(raceStep);
+      }
+
+      function renderRaceCanvas(ctx, canvas, runners, elapsed) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+        }
+        const w = rect.width;
+        const h = rect.height;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // 青空＆スタンド背景
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(0, 0, w, h * 0.24);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, h * 0.14, w, h * 0.1);
+
+        // 芝コース（スクロールする白ラチ＆芝ストライプ）
+        const trackTop = h * 0.24;
+        const trackH = h * 0.76;
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(0, trackTop, w, trackH);
+
+        const scrollX = (elapsed * 260) % 60;
+        ctx.fillStyle = 'rgba(22, 101, 52, 0.55)';
+        for (let x = -60; x < w + 60; x += 60) {
+          ctx.fillRect(x - scrollX, trackTop, 30, trackH);
+        }
+
+        // 白ラチ（柵）
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, trackTop + 2);
+        ctx.lineTo(w, trackTop + 2);
+        ctx.stroke();
+
+        // ゴール板（終盤に右側から迫ってくる）
+        const playerProg = runners[0].progress;
+        const goalScreenX = w * 0.85 + (1.0 - playerProg) * (w * 2.2);
+        if (goalScreenX < w + 40) {
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(goalScreenX, trackTop);
+          ctx.lineTo(goalScreenX, h);
+          ctx.stroke();
+
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(goalScreenX - 18, trackTop + 4, 36, 16);
+          ctx.fillStyle = '#000000';
+          ctx.font = '900 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('GOAL', goalScreenX, trackTop + 15);
+        }
+
+        // 各馬の描画（プレイヤー基準カメラ）
+        const laneH = (trackH - 16) / runners.length;
+        runners.forEach((r, idx) => {
+          const relDiff = (r.progress - playerProg) * (w * 2.2);
+          const rx = Math.max(24, Math.min(w - 24, w * 0.52 + relDiff));
+          const ry = trackTop + 14 + idx * laneH;
+          const gallop = Math.sin(elapsed * 22 + idx) * 2.5;
+
+          // プレイヤー馬は金色のオーラで強調
+          if (r.isPlayer) {
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+            ctx.beginPath();
+            ctx.ellipse(rx, ry + 4, 22, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 馬絵文字（左向き絵文字を反転して右向き走行に！）
+          ctx.save();
+          ctx.translate(rx, ry + gallop);
+          ctx.scale(-1, 1);
+          ctx.font = '20px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🐎', 0, 0);
+          ctx.restore();
+
+          // 枠番＆馬名タグ
+          ctx.font = r.isPlayer ? '900 10px sans-serif' : '700 9px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = r.isPlayer ? '#fde047' : '#ffffff';
+          ctx.fillText(`${r.num}.${r.name}`, rx + 13, ry + 3);
+        });
+
+        ctx.restore();
+      }
+
+      function finishRace(race, finishOrder) {
+        state.raceActive = false;
+        document.getElementById('whipBtn').disabled = true;
+
+        const rank = finishOrder.findIndex(r => r.isPlayer) + 1;
+        const h = state.horse;
+        h.runs += 1;
+        h.fatigue = Math.min(100, h.fatigue + 28);
+
+        let earned = 0;
+        if (rank === 1) earned = race.prize;
+        else if (rank === 2) earned = Math.round(race.prize * 0.4);
+        else if (rank === 3) earned = Math.round(race.prize * 0.25);
+
+        state.money += earned;
+        h.earnings += earned;
+
+        let msg = '';
+        if (rank === 1) {
+          h.wins += 1;
+          sound.playFanfare();
+          if (race.grade === 'G1' && !h.g1Wins.includes(race.name)) {
+            h.g1Wins.push(race.name);
+          }
+          msg = `🏆 優勝！！${h.name}が『${race.name}』を制覇！賞金 ${earned.toLocaleString()}万円を獲得！`;
+        } else {
+          msg = `🏁 ${rank}着でゴール！（1着：${finishOrder[0].name}）${earned > 0 ? `賞金 ${earned.toLocaleString()}万円を獲得！` : '次は勝利を目指そう！'}`;
+        }
+
+        document.getElementById('commentaryBox').textContent = msg;
+        setLog(msg);
+
+        setTimeout(() => {
+          document.getElementById('raceArenaPanel').classList.add('hidden');
+          document.getElementById('raceArenaPanel').classList.remove('flex');
+          document.getElementById('raceSelectPanel').classList.remove('hidden');
+          advanceWeek();
+          updateUI();
+        }, 2300);
+      }
+
+      document.getElementById('whipBtn').addEventListener('click', () => {
+        if (!state.raceActive || state.whipsLeft <= 0) return;
+        state.whipsLeft -= 1;
+        state.whipBoostTimer = 0.85;
+        sound.playWhip();
+        const btn = document.getElementById('whipBtn');
+        btn.textContent = `⚡ ムチを入れる！(残${state.whipsLeft})`;
+        if (state.whipsLeft <= 0) btn.disabled = true;
+      });
+
+      /* ----------------------------------------------------------------------
+         7. 血統配合＆世代交代ロジック
+         ---------------------------------------------------------------------- */
+      function renderBreedSelectors() {
+        const allSires = [...SIRES, ...state.customSires];
+        const allDams = [...DAMS, ...state.customDams];
+
+        const sireSel = document.getElementById('sireSelect');
+        const damSel = document.getElementById('damSelect');
+
+        sireSel.innerHTML = allSires.map((s, i) => `<option value="${i}">${s.name} (${s.line}) - ${s.fee}万</option>`).join('');
+        damSel.innerHTML = allDams.map((d, i) => `<option value="${i}">${d.name} (${d.line})</option>`).join('');
+
+        const updatePreview = () => {
+          const s = allSires[Number(sireSel.value)];
+          const d = allDams[Number(damSel.value)];
+          document.getElementById('sireDesc').textContent = `${s.desc}（補正：速+${s.spd} ス+${s.sta} 瞬+${s.pow} 根+${s.guts}）`;
+          document.getElementById('damDesc').textContent = `${d.desc}（補正：速+${d.spd} ス+${d.sta} 瞬+${d.pow} 根+${d.guts}）`;
+
+          const isInbreed = s.line === d.line;
+          document.getElementById('nicksLabel').textContent = isInbreed
+            ? '⚠️ インブリード発生：爆発力UPだが疲労が溜まりやすい！'
+            : '✨ 配合評価：アウトブリード＆ニックス成立！バランス抜群！';
+          document.getElementById('breedCostLabel').textContent = `種付け費用：${s.fee.toLocaleString()}万円`;
+        };
+
+        sireSel.onchange = updatePreview;
+        damSel.onchange = updatePreview;
+        updatePreview();
+      }
+
+      document.getElementById('breedExecBtn').addEventListener('click', () => {
+        const allSires = [...SIRES, ...state.customSires];
+        const allDams = [...DAMS, ...state.customDams];
+        const s = allSires[Number(document.getElementById('sireSelect').value)];
+        const d = allDams[Number(document.getElementById('damSelect').value)];
+
+        if (state.money < s.fee) {
+          setLog(`種付け費用（${s.fee.toLocaleString()}万円）が足りません！`);
+          return;
+        }
+
+        state.money -= s.fee;
+
+        // 現在の愛馬を殿堂入り＆繁殖登録
+        const old = { ...state.horse };
+        state.hallOfFame.unshift(old);
+        if (old.gender === '牡') {
+          state.customSires.push({
+            id: `c_${Date.now()}`,
+            name: `${old.name} (殿堂)`,
+            line: 'MZ系',
+            spd: Math.round(old.spd * 0.24),
+            sta: Math.round(old.sta * 0.24),
+            pow: Math.round(old.pow * 0.24),
+            guts: Math.round(old.guts * 0.24),
+            fee: 400,
+            desc: `通算${old.runs}戦${old.wins}勝の自家製種牡馬`
+          });
+        } else {
+          state.customDams.push({
+            id: `d_${Date.now()}`,
+            name: `${old.name} (殿堂)`,
+            line: 'MZ系',
+            spd: Math.round(old.spd * 0.24),
+            sta: Math.round(old.sta * 0.24),
+            pow: Math.round(old.pow * 0.24),
+            guts: Math.round(old.guts * 0.24),
+            desc: `通算${old.runs}戦${old.wins}勝の自家製繁殖牝馬`
+          });
+        }
+
+        // 新しい仔馬の誕生
+        const inputName = document.getElementById('foalNameInput').value.trim();
+        const autoNames = ['モズクブラック', 'モズクフェーヴル', 'ガリゴンインパクト', 'モズクスペクター', 'モズクノヒカリ'];
+        const foalName = inputName || autoNames[Math.floor(Math.random() * autoNames.length)];
+        const gender = Math.random() < 0.5 ? '牡' : '牝';
+        const styles = ['逃げ', '先行', '差し', '追込'];
+
+        state.horse = {
+          name: foalName,
+          age: 3,
+          gender,
+          style: styles[Math.floor(Math.random() * styles.length)],
+          sire: s.name,
+          dam: d.name,
+          spd: clampStat(42 + s.spd + d.spd + Math.floor(Math.random() * 8)),
+          sta: clampStat(42 + s.sta + d.sta + Math.floor(Math.random() * 8)),
+          pow: clampStat(42 + s.pow + d.pow + Math.floor(Math.random() * 8)),
+          guts: clampStat(42 + s.guts + d.guts + Math.floor(Math.random() * 8)),
+          fatigue: 0,
+          runs: 0,
+          wins: 0,
+          earnings: 0,
+          g1Wins: []
+        };
+
+        document.getElementById('foalNameInput').value = '';
+        sound.playFanfare();
+        setLog(`🐣 新馬『${foalName}』(${gender})が誕生！父${s.name}×母${d.name}の血を受け継いだ！`);
+        switchTab('stable');
+        updateUI();
+      });
+
+      /* ----------------------------------------------------------------------
+         8. 殿堂入りリスト・改名モーダル・サウンド
+         ---------------------------------------------------------------------- */
+      function renderHallList() {
+        const el = document.getElementById('hallList');
+        if (state.hallOfFame.length === 0) return;
+        el.innerHTML = state.hallOfFame.map(h => `
+          <div class="bg-slate-950 border border-amber-500/40 rounded-xl p-2.5 flex items-center justify-between">
+            <div>
+              <div class="font-black text-amber-300">🐎 ${h.name} (${h.gender})</div>
+              <div class="text-[11px] text-slate-400">父：${h.sire} × 母：${h.dam}</div>
+              <div class="text-[11px] text-emerald-400">${h.g1Wins.length ? `G1：${h.g1Wins.join('・')}` : '重賞・条件戦で活躍'}</div>
+            </div>
+            <div class="text-right font-bold text-slate-200">
+              <div>${h.runs}戦${h.wins}勝</div>
+              <div class="text-amber-300">${h.earnings.toLocaleString()}万円</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 改名モーダル
+      const renameModal = document.getElementById('renameModal');
+      const renameInput = document.getElementById('renameInput');
+      document.getElementById('renameBtn').addEventListener('click', () => {
+        renameInput.value = state.horse.name;
+        renameModal.classList.remove('hidden');
+        renameInput.focus();
+      });
+      document.getElementById('renameCancel').addEventListener('click', () => {
+        renameModal.classList.add('hidden');
+      });
+      document.getElementById('renameSave').addEventListener('click', () => {
+        const val = renameInput.value.trim();
+        if (val) {
+          state.horse.name = val;
+          updateUI();
+          setLog(`愛馬の名前を『${val}』に変更しました！`);
+        }
+        renameModal.classList.add('hidden');
+      });
+
+      soundToggle.addEventListener('click', () => {
+        const on = sound.toggle();
+        soundToggle.textContent = on ? '🔊' : '🔇';
+      });
+
+      // 初期描画
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
