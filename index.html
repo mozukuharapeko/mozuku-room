@@ -409,7 +409,7 @@
     <div class="sub-text">2026年10月31日 | ポータル公開中 ✨</div>
   </header>
 
-      <html lang="ja">
+     <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -429,103 +429,251 @@
       display: inline-block;
       animation: noteBounce 0.65s infinite ease-in-out;
     }
+
+    /* 曲名ティッカー（電光掲示板スクロール） */
+    @keyframes tickerSlide {
+      0%   { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerSlide 14s linear infinite;
+    }
+    .ticker-paused {
+      animation-play-state: paused;
+    }
+
+    /* リアルタイム風波形ビジュアライザー（イコライザーバー） */
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.2); }
+      50%      { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      transform: scaleY(0.2);
+      transition: transform 0.2s ease;
+    }
+    .eq-active .eq-bar {
+      animation: eqPulse var(--dur, 0.6s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-white min-h-screen flex items-center justify-center p-4">
 
   <!-- ======================================================================
-       ▼ ここから自分のHTMLにコピペして使えます ▼
+       ▼ ここから自分のHTMLにコピペして使えます（横幅フルフィット版） ▼
        ====================================================================== -->
-  <div class="inline-flex flex-col sm:flex-row items-center gap-3 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 shadow-xl">
+  <div class="w-full flex flex-col md:flex-row items-center justify-between gap-3 bg-slate-900/90 border border-slate-700/90 rounded-2xl px-4 py-3 shadow-xl">
 
-    <!-- 1. 音楽再生・一時停止ボタン -->
-    <button
-      id="bgmToggleBtn"
-      type="button"
-      class="flex items-center gap-2 bg-gradient-to-r from-pink-500 to-rose-500 hover:brightness-110 active:scale-95 text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-lg shadow-pink-500/30 transition cursor-pointer"
-    >
-      <span id="bgmIcon">🎵</span>
-      <span id="bgmText">音楽を再生♪</span>
-    </button>
+    <!-- 左側：前の曲・再生/停止・次の曲ボタン＆音量スライダー -->
+    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 shrink-0">
+      <!-- 前の曲ボタン -->
+      <button
+        id="bgmPrevBtn"
+        type="button"
+        title="前の曲へ"
+        aria-label="前の曲へ"
+        class="w-9 h-9 flex items-center justify-center bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold text-xs rounded-full border border-slate-600 transition cursor-pointer"
+      >
+        ⏮
+      </button>
 
-    <!-- 2. 音量スライダー（不要ならこのdivごと消してOK） -->
-    <div class="flex items-center gap-2 px-2">
-      <span class="text-xs text-slate-400">🔉</span>
-      <input
-        id="bgmVolumeSlider"
-        type="range"
-        min="0"
-        max="1"
-        step="0.05"
-        value="0.5"
-        aria-label="BGM音量"
-        class="w-24 accent-pink-500 cursor-pointer"
-      />
+      <!-- 音楽再生・一時停止ボタン -->
+      <button
+        id="bgmToggleBtn"
+        type="button"
+        class="flex items-center gap-2 bg-gradient-to-r from-pink-500 to-rose-500 hover:brightness-110 active:scale-95 text-white font-bold text-sm px-5 py-2 rounded-full shadow-lg shadow-pink-500/30 transition cursor-pointer"
+      >
+        <span id="bgmIcon">🎵</span>
+        <span id="bgmText">音楽を再生する♪</span>
+      </button>
+
+      <!-- 次の曲ボタン -->
+      <button
+        id="bgmNextBtn"
+        type="button"
+        title="次の曲へ"
+        aria-label="次の曲へ"
+        class="w-9 h-9 flex items-center justify-center bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold text-xs rounded-full border border-slate-600 transition cursor-pointer"
+      >
+        ⏭
+      </button>
+
+      <!-- 音量スライダー -->
+      <div class="flex items-center gap-1.5 pl-1">
+        <span class="text-xs text-slate-400">🔉</span>
+        <input
+          id="bgmVolumeSlider"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          value="0.5"
+          aria-label="BGM音量"
+          class="w-20 sm:w-24 accent-pink-500 cursor-pointer"
+        />
+      </div>
     </div>
 
-    <!-- 3. MP3音源本体（src="bgm.mp3" をGitHubに上げたMP3のファイル名に書き換えてね！） -->
-    <audio id="siteBgm" src="涙の海を越えて.mp3" loop preload="auto"></audio>
+    <!-- 中央：Now Playing 曲名ティッカー（電光掲示板） -->
+    <div class="w-full md:flex-1 min-w-0 flex items-center gap-2.5 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 overflow-hidden">
+      <span id="nowPlayingBadge" class="shrink-0 text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+        STANDBY
+      </span>
+      <span id="trackCounter" class="shrink-0 text-[11px] font-mono font-bold text-pink-400">
+        1/3
+      </span>
+      <div class="flex-1 overflow-hidden relative">
+        <div id="tickerTrack" class="ticker-track ticker-paused text-xs sm:text-sm font-bold text-amber-200">
+          <span class="pr-12 ticker-label">♪ Track 1: もずくじゃぱんテーマ (bgm.mp3)</span>
+          <span class="pr-12 ticker-label">♪ Track 1: もずくじゃぱんテーマ (bgm.mp3)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右端：カラフル波形ビジュアライザー -->
+    <div id="visualizerBox" class="hidden sm:flex items-end gap-1 h-7 px-2.5 py-1 bg-slate-950/80 border border-slate-800 rounded-xl shrink-0" aria-hidden="true">
+      <span class="eq-bar w-1 h-full rounded-full bg-pink-500" style="--dur: 0.45s; --delay: 0.0s;"></span>
+      <span class="eq-bar w-1 h-full rounded-full bg-rose-400" style="--dur: 0.62s; --delay: 0.15s;"></span>
+      <span class="eq-bar w-1 h-full rounded-full bg-amber-400" style="--dur: 0.38s; --delay: 0.3s;"></span>
+      <span class="eq-bar w-1 h-full rounded-full bg-emerald-400" style="--dur: 0.55s; --delay: 0.1s;"></span>
+      <span class="eq-bar w-1 h-full rounded-full bg-cyan-400" style="--dur: 0.48s; --delay: 0.25s;"></span>
+      <span class="eq-bar w-1 h-full rounded-full bg-indigo-400" style="--dur: 0.66s; --delay: 0.05s;"></span>
+      <span class="eq-bar w-1 h-full rounded-full bg-fuchsia-400" style="--dur: 0.42s; --delay: 0.2s;"></span>
+    </div>
+
+    <!-- MP3音源本体（プレイリストから自動でsrcが切り替わります） -->
+    <audio id="siteBgm" preload="auto"></audio>
   </div>
 
-  <!-- エラー通知用メッセージ（MP3ファイルが見つからない場合などに表示） -->
-  <p id="bgmNotice" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-rose-950/90 border border-rose-500 text-rose-200 text-xs font-bold px-4 py-2 rounded-full hidden"></p>
+  <!-- エラー通知用メッセージ -->
+  <p id="bgmNotice" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-rose-950/90 border border-rose-500 text-rose-200 text-xs font-bold px-4 py-2 rounded-full hidden z-50"></p>
 
   <script>
     (() => {
       'use strict';
 
+      /* ======================================================================
+         ★ プレイリスト設定（GitHubに上げたMP3のファイル名と曲名をここに追加！）
+         ====================================================================== */
+      const PLAYLIST = [
+        { title: '♪ Track 1: もずくじゃぱんテーマ', src: 'bgm.mp3' },
+        { title: '♪ Track 2: メンヘラガリの夜',     src: 'bgm2.mp3' },
+        { title: '♪ Track 3: 深夜のポータルBGM',    src: 'bgm3.mp3' }
+      ];
+
       const bgmAudio = document.getElementById('siteBgm');
       const toggleBtn = document.getElementById('bgmToggleBtn');
+      const prevBtn = document.getElementById('bgmPrevBtn');
+      const nextBtn = document.getElementById('bgmNextBtn');
       const bgmIcon = document.getElementById('bgmIcon');
       const bgmText = document.getElementById('bgmText');
       const volumeSlider = document.getElementById('bgmVolumeSlider');
       const bgmNotice = document.getElementById('bgmNotice');
+      const nowPlayingBadge = document.getElementById('nowPlayingBadge');
+      const trackCounter = document.getElementById('trackCounter');
+      const tickerTrack = document.getElementById('tickerTrack');
+      const tickerLabels = document.querySelectorAll('.ticker-label');
+      const visualizerBox = document.getElementById('visualizerBox');
+
+      let currentTrackIndex = 0;
 
       // 初期音量（0.0 〜 1.0）
       bgmAudio.volume = Number(volumeSlider.value);
+
+      // 指定した番号の曲をセットしてUIを更新
+      function loadTrack(index) {
+        currentTrackIndex = (index + PLAYLIST.length) % PLAYLIST.length;
+        const track = PLAYLIST[currentTrackIndex];
+        bgmAudio.src = track.src;
+        trackCounter.textContent = `${currentTrackIndex + 1}/${PLAYLIST.length}`;
+        tickerLabels.forEach((el) => {
+          el.textContent = `${track.title} (${track.src})`;
+        });
+      }
 
       // 再生中／停止中の見た目を切り替え
       function updateButtonUI(isPlaying) {
         if (isPlaying) {
           bgmIcon.textContent = '🎶';
           bgmIcon.classList.add('playing-note');
-          bgmText.textContent = '再生中…（クリックで停止）';
+          bgmText.textContent = '停止する';
           toggleBtn.classList.remove('from-pink-500', 'to-rose-500');
           toggleBtn.classList.add('from-emerald-500', 'to-teal-600', 'shadow-emerald-500/30');
+
+          nowPlayingBadge.textContent = 'ON AIR';
+          nowPlayingBadge.className = 'shrink-0 text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/50 animate-pulse';
+          tickerTrack.classList.remove('ticker-paused');
+          visualizerBox.classList.add('eq-active');
         } else {
           bgmIcon.textContent = '🎵';
           bgmIcon.classList.remove('playing-note');
-          bgmText.textContent = '音楽を再生する♪';
+          bgmText.textContent = '音楽再生♪';
           toggleBtn.classList.remove('from-emerald-500', 'to-teal-600', 'shadow-emerald-500/30');
           toggleBtn.classList.add('from-pink-500', 'to-rose-500');
+
+          nowPlayingBadge.textContent = 'STANDBY';
+          nowPlayingBadge.className = 'shrink-0 text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+          tickerTrack.classList.add('ticker-paused');
+          visualizerBox.classList.remove('eq-active');
         }
       }
 
-      // ボタンを押したときの再生／一時停止処理
-      toggleBtn.addEventListener('click', async () => {
+      // 現在の曲を再生する共通処理
+      async function playCurrentTrack() {
         bgmNotice.classList.add('hidden');
+        try {
+          await bgmAudio.play();
+          updateButtonUI(true);
+        } catch (err) {
+          const track = PLAYLIST[currentTrackIndex];
+          bgmNotice.textContent = `⚠️ MP3ファイル（${track.src}）が見つからないか再生できませんでした`;
+          bgmNotice.classList.remove('hidden');
+          updateButtonUI(false);
+        }
+      }
 
+      // 再生／一時停止ボタン
+      toggleBtn.addEventListener('click', () => {
         if (bgmAudio.paused) {
-          try {
-            await bgmAudio.play();
-            updateButtonUI(true);
-          } catch (err) {
-            bgmNotice.textContent = '⚠️ MP3ファイル（bgm.mp3）が見つからないか再生できませんでした';
-            bgmNotice.classList.remove('hidden');
-          }
+          playCurrentTrack();
         } else {
           bgmAudio.pause();
           updateButtonUI(false);
         }
       });
 
+      // 前の曲ボタン（押したらすぐ次の曲に切り替えて再生）
+      prevBtn.addEventListener('click', () => {
+        loadTrack(currentTrackIndex - 1);
+        playCurrentTrack();
+      });
+
+      // 次の曲ボタン（押したらすぐ次の曲に切り替えて再生）
+      nextBtn.addEventListener('click', () => {
+        loadTrack(currentTrackIndex + 1);
+        playCurrentTrack();
+      });
+
+      // 1曲終わったら自動で次の曲へ連続再生（1曲だけならリピート）
+      bgmAudio.addEventListener('ended', () => {
+        loadTrack(currentTrackIndex + 1);
+        playCurrentTrack();
+      });
+
       // 音量スライダー操作
       volumeSlider.addEventListener('input', (e) => {
         bgmAudio.volume = Number(e.target.value);
       });
+
+      // 初期トラック読み込み
+      loadTrack(0);
     })();
   </script>
   <!-- ▲ ここまでコピペ ▲ -->
+
 <br><br>
   <!-- 検索（Googleのみ・新しいタブで開きます） -->
   <form action="https://www.google.com/search" method="get" target="_blank" class="search-box">
