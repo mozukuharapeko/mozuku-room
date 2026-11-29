@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ジジイシューティング ～テロメア強奪若返り大作戦～</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #06080f 100%);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.5); }
+      50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.95); }
+    }
+    .rejuvenate-glow {
+      animation: pulseGlow 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-100 flex items-center justify-center p-1.5 sm:p-3">
+
+  <!-- メイン筐体（1画面完全フィット設計） -->
+  <div class="w-full max-w-md h-full max-h-[780px] bg-slate-950 border-2 border-cyan-500/70 rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
+
+    <!-- 1. トップステータスHUD（年齢・テロメアゲージ・HP・サウンド） -->
+    <header class="shrink-0 bg-slate-900/95 border-b border-slate-800 px-3 py-2 flex flex-col gap-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="ageBadge" class="bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-lg shadow">
+            👴 98歳 (ヨボヨボ期)
+          </span>
+          <span id="stageBadge" class="text-xs font-extrabold text-cyan-300 bg-cyan-950/80 border border-cyan-700/70 px-2 py-0.5 rounded">
+            WAVE 1
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs font-black">
+          <span id="scoreText" class="text-amber-300">0 pt</span>
+          <button id="soundBtn" type="button"
+            class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2 py-0.5 rounded text-slate-200 cursor-pointer">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- ライフ(腰の限界) & テロメア経験値バー -->
+      <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
+        <div>
+          <div class="flex justify-between text-rose-300 mb-0.5">
+            <span>❤️ 腰の耐久値</span>
+            <span id="hpText">50 / 50</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hpBar" class="h-full bg-gradient-to-r from-rose-600 to-pink-400 transition-all" style="width:100%"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-cyan-300 mb-0.5">
+            <span>🧬 テロメア (次で若返り)</span>
+            <span id="expText">0 / 25</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="expBar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 現在の射程・ステータス表示バー -->
+      <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-extrabold text-slate-300 bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1">
+        <span id="rangeStatText" class="text-amber-300">📏 射程：超短 (115px)</span>
+        <span id="fireRateStatText">⚡ 連射：Lv.1</span>
+        <span id="spreadStatText">🔱 拡散：1方向</span>
+        <span id="speedStatText">👟 足腰：Lv.1</span>
+      </div>
+    </header>
+
+    <!-- 2. メインシューティングCanvasエリア -->
+    <main id="canvasContainer" class="flex-1 min-h-0 relative bg-slate-950 overflow-hidden">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- 若返り進化ポップアップ通知 -->
+      <div id="rejuvBanner"
+        class="pointer-events-none opacity-0 transition-all duration-300 absolute top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-black text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-lg whitespace-nowrap z-20">
+        🧬 テロメア吸収！3歳若返って射程が伸びた！
+      </div>
+
+      <!-- タイトル / スタート画面オーバーレイ -->
+      <div id="startOverlay" class="absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-5 text-center gap-4">
+        <div class="text-5xl sm:text-6xl animate-bounce">👴🧬🔫</div>
+        <div>
+          <div class="text-xs font-black text-cyan-400 tracking-widest mb-1">REJUVENATION SHOOTING RPG</div>
+          <h1 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-200 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">
+            ジジイシューティング
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-slate-300 mt-1">
+            ～ テロメア強奪若返り大作戦 ～
+          </p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 text-left text-xs text-slate-300 leading-relaxed max-w-xs flex flex-col gap-1.5">
+          <div>👴 最初は<b class="text-amber-300">98歳の超ヨボヨボ</b>！弾（入れ歯）が目の前数センチでポトッと落ちる超短射程！</div>
+          <div>🧬 敵を倒して落ちる<b class="text-cyan-300">「テロメア」</b>を奪うと年齢が若返り、<b class="text-emerald-300">射程がグングン伸びる</b>ぞ！</div>
+          <div>💪 20歳の全盛期（最強ビーム無双）を目指して若返れ！</div>
+        </div>
+
+        <button id="startBtn" type="button"
+          class="bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-base px-8 py-3.5 rounded-full shadow-xl rejuvenate-glow cursor-pointer">
+          ▶ 98歳から出撃する！
+        </button>
+      </div>
+
+      <!-- 若返りRPGスキル選択モーダル（レベルアップ時） -->
+      <div id="levelUpOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-4 text-center gap-3">
+        <div class="bg-slate-900 border-2 border-cyan-400 rounded-2xl p-4 w-full max-w-xs flex flex-col gap-2.5 shadow-2xl">
+          <div class="text-xs font-black text-cyan-400">🧬 TELOMERE EVOLUTION!</div>
+          <h2 id="lvlUpTitle" class="text-lg font-black text-white">95歳に若返った！</h2>
+          <p class="text-[11px] text-amber-300 font-bold">基礎射程が自動で伸びた！さらに強化項目を選べ！</p>
+          <div id="skillChoices" class="flex flex-col gap-2 mt-1"></div>
+        </div>
+      </div>
+
+      <!-- ゲームオーバー / 20歳全盛期クリアオーバーレイ -->
+      <div id="endOverlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-5 text-center gap-4">
+        <div id="endIcon" class="text-5xl">🏥</div>
+        <div>
+          <h2 id="endTitle" class="text-2xl font-black text-rose-400">ぎっくり腰でリタイア…</h2>
+          <p id="endDesc" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed"></p>
+        </div>
+        <div class="bg-slate-900 border border-slate-700 rounded-xl px-5 py-3 text-xs font-bold flex flex-col gap-1">
+          <div id="endFinalAge" class="text-cyan-300 text-sm font-black">到達年齢：74歳</div>
+          <div id="endFinalScore" class="text-amber-300">最終スコア：1,250 pt</div>
+        </div>
+        <button id="retryBtn" type="button"
+          class="bg-gradient-to-r from-amber-400 to-cyan-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-sm px-7 py-3 rounded-full shadow-lg cursor-pointer">
+          🔄 もう一度98歳から若返る
+        </button>
+      </div>
+    </main>
+
+    <!-- 3. 下部操作ガイド＆バーチャル操作バー（スマホ・PC両対応） -->
+    <footer class="shrink-0 bg-slate-900 border-t border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-[11px] text-slate-400 font-bold">
+      <span>🕹️ 画面ドラッグ / 矢印キー移動（自動射撃）</span>
+      <button id="bombBtn" type="button"
+        class="bg-gradient-to-r from-purple-600 to-pink-600 disabled:opacity-40 hover:brightness-110 active:scale-95 text-white font-black text-xs px-3 py-1 rounded-lg border border-pink-300/60 cursor-pointer shrink-0">
+        💊 秘薬ボム (残2)
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * ジジイシューティング ～テロメア強奪若返り大作戦～
+     * --------------------------------------------------------------------------
+     * ・最初は98歳の超ヨボヨボ状態（射程が極端に短く、弾が目の前で力尽きる）
+     * ・敵を倒すと「🧬テロメア」がドロップし、吸引回収すると年齢が若返る
+     * ・若返るたびにキャラクター見た目（👴→🧔‍♂️→🧑→🦸‍♂️）と射程が大幅進化
+     * ・RPGレベルアップ選択で「射程特化」「連射速度」「拡散ショット」「足腰強化」を育成
+     * ==========================================================================
+     */
+    (() => {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         1. Web Audio API サウンドエンジン
+         ------------------------------------------------------------------------ */
+      class RetroStgAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.lastShot = 0;
+        }
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) this.init();
+          return this.enabled;
+        }
+        tone(freq, dur, type = 'triangle', vol = 0.05, delay = 0, slideTo = null) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.01);
+        }
+        playShoot(age) {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          if (now - this.lastShot < 0.06) return;
+          this.lastShot = now;
+          // 年齢が若いほど鋭く力強いビーム音になる
+          if (age > 75) {
+            this.tone(260, 0.05, 'triangle', 0.04, 0, 140); // ポトッという弱々しい音
+          } else if (age > 45) {
+            this.tone(520, 0.06, 'square', 0.035, 0, 260);
+          } else {
+            this.tone(980, 0.07, 'sawtooth', 0.04, 0, 380);
+          }
+        }
+        playHit() {
+          this.tone(190, 0.05, 'square', 0.04, 0, 90);
+        }
+        playKill() {
+          this.tone(320, 0.08, 'sawtooth', 0.06, 0, 80);
+          this.tone(640, 0.09, 'triangle', 0.05, 0.03, 960);
+        }
+        playTelomere() {
+          this.tone(880, 0.07, 'sine', 0.07, 0, 1320);
+          this.tone(1320, 0.1, 'sine', 0.06, 0.05, 1760);
+        }
+        playLevelUp() {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            this.tone(f, 0.14, 'square', 0.06, i * 0.065);
+          });
+        }
+        playDamage() {
+          this.tone(150, 0.18, 'sawtooth', 0.1, 0, 55);
+        }
+        playBomb() {
+          this.tone(120, 0.45, 'sawtooth', 0.12, 0, 40);
+          [440, 660, 880, 1320].forEach((f, i) => this.tone(f, 0.25, 'triangle', 0.07, i * 0.05));
+        }
+      }
+
+      const sound = new RetroStgAudio();
+
+      /* ------------------------------------------------------------------------
+         2. DOM要素・ゲーム状態管理
+         ------------------------------------------------------------------------ */
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('canvasContainer');
+
+      const ageBadge = document.getElementById('ageBadge');
+      const stageBadge = document.getElementById('stageBadge');
+      const scoreText = document.getElementById('scoreText');
+      const hpText = document.getElementById('hpText');
+      const hpBar = document.getElementById('hpBar');
+      const expText = document.getElementById('expText');
+      const expBar = document.getElementById('expBar');
+      const rangeStatText = document.getElementById('rangeStatText');
+      const fireRateStatText = document.getElementById('fireRateStatText');
+      const spreadStatText = document.getElementById('spreadStatText');
+      const speedStatText = document.getElementById('speedStatText');
+      const rejuvBanner = document.getElementById('rejuvBanner');
+      const bombBtn = document.getElementById('bombBtn');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const levelUpOverlay = document.getElementById('levelUpOverlay');
+      const endOverlay = document.getElementById('endOverlay');
+
+      const state = {
+        running: false,
+        paused: false,
+        width: 360,
+        height: 540,
+        score: 0,
+        wave: 1,
+        waveTimer: 0,
+        spawnTimer: 0,
+        bossSpawnedForWave: false,
+        bombs: 2,
+        screenShake: 0,
+        // プレイヤー（98歳のジジイからスタート）
+        player: {
+          x: 180,
+          y: 450,
+          age: 98,            // 98歳 → 若返って20歳を目指す！
+          level: 1,
+          telomere: 0,
+          nextTelomere: 22,
+          hp: 50,
+          maxHp: 50,
+          baseRange: 92,      // 初期射程はたった92px（画面の1/6ほど！）
+          bonusRange: 0,
+          fireInterval: 0.42, // 初期連射間隔（遅い）
+          fireTimer: 0,
+          spread: 1,          // 弾の方向数 (1, 3, 5)
+          moveSpeed: 165,     // 初期移動速度（足腰が重い）
+          invuln: 0
+        },
+        bullets: [],
+        enemies: [],
+        enemyBullets: [],
+        telomeres: [],
+        particles: [],
+        popups: [],
+        stars: [],
+        keys: { left: false, right: false, up: false, down: false },
+        pointer: { active: false, x: 0, y: 0 }
+      };
+
+      // 年齢に応じた見た目・称号・射程計算
+      function getAgeStageInfo(age) {
+        if (age >= 85) return { emoji: '👴', label: '超ヨボヨボ期', bulletEmoji: '🦷', bulletColor: '#fde047' };
+        if (age >= 68) return { emoji: '🧓', label: 'シニア現役期', bulletEmoji: '🦯', bulletColor: '#fb923c' };
+        if (age >= 50) return { emoji: '🧔‍♂️', label: 'ナイスミドル期', bulletEmoji: '⚡', bulletColor: '#38bdf8' };
+        if (age >= 32) return { emoji: '🧑', label: '若返り青年期', bulletEmoji: '💠', bulletColor: '#34d399' };
+        return { emoji: '🦸‍♂️', label: '20代全盛期覚醒', bulletEmoji: '🔥', bulletColor: '#f43f5e' };
+      }
+
+      function getCurrentRange() {
+        const p = state.player;
+        // 年齢が若いほど射程が劇的に伸びる + スキル強化分
+        const ageBonus = (98 - p.age) * 6.5;
+        return Math.round(p.baseRange + ageBonus + p.bonusRange);
+      }
+
+      function getShotDamage() {
+        const p = state.player;
+        return 10 + Math.floor((98 - p.age) * 0.65) + p.level * 2;
+      }
+
+      function updateHUD() {
+        const p = state.player;
+        const stageInfo = getAgeStageInfo(p.age);
+        const curRange = getCurrentRange();
+
+        ageBadge.textContent = `${stageInfo.emoji} ${p.age}歳 (${stageInfo.label})`;
+        stageBadge.textContent = `WAVE ${state.wave}`;
+        scoreText.textContent = `${state.score.toLocaleString()} pt`;
+
+        hpText.textContent = `${Math.max(0, Math.ceil(p.hp))} / ${p.maxHp}`;
+        hpBar.style.width = `${Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100))}%`;
+
+        expText.textContent = `${p.telomere} / ${p.nextTelomere}`;
+        expBar.style.width = `${Math.max(0, Math.min(100, (p.telomere / p.nextTelomere) * 100))}%`;
+
+        let rangeLabel = '超短';
+        if (curRange >= 420) rangeLabel = '画面端MAX';
+        else if (curRange >= 300) rangeLabel = '長距離';
+        else if (curRange >= 200) rangeLabel = '中距離';
+        else if (curRange >= 140) rangeLabel = 'やや短';
+
+        rangeStatText.textContent = `📏 射程：${rangeLabel} (${curRange}px)`;
+        fireRateStatText.textContent = `⚡ 連射：${(1 / p.fireInterval).toFixed(1)}発/s`;
+        spreadStatText.textContent = `🔱 拡散：${p.spread}方向`;
+        speedStatText.textContent = `👟 足腰：${Math.round(p.moveSpeed)}`;
+
+        bombBtn.textContent = `💊 秘薬ボム (残${state.bombs})`;
+        bombBtn.disabled = state.bombs <= 0 || !state.running || state.paused;
+      }
+
+      let bannerTimer = null;
+      function showRejuvToast(text) {
+        rejuvBanner.textContent = text;
+        rejuvBanner.classList.remove('opacity-0');
+        rejuvBanner.classList.add('opacity-100');
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => {
+          rejuvBanner.classList.remove('opacity-100');
+          rejuvBanner.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      /* ------------------------------------------------------------------------
+         3. ゲーム開始・リセット・レベルアップ（若返りRPG選択）
+         ------------------------------------------------------------------------ */
+      function initStars() {
+        state.stars = [];
+        for (let i = 0; i < 42; i++) {
+          state.stars.push({
+            x: Math.random() * state.width,
+            y: Math.random() * state.height,
+            speed: 25 + Math.random() * 75,
+            size: 1 + Math.random() * 2,
+            alpha: 0.25 + Math.random() * 0.65
+          });
+        }
+      }
+
+      function startNewGame() {
+        sound.init();
+        resizeCanvas();
+        initStars();
+
+        state.running = true;
+        state.paused = false;
+        state.score = 0;
+        state.wave = 1;
+        state.waveTimer = 0;
+        state.spawnTimer = 0.5;
+        state.bossSpawnedForWave = false;
+        state.bombs = 2;
+        state.screenShake = 0;
+
+        state.player = {
+          x: state.width * 0.5,
+          y: state.height - 75,
+          age: 98,
+          level: 1,
+          telomere: 0,
+          nextTelomere: 20,
+          hp: 50,
+          maxHp: 50,
+          baseRange: 92,
+          bonusRange: 0,
+          fireInterval: 0.42,
+          fireTimer: 0,
+          spread: 1,
+          moveSpeed: 165,
+          invuln: 1.0
+        };
+
+        state.bullets = [];
+        state.enemies = [];
+        state.enemyBullets = [];
+        state.telomeres = [];
+        state.particles = [];
+        state.popups = [];
+
+        startOverlay.classList.add('hidden');
+        levelUpOverlay.classList.add('hidden');
+        endOverlay.classList.add('hidden');
+
+        updateHUD();
+        showRejuvToast('👴 98歳出撃！敵に近づいてテロメアを奪え！');
+      }
+
+      function triggerRejuvenationLevelUp() {
+        const p = state.player;
+        p.level += 1;
+        p.telomere -= p.nextTelomere;
+        p.nextTelomere = Math.round(p.nextTelomere * 1.32) + 8;
+
+        // 年齢が3〜5歳若返る（最低20歳まで）
+        const ageDrop = p.age > 60 ? 5 : 4;
+        const oldAge = p.age;
+        p.age = Math.max(20, p.age - ageDrop);
+        p.maxHp += 8;
+        p.hp = Math.min(p.maxHp, p.hp + 18);
+
+        sound.playLevelUp();
+        updateHUD();
+
+        // 20歳（完全若返り）到達チェック
+        if (p.age === 20 && oldAge > 20) {
+          showRejuvToast('🦸‍♂️ 祝・20歳到達！最強の若返りビーム覚醒！');
+        }
+
+        // RPGスキル選択モーダルを表示
+        state.paused = true;
+        document.getElementById('lvlUpTitle').textContent = `✨ ${p.age}歳に若返った！（射程UP!）`;
+
+        const allOptions = [
+          {
+            id: 'range',
+            title: '🔭 超ロング射程化 (+65px)',
+            desc: '弾が飛ぶ距離が一気に伸びて安全圏から狙撃可能に！',
+            apply: () => { p.bonusRange += 65; }
+          },
+          {
+            id: 'firerate',
+            title: '⚡ 入れ歯マシンガン連射',
+            desc: '攻撃間隔が短縮され、弾幕の密度がアップ！',
+            apply: () => { p.fireInterval = Math.max(0.11, p.fireInterval * 0.80); }
+          },
+          {
+            id: 'spread',
+            title: '🔱 ワイド拡散ショット (+2方向)',
+            desc: '同時に発射する弾数が増えて広範囲の敵を一掃！',
+            apply: () => { p.spread = Math.min(7, p.spread + 2); }
+          },
+          {
+            id: 'agility',
+            title: '👟 グルコサミン全開（移動＆回復）',
+            desc: '移動スピード大幅UP＋腰の耐久値(HP)を全回復！',
+            apply: () => { p.moveSpeed = Math.min(380, p.moveSpeed + 42); p.hp = p.maxHp; }
+          }
+        ];
+
+        // ランダムに3択を提示（spreadが最大7なら除外）
+        const filtered = allOptions.filter(o => !(o.id === 'spread' && p.spread >= 7));
+        const choices = filtered.sort(() => Math.random() - 0.5).slice(0, 3);
+
+        const choicesEl = document.getElementById('skillChoices');
+        choicesEl.innerHTML = choices.map((c, idx) => `
+          <button type="button" data-idx="${idx}"
+            class="skill-choice-btn bg-slate-950 hover:bg-cyan-950/60 border border-cyan-500/60 hover:border-amber-400 rounded-xl p-2.5 text-left transition cursor-pointer">
+            <div class="font-black text-xs sm:text-sm text-amber-300">${c.title}</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">${c.desc}</div>
+          </button>
+        `).join('');
+
+        choicesEl.querySelectorAll('.skill-choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const chosen = choices[Number(btn.dataset.idx)];
+            chosen.apply();
+            levelUpOverlay.classList.add('hidden');
+            state.paused = false;
+            updateHUD();
+            showRejuvToast(`🧬 ${p.age}歳進化！射程 ${getCurrentRange()}px に到達！`);
+          });
+        });
+
+        levelUpOverlay.classList.remove('hidden');
+      }
+
+      function useMedicineBomb() {
+        if (!state.running || state.paused || state.bombs <= 0) return;
+        state.bombs -= 1;
+        sound.playBomb();
+        state.screenShake = 0.45;
+        state.enemyBullets = [];
+
+        // 画面内の全敵に大ダメージ＆テロメアドロップ
+        state.enemies.forEach(e => {
+          e.hp -= 120;
+          spawnExplosion(e.x, e.y, '#c084fc', 10);
+        });
+        updateHUD();
+        showRejuvToast('💊 秘薬ボム炸裂！敵弾消去＆全体大ダメージ！');
+      }
+
+      /* ------------------------------------------------------------------------
+         4. 敵スポーン・弾発射・テロメア吸引物理更新
+         ------------------------------------------------------------------------ */
+      const ENEMY_TYPES = [
+        { name: '老化ウイルス', emoji: '🦠', hp: 18, speed: 68,  score: 100, telo: 6,  r: 16, shootRate: 0 },
+        { name: '白髪鬼',       emoji: '👹', hp: 34, speed: 52,  score: 220, telo: 11, r: 19, shootRate: 2.4 },
+        { name: '時間泥棒コウモリ', emoji: '🦇', hp: 24, speed: 105, score: 180, telo: 9, r: 16, shootRate: 0, zigzag: true },
+        { name: '活性酸素ゴーレム', emoji: '🗿', hp: 75, speed: 36,  score: 450, telo: 20, r: 24, shootRate: 2.0 }
+      ];
+
+      function spawnEnemy() {
+        const w = state.width;
+        // WAVE進行に応じて出現テーブルを拡張
+        const maxPool = Math.min(ENEMY_TYPES.length, 1 + Math.floor((state.wave + 1) / 2));
+        const template = ENEMY_TYPES[Math.floor(Math.random() * maxPool)];
+        const hpScale = 1 + (state.wave - 1) * 0.22;
+
+        state.enemies.push({
+          x: 28 + Math.random() * (w - 56),
+          y: -24,
+          vx: template.zigzag ? (Math.random() < 0.5 ? -75 : 75) : 0,
+          vy: template.speed + Math.random() * 14,
+          hp: Math.round(template.hp * hpScale),
+          maxHp: Math.round(template.hp * hpScale),
+          score: template.score,
+          telo: template.telo,
+          r: template.r,
+          emoji: template.emoji,
+          isBoss: false,
+          shootTimer: 1.0 + Math.random() * 1.5,
+          shootRate: template.shootRate
+        });
+      }
+
+      function spawnWaveBoss() {
+        state.bossSpawnedForWave = true;
+        const bossHp = 260 + state.wave * 140;
+        state.enemies.push({
+          x: state.width * 0.5,
+          y: -40,
+          vx: 55,
+          vy: 28,
+          hp: bossHp,
+          maxHp: bossHp,
+          score: 1500 * state.wave,
+          telo: 45 + state.wave * 10,
+          r: 34,
+          emoji: state.wave % 2 === 1 ? '🧛‍♂️' : '🐉',
+          isBoss: true,
+          shootTimer: 1.2,
+          shootRate: 1.45
+        });
+        showRejuvToast(`⚠️ WAVE ${state.wave} ボス出現！大量テロメア奪取のチャンス！`);
+      }
+
+      function firePlayerShots() {
+        const p = state.player;
+        const stageInfo = getAgeStageInfo(p.age);
+        const maxRange = getCurrentRange();
+        const dmg = getShotDamage();
+
+        // 若返るほど弾速も速くなる
+        const bulletSpeed = 320 + (98 - p.age) * 3.8;
+        const count = p.spread;
+        const angleStep = 0.14;
+
+        for (let i = 0; i < count; i++) {
+          const offset = i - (count - 1) / 2;
+          const angle = -Math.PI / 2 + offset * angleStep;
+          state.bullets.push({
+            x: p.x + offset * 6,
+            y: p.y - 16,
+            vx: Math.cos(angle) * bulletSpeed,
+            vy: Math.sin(angle) * bulletSpeed,
+            traveled: 0,
+            maxRange,
+            dmg,
+            emoji: stageInfo.bulletEmoji,
+            color: stageInfo.bulletColor,
+            size: p.age <= 35 ? 16 : 13
+          });
+        }
+        sound.playShoot(p.age);
+      }
+
+      function updateGame(dt) {
+        const p = state.player;
+        const w = state.width;
+        const h = state.height;
+
+        if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt);
+        if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+
+        // 背景の星スクロール
+        state.stars.forEach(s => {
+          s.y += s.speed * dt;
+          if (s.y > h) {
+            s.y = -4;
+            s.x = Math.random() * w;
+          }
+        });
+
+        // 1) プレイヤー移動（キーボード＆タッチ/ドラッグ追従）
+        let moveX = 0;
+        let moveY = 0;
+        if (state.keys.left) moveX -= 1;
+        if (state.keys.right) moveX += 1;
+        if (state.keys.up) moveY -= 1;
+        if (state.keys.down) moveY += 1;
+
+        if (moveX !== 0 || moveY !== 0) {
+          const len = Math.hypot(moveX, moveY);
+          p.x += (moveX / len) * p.moveSpeed * dt;
+          p.y += (moveY / len) * p.moveSpeed * dt;
+        } else if (state.pointer.active) {
+          const dx = state.pointer.x - p.x;
+          const dy = state.pointer.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 3) {
+            const step = Math.min(dist, p.moveSpeed * 1.45 * dt);
+            p.x += (dx / dist) * step;
+            p.y += (dy / dist) * step;
+          }
+        }
+
+        p.x = Math.max(20, Math.min(w - 20, p.x));
+        p.y = Math.max(40, Math.min(h - 24, p.y));
+
+        // 2) オート射撃
+        p.fireTimer -= dt;
+        if (p.fireTimer <= 0) {
+          p.fireTimer = p.fireInterval;
+          firePlayerShots();
+        }
+
+        // 3) プレイヤー弾の移動＆射程限界消滅（短射程表現！）
+        for (let i = state.bullets.length - 1; i >= 0; i--) {
+          const b = state.bullets[i];
+          const stepX = b.vx * dt;
+          const stepY = b.vy * dt;
+          b.x += stepX;
+          b.y += stepY;
+          b.traveled += Math.hypot(stepX, stepY);
+
+          // 射程限界に達すると力尽きてポトッと消える
+          if (b.traveled >= b.maxRange || b.y < -20) {
+            spawnExplosion(b.x, b.y, b.color, 3);
+            state.bullets.splice(i, 1);
+          }
+        }
+
+        // 4) WAVE進行＆敵スポーン
+        state.waveTimer += dt;
+        if (!state.bossSpawnedForWave && state.waveTimer >= 22) {
+          spawnWaveBoss();
+        }
+
+        state.spawnTimer -= dt;
+        if (state.spawnTimer <= 0) {
+          spawnEnemy();
+          state.spawnTimer = Math.max(0.48, 1.35 - state.wave * 0.1);
+        }
+
+        // 5) 敵の移動・射撃・当たり判定
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const e = state.enemies[i];
+
+          if (e.isBoss) {
+            if (e.y < 85) e.y += e.vy * dt;
+            else {
+              e.x += e.vx * dt;
+              if (e.x < 45 || e.x > w - 45) e.vx *= -1;
+            }
+          } else {
+            e.x += e.vx * dt;
+            e.y += e.vy * dt;
+            if (e.x < 22 || e.x > w - 22) e.vx *= -1;
+          }
+
+          // 敵の攻撃弾
+          if (e.shootRate > 0 && e.y > 20 && e.y < h * 0.72) {
+            e.shootTimer -= dt;
+            if (e.shootTimer <= 0) {
+              e.shootTimer = e.shootRate;
+              const ang = Math.atan2(p.y - e.y, p.x - e.x);
+              const spd = 145 + state.wave * 12;
+              state.enemyBullets.push({
+                x: e.x,
+                y: e.y + e.r * 0.6,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                r: 5
+              });
+            }
+          }
+
+          // プレイヤー弾との衝突
+          for (let j = state.bullets.length - 1; j >= 0; j--) {
+            const b = state.bullets[j];
+            if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 8) {
+              e.hp -= b.dmg;
+              sound.playHit();
+              spawnExplosion(b.x, b.y, b.color, 4);
+              state.bullets.splice(j, 1);
+
+              if (e.hp <= 0) break;
+            }
+          }
+
+          // 敵撃破 → 「🧬テロメア」ドロップ！
+          if (e.hp <= 0) {
+            sound.playKill();
+            state.score += e.score;
+            spawnExplosion(e.x, e.y, '#34d399', e.isBoss ? 26 : 12);
+            addPopup(e.x, e.y, `+${e.score}`, '#fde047');
+
+            const dropCount = e.isBoss ? 8 : Math.max(1, Math.round(e.telo / 5));
+            const valPerOrb = Math.ceil(e.telo / dropCount);
+            for (let k = 0; k < dropCount; k++) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 35 + Math.random() * 65;
+              state.telomeres.push({
+                x: e.x,
+                y: e.y,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd - 30,
+                value: valPerOrb
+              });
+            }
+
+            if (e.isBoss) {
+              state.wave += 1;
+              state.waveTimer = 0;
+              state.bossSpawnedForWave = false;
+              showRejuvToast(`🎉 ボス撃破！WAVE ${state.wave} へ突入！`);
+            }
+
+            state.enemies.splice(i, 1);
+            updateHUD();
+            continue;
+          }
+
+          // プレイヤー本体との接触判定
+          if (p.invuln <= 0 && Math.hypot(p.x - e.x, p.y - e.y) < e.r + 13) {
+            damagePlayer(14);
+            if (!e.isBoss) state.enemies.splice(i, 1);
+            continue;
+          }
+
+          if (e.y > h + 40) {
+            state.enemies.splice(i, 1);
+          }
+        }
+
+        // 6) 敵弾の更新＆被弾判定
+        for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
+          const eb = state.enemyBullets[i];
+          eb.x += eb.vx * dt;
+          eb.y += eb.vy * dt;
+
+          if (p.invuln <= 0 && Math.hypot(eb.x - p.x, eb.y - p.y) < eb.r + 11) {
+            damagePlayer(10);
+            state.enemyBullets.splice(i, 1);
+            continue;
+          }
+          if (eb.x < -20 || eb.x > w + 20 || eb.y < -20 || eb.y > h + 20) {
+            state.enemyBullets.splice(i, 1);
+          }
+        }
+
+        // 7) 🧬テロメアアイテムの漂い＆磁力吸引回収
+        for (let i = state.telomeres.length - 1; i >= 0; i--) {
+          const t = state.telomeres[i];
+          t.vx *= Math.pow(0.08, dt);
+          t.vy += 65 * dt; // ゆっくり落下
+          t.x += t.vx * dt;
+          t.y += t.vy * dt;
+
+          const dx = p.x - t.x;
+          const dy = p.y - t.y;
+          const dist = Math.hypot(dx, dy);
+
+          // プレイヤーに近づくとギュインと吸い込まれる
+          if (dist < 135) {
+            const pull = 360 * dt;
+            t.x += (dx / Math.max(1, dist)) * pull;
+            t.y += (dy / Math.max(1, dist)) * pull;
+          }
+
+          if (dist < 22) {
+            sound.playTelomere();
+            p.telomere += t.value;
+            state.score += t.value * 15;
+            addPopup(p.x, p.y - 24, `🧬+${t.value}`, '#38bdf8');
+            state.telomeres.splice(i, 1);
+
+            if (p.telomere >= p.nextTelomere) {
+              triggerRejuvenationLevelUp();
+              return;
+            }
+            updateHUD();
+            continue;
+          }
+
+          if (t.y > h + 30) {
+            state.telomeres.splice(i, 1);
+          }
+        }
+
+        // 8) パーティクル＆ポップアップ更新
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pop = state.popups[i];
+          pop.y -= 34 * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) state.popups.splice(i, 1);
+        }
+      }
+
+      function damagePlayer(amount) {
+        const p = state.player;
+        p.hp = Math.max(0, p.hp - amount);
+        p.invuln = 1.1;
+        state.screenShake = 0.35;
+        sound.playDamage();
+        spawnExplosion(p.x, p.y, '#f43f5e', 14);
+        addPopup(p.x, p.y - 18, `-${amount} 痛っ!`, '#fb7185');
+        updateHUD();
+
+        if (p.hp <= 0) {
+          state.running = false;
+          document.getElementById('endIcon').textContent = p.age <= 25 ? '🏆' : '🏥';
+          document.getElementById('endTitle').textContent = p.age <= 25
+            ? '全盛期のまま伝説へ！'
+            : 'ぎっくり腰でリタイア…';
+          document.getElementById('endDesc').textContent = `98歳からスタートし、テロメアを奪い取って「${p.age}歳」まで若返った！（最大射程 ${getCurrentRange()}px）`;
+          document.getElementById('endFinalAge').textContent = `到達年齢：${p.age}歳 (Lv.${p.level})`;
+          document.getElementById('endFinalScore').textContent = `最終スコア：${state.score.toLocaleString()} pt`;
+          endOverlay.classList.remove('hidden');
+        }
+      }
+
+      function spawnExplosion(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 30 + Math.random() * 110;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            color,
+            size: 2 + Math.random() * 3,
+            life: 0.35 + Math.random() * 0.25,
+            maxLife: 0.6
+          });
+        }
+      }
+
+      function addPopup(x, y, text, color) {
+        state.popups.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
+      }
+
+      /* ------------------------------------------------------------------------
+         5. Canvas描画（射程サークル可視化＆ジジイ→若者進化表現）
+         ------------------------------------------------------------------------ */
+      function render() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = state.width;
+        const h = state.height;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        if (state.screenShake > 0) {
+          const mag = state.screenShake * 18;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        // 宇宙・細胞空間風グラデーション背景
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, '#070b19');
+        bgGrad.addColorStop(1, '#111936');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 背景の星・細胞パーティクル
+        state.stars.forEach(s => {
+          ctx.fillStyle = `rgba(148, 163, 184, ${s.alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const p = state.player;
+        const curRange = getCurrentRange();
+        const stageInfo = getAgeStageInfo(p.age);
+
+        // ★ 現在の射程限界ラインを半透明の扇形＆点線アークで分かりやすく可視化！
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.arc(p.x, p.y, curRange, -Math.PI * 0.85, -Math.PI * 0.15);
+        ctx.closePath();
+        ctx.fillStyle = p.age > 70 ? 'rgba(251, 191, 36, 0.06)' : 'rgba(56, 189, 248, 0.08)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, curRange, -Math.PI * 0.85, -Math.PI * 0.15);
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = p.age > 70 ? 'rgba(251, 191, 36, 0.45)' : 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // 🧬 テロメアアイテム描画
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        state.telomeres.forEach(t => {
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, 11, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.25)';
+          ctx.fill();
+
+          ctx.font = '16px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+          ctx.fillText('🧬', t.x, t.y);
+        });
+
+        // プレイヤー弾描画
+        state.bullets.forEach(b => {
+          const fade = Math.max(0.25, 1 - (b.traveled / b.maxRange) * 0.65);
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.font = `${b.size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+          ctx.fillText(b.emoji, b.x, b.y);
+          ctx.restore();
+        });
+
+        // 敵キャラクター描画
+        state.enemies.forEach(e => {
+          ctx.save();
+          ctx.font = `${e.isBoss ? 48 : 28}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+          ctx.fillText(e.emoji, e.x, e.y);
+
+          // HPバー
+          const bw = e.isBoss ? 64 : 30;
+          const bh = e.isBoss ? 6 : 4;
+          const by = e.y - e.r - 8;
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(e.x - bw / 2, by, bw, bh);
+          ctx.fillStyle = e.isBoss ? '#f43f5e' : '#4ade80';
+          ctx.fillRect(e.x - bw / 2, by, bw * Math.max(0, e.hp / e.maxHp), bh);
+          ctx.restore();
+        });
+
+        // 敵弾描画
+        state.enemyBullets.forEach(eb => {
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath();
+          ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        // プレイヤー本体（年齢に応じて👴→🧔‍♂️→🧑→🦸‍♂️へ若返り！）
+        ctx.save();
+        if (p.invuln > 0 && Math.floor(p.invuln * 18) % 2 === 0) {
+          ctx.globalAlpha = 0.4;
+        }
+        // 当たり判定コア（極小の白い光点）
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+        ctx.fill();
+
+        ctx.font = '32px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+        ctx.fillText(stageInfo.emoji, p.x, p.y);
+
+        // 頭上に現在の年齢を表示
+        ctx.font = '900 10px sans-serif';
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(`${p.age}歳`, p.x, p.y + 22);
+        ctx.restore();
+
+        // パーティクル＆ポップアップ描画
+        state.particles.forEach(pt => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        state.popups.forEach(pop => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+          ctx.font = '900 13px sans-serif';
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 3;
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------------
+         6. リサイズ・入力操作・メインループ
+         ------------------------------------------------------------------------ */
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = container.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          state.width = rect.width;
+          state.height = rect.height;
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+        }
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // タッチ・マウスドラッグ操作
+      function updatePointer(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        state.pointer.x = clientX - rect.left;
+        state.pointer.y = clientY - rect.top - 24; // 指で自機が隠れないよう少し上へオフセット
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        state.pointer.active = true;
+        updatePointer(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (state.pointer.active) updatePointer(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', () => {
+        state.pointer.active = false;
+      });
+
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (e.touches.length > 0) {
+          state.pointer.active = true;
+          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length > 0) {
+          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', () => {
+        state.pointer.active = false;
+      });
+
+      // キーボード操作
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = true;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') state.keys.up = true;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') state.keys.down = true;
+        if (e.code === 'Space' || e.code === 'KeyB') {
+          e.preventDefault();
+          useMedicineBomb();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = false;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = false;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') state.keys.up = false;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') state.keys.down = false;
+      });
+
+      document.getElementById('startBtn').addEventListener('click', startNewGame);
+      document.getElementById('retryBtn').addEventListener('click', startNewGame);
+      bombBtn.addEventListener('click', useMedicineBomb);
+
+      const soundBtn = document.getElementById('soundBtn');
+      soundBtn.addEventListener('click', () => {
+        const on = sound.toggle();
+        soundBtn.textContent = on ? '🔊' : '🔇';
+      });
+
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (state.running && !state.paused) {
+          updateGame(dt);
+        }
+        render();
+
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        initStars();
+        updateHUD();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
