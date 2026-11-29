@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEEP PSYCHE 16 — 深層心理・認知機能プロファイリング</title>
+  <style>
+    :root {
+      --bg-base: #0b0f19;
+      --bg-card: rgba(17, 24, 39, 0.85);
+      --bg-elevated: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(139, 92, 246, 0.5);
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #8b5cf6;
+      --accent-2: #06b6d4;
+      --accent-pink: #ec4899;
+      --accent-amber: #f59e0b;
+      --agree: #10b981;
+      --disagree: #f43f5e;
+      --neutral: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.16), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.14), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(236, 72, 153, 0.10), transparent 42%),
+        var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.75;
+      min-height: 100vh;
+      padding: 24px 16px 56px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 600px) {
+      .glass-card { padding: 22px 16px; border-radius: 18px; }
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 3.6vw, 2.35rem);
+      font-weight: 800;
+      margin: 0 0 12px;
+      line-height: 1.25;
+      background: linear-gradient(135deg, #ffffff 15%, #c4b5fd 55%, #67e8f9 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-sub);
+      font-size: 0.98rem;
+      margin: 0 0 24px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 22px 0 28px;
+    }
+
+    .feature-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .feature-item h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .feature-item p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .mode-select {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .mode-btn {
+      text-align: left;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .mode-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 28px rgba(139, 92, 246, 0.22);
+    }
+
+    .mode-btn.primary-mode {
+      border-color: rgba(139, 92, 246, 0.48);
+      background: linear-gradient(145deg, rgba(76, 29, 149, 0.35), rgba(15, 23, 42, 0.95));
+    }
+
+    .mode-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.22);
+      color: #ddd6fe;
+      margin-bottom: 8px;
+    }
+
+    .mode-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .mode-desc {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .resume-banner {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    /* Quiz UI */
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    .question-box {
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .question-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-2);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: clamp(1.12rem, 2.5vw, 1.32rem);
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.55;
+    }
+
+    .likert-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .likert-labels .left { color: #34d399; }
+    .likert-labels .right { color: #fb7185; }
+
+    .likert-scale {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .scale-btn {
+      aspect-ratio: 1 / 1;
+      max-height: 62px;
+      width: 100%;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .scale-btn[data-val="3"], .scale-btn[data-val="-3"] { width: 96%; max-height: 60px; }
+    .scale-btn[data-val="2"], .scale-btn[data-val="-2"] { width: 84%; max-height: 52px; }
+    .scale-btn[data-val="1"], .scale-btn[data-val="-1"] { width: 74%; max-height: 46px; }
+    .scale-btn[data-val="0"] { width: 66%; max-height: 40px; }
+
+    .scale-btn[data-val="3"]:hover, .scale-btn[data-val="2"]:hover, .scale-btn[data-val="1"]:hover {
+      border-color: var(--agree);
+      background: rgba(16, 185, 129, 0.22);
+      color: #ecfdf5;
+      transform: scale(1.06);
+    }
+
+    .scale-btn[data-val="0"]:hover {
+      border-color: #94a3b8;
+      background: rgba(148, 163, 184, 0.25);
+      color: #fff;
+      transform: scale(1.06);
+    }
+
+    .scale-btn[data-val="-1"]:hover, .scale-btn[data-val="-2"]:hover, .scale-btn[data-val="-3"]:hover {
+      border-color: var(--disagree);
+      background: rgba(244, 63, 94, 0.22);
+      color: #fff1f2;
+      transform: scale(1.06);
+    }
+
+    .scale-btn.selected-pos {
+      border-color: var(--agree);
+      background: var(--agree);
+      color: #064e3b;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+    }
+
+    .scale-btn.selected-neu {
+      border-color: #cbd5e1;
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+
+    .scale-btn.selected-neg {
+      border-color: var(--disagree);
+      background: var(--disagree);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.45);
+    }
+
+    .quiz-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--text-sub);
+      color: var(--text-main);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      border: none;
+      color: #fff;
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.32);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.95; }
+
+    /* Result Screen */
+    .result-hero {
+      text-align: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 26px;
+    }
+
+    .type-code-pill {
+      display: inline-block;
+      font-size: clamp(2.1rem, 5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      padding: 8px 28px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(6, 182, 212, 0.22));
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      color: #ffffff;
+      margin: 8px 0 12px;
+      text-shadow: 0 2px 14px rgba(139, 92, 246, 0.5);
+    }
+
+    .type-title {
+      font-size: clamp(1.35rem, 3vw, 1.8rem);
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: #f8fafc;
+    }
+
+    .type-catch {
+      font-size: 1rem;
+      color: #c4b5fd;
+      font-weight: 600;
+      margin: 0 0 16px;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .meta-pill {
+      font-size: 0.82rem;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+
+    .meta-pill strong { color: #f1f5f9; }
+
+    .section-block {
+      margin-bottom: 28px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.14rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-heading .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .prose-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .prose-box p { margin: 0 0 12px; }
+    .prose-box p:last-child { margin-bottom: 0; }
+
+    .shadow-box {
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+    }
+
+    .love-box {
+      background: rgba(236, 72, 153, 0.08);
+      border: 1px solid rgba(236, 72, 153, 0.28);
+    }
+
+    .growth-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    /* Stack Cards */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stack-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .stack-role {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stack-fn {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 4px 0;
+      color: #fff;
+    }
+
+    .stack-desc {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* Axis Bars */
+    .axis-row {
+      margin-bottom: 16px;
+    }
+
+    .axis-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .axis-bar-bg {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .axis-bar-left {
+      height: 100%;
+      background: linear-gradient(90deg, #8b5cf6, #6366f1);
+      transition: width 0.5s ease;
+    }
+
+    .axis-bar-right {
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #0ea5e9);
+      transition: width 0.5s ease;
+    }
+
+    /* Cognitive Function Chart */
+    .chart-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .chart-layout { grid-template-columns: 1fr; }
+    }
+
+    .fn-bar-item {
+      margin-bottom: 10px;
+    }
+
+    .fn-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+    }
+
+    .fn-bar-track {
+      height: 9px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .fn-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a855f7, #22d3ee);
+    }
+
+    .compat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .compat-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+    }
+
+    .compat-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .compat-type {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .compat-note {
+      font-size: 0.83rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #10b981;
+      color: #022c22;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 10px 22px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-disclaimer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 720px;
+      margin: 18px auto 0;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- START SCREEN -->
+    <div id="start-screen" class="glass-card">
+      <div class="brand-tag">DEEP PSYCHE 16 // COGNITIVE PROFILING LAB</div>
+      <h1>深層心理・16タイプ精密プロファイリング</h1>
+      <p class="subtitle">
+        表面的な「Yes / No」の二択ではなく、<strong>8つの認知機能（思考・感情・直観・感覚の内向／外向）</strong>のバランスと、無意識の防衛機制・ストレス時の暴走パターンまでを7段階尺度で精密解析する本格自己分析システムです。
+      </p>
+
+      <div class="feature-grid">
+        <div class="feature-item">
+          <h3>01. 8つの認知機能を直接測定</h3>
+          <p>Te / Ti / Fe / Fi / Se / Si / Ne / Ni の8機能を独立スコア化し、コサイン類似度と機能スタック理論であなたの思考回路を特定します。</p>
+        </div>
+        <div class="feature-item">
+          <h3>02. 表の顔と「裏の擬態タイプ」</h3>
+          <p>本来の性格（第1候補）だけでなく、社会適応のために無意識に演じているサブタイプ（第2候補）と心理的葛藤度まで可視化します。</p>
+        </div>
+        <div class="feature-item">
+          <h3>03. 闇落ち・恋愛の急所まで解剖</h3>
+          <p>劣等機能が暴走する「グリップ現象」、対人関係でのこじらせパターン、人間関係の相性マトリクスまで徹底プロファイリングします。</p>
+        </div>
+      </div>
+
+      <div class="mode-select">
+        <button class="mode-btn primary-mode" onclick="startQuiz(48)">
+          <span class="mode-badge">推奨・完全精密解析</span>
+          <div class="mode-title">ディープ・プロファイリング（全48問）</div>
+          <div class="mode-desc">8つの認知機能×各6問のフルスペック診断。表の性格から無意識の地雷、擬態傾向まで最も高い精度で解剖します（所要時間：約5〜7分）。</div>
+        </button>
+
+        <button class="mode-btn" onclick="startQuiz(16)">
+          <span class="mode-badge">クイック解析</span>
+          <div class="mode-title">ショート・スキャン（全16問）</div>
+          <div class="mode-desc">各認知機能の核心を突く厳選16問でスピーディに診断します。まずは短時間で自分の傾向を掴みたい方向け（所要時間：約2分）。</div>
+        </button>
+      </div>
+
+      <div id="resume-banner" class="resume-banner hidden">
+        <span>前回の診断データが途中まで保存されています（<strong id="resume-info"></strong>）</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" style="padding:7px 14px; font-size:0.84rem;" onclick="resumeQuiz()">続きから再開</button>
+          <button class="btn-ghost" style="padding:7px 12px; font-size:0.84rem;" onclick="clearSavedState()">破棄</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="glass-card hidden">
+      <div class="progress-meta">
+        <span id="progress-label">QUESTION 1 / 48</span>
+        <span id="progress-percent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="question-box">
+        <div id="question-num" class="question-num">ITEM #01</div>
+        <div id="question-text" class="question-text"></div>
+      </div>
+
+      <div class="likert-labels">
+        <span class="left">◀ 強くそう思う（当てはまる）</span>
+        <span class="right">全くそう思わない（当てはまらない） ▶</span>
+      </div>
+
+      <div class="likert-scale" id="likert-scale">
+        <button class="scale-btn" data-val="3" title="強く同意する" onclick="answerQuestion(3)">+3</button>
+        <button class="scale-btn" data-val="2" title="かなり同意する" onclick="answerQuestion(2)">+2</button>
+        <button class="scale-btn" data-val="1" title="やや同意する" onclick="answerQuestion(1)">+1</button>
+        <button class="scale-btn" data-val="0" title="どちらとも言えない" onclick="answerQuestion(0)">0</button>
+        <button class="scale-btn" data-val="-1" title="あまり同意しない" onclick="answerQuestion(-1)">-1</button>
+        <button class="scale-btn" data-val="-2" title="かなり同意しない" onclick="answerQuestion(-2)">-2</button>
+        <button class="scale-btn" data-val="-3" title="全く同意しない" onclick="answerQuestion(-3)">-3</button>
+      </div>
+
+      <div class="quiz-nav">
+        <button id="prev-btn" class="btn-ghost" onclick="prevQuestion()">← 前の質問へ戻る</button>
+        <span style="font-size:0.8rem; color:var(--text-muted);">直感で1〜2秒以内に選ぶと深層心理が出やすくなります</span>
+        <button class="btn-ghost" onclick="abortQuiz()">中断して戻る</button>
+      </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="glass-card hidden">
+      <div class="result-hero">
+        <div class="brand-tag">PROFILING COMPLETE // 分析完了</div>
+        <div>あなたの深層心理プロファイル</div>
+        <div id="res-code" class="type-code-pill"></div>
+        <h2 id="res-title" class="type-title"></h2>
+        <p id="res-catch" class="type-catch"></p>
+        <div class="meta-pills" id="res-meta-pills"></div>
+      </div>
+
+      <!-- 1. 4軸スペクトラム -->
+      <div class="section-block">
+        <h3 class="section-heading"><span class="dot"></span>4つの基本指向スペクトラム</h3>
+        <div id="axis-bars"></div>
+      </div>
+
+      <!-- 2. 8つの認知機能プロファイル -->
+      <div class="section-block">
+        <h3 class="section-heading"><span class="dot" style="background:var(--accent-2); box-shadow:0 0 10px var(--accent-2);"></span>8つの認知機能（心理エネルギー配分）</h3>
+        <div class="chart-layout">
+          <div id="radar-wrap" style="text-align:center;"></div>
+          <div id="fn-bars"></div>
+        </div>
+      </div>
+
+      <!-- 3. 認知機能スタック解剖 -->
+      <div class="section-block">
+        <h3 class="section-heading"><span class="dot"></span>あなたの脳内会議：4層心理機能スタック</h3>
+        <div class="stack-grid" id="stack-grid"></div>
+      </div>
+
+      <!-- 4. 深層心理の核心 -->
+      <div class="section-block">
+        <h3 class="section-heading"><span class="dot"></span>核心を突く深層心理：表の顔と、誰にも見せない本音</h3>
+        <div class="prose-box" id="res-core"></div>
+      </div>
+
+      <!-- 5. ストレス時の暴走・闇落ちパターン -->
+      <div class="section-block">
+        <h3 class="section-heading"><span class="dot" style="background:var(--disagree); box-shadow:0 0 10px var(--disagree);"></span>無意識の地雷と限界突破時の暴走パターン（劣等機能グリップ）</h3>
+        <div class="prose-box shadow-box" id="res-shadow"></div>
+      </div>
+
+      <!-- 6. 恋愛・人間関係のこじらせ急所 -->
+      <div class="section-block">
+        <h3 class="section-heading"><span class="dot" style="background:var(--accent-pink); box-shadow:0 0 10px var(--accent-pink);"></span>人間関係・恋愛での「こじらせ急所」と距離感のクセ</h3>
+        <div class="prose-box love-box" id="res-love"></div>
+      </div>
+
+      <!-- 7. 覚醒の処方箋 -->
+      <div class="section-block">
+        <h3 class="section-heading"><span class="dot" style="background:var(--agree); box-shadow:0 0 10px var(--agree);"></span>あなた専用の心理的処方箋（生きやすくなる鍵）</h3>
+        <div class="prose-box growth-box" id="res-growth"></div>
+      </div>
+
+      <!-- 8. 相性プロファイル -->
+      <div class="section-block">
+        <h3 class="section-heading"><span class="dot" style="background:var(--accent-amber); box-shadow:0 0 10px var(--accent-amber);"></span>対人ダイナミクス・相性プロファイル</h3>
+        <div class="compat-grid" id="compat-grid"></div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn-primary" onclick="copyReport()">診断レポート全文をコピー</button>
+        <button class="btn-ghost" onclick="restartFull()">トップ画面へ戻る（再診断）</button>
+      </div>
+    </div>
+
+    <p class="footer-disclaimer">
+      ※本ツールは認知機能理論（思考・感情・直観・感覚の8機能モデル）をベースに独自設計された自己分析・エンターテインメント用プロファイリングシステムであり、特定の公式心理検査機関とは一切関係ありません。また、すべての回答データはお使いのブラウザ内のみで計算・保存され、外部サーバーへ送信されることはありません。
+    </p>
+  </div>
+
+  <div id="toast" class="toast">レポートをクリップボードにコピーしました！</div>
+
+  <script>
+    // =========================================================================
+    // 1. 質問データベース（全48問：各認知機能6問ずつ、先頭16問はショート診断用コア質問）
+    // =========================================================================
+    const QUESTIONS = [
+      // --- CORE 16 (各機能2問ずつ厳選) ---
+      { id: 1,  fn: "Te", text: "何かを進める際、「みんなが納得したか」よりも「最短距離で確実に成果が出るか」が真っ先に気になる。" },
+      { id: 2,  fn: "Ti", text: "世間の常識やルールであっても、自分の中で論理的な辻褄が合わないと心から受け入れることができない。" },
+      { id: 3,  fn: "Fe", text: "その場にいる誰かが少しでも気まずそうにしていたり浮いていたりすると、無意識に話題を振って空気を調整してしまう。" },
+      { id: 4,  fn: "Fi", text: "たとえ全員から賛成されても、自分の美意識や「これは誠実じゃない」という内なる感覚に反することは絶対にやりたくない。" },
+      { id: 5,  fn: "Se", text: "頭の中でシミュレーションばかりしているより、まずは現場に飛び込んで肌感覚で反応を見ながら動く方が圧倒的に得意だ。" },
+      { id: 6,  fn: "Si", text: "「前と同じやり方」や「いつものルーティン」が急に崩れると、言葉にしづらい強いストレスや違和感を覚える。" },
+      { id: 7,  fn: "Ne", text: "一つのアイデアを聞くと「それならこういう応用もできるし、逆パターンも面白いかも！」と連想が止まらなくなる。" },
+      { id: 8,  fn: "Ni", text: "バラバラに見える出来事の裏にある「たった一つの本質」や「数年後にこうなるという予感」が、ある瞬間ふっと腑に落ちる。" },
+
+      { id: 9,  fn: "Te", text: "悩み相談を受けたとき、つい「で、結局どうしたいの？原因と対策はこうだよね」と解決策を提示したくなる。" },
+      { id: 10, fn: "Ti", text: "物事の仕組みや定義を「要するにどういう原理で動いているのか」と頭の中で分解・再構築する時間が至福だ。" },
+      { id: 11, fn: "Fe", text: "自分の本当の欲求よりも「今ここで相手が求めているリアクション」を瞬時に察知して演じてしまうクセがある。" },
+      { id: 12, fn: "Fi", text: "自分の深い感情や傷ついた本音は、どれだけ仲が良い相手でも簡単には言語化して共有したくないと感じる。" },
+      { id: 13, fn: "Se", text: "空間の雰囲気、相手の声のトーンや視線の動き、美味しい食事や音楽など、五感からの刺激にすぐ反応して楽しむタイプだ。" },
+      { id: 14, fn: "Si", text: "過去の失敗データや細かな事実関係をよく覚えていて、「前にも似たケースがあったから気をつけよう」と堅実に備える。" },
+      { id: 15, fn: "Ne", text: "計画通りにキッチリ終わらせるより、余白を残しておいてその場のひらめきや偶然の化学反応を取り入れる方がワクワクする。" },
+      { id: 16, fn: "Ni", text: "選択肢をたくさん広げるよりも、「これだ」と確信した一つのビジョンに向かって長期的に一点集中する方が性に合っている。" },
+
+      // --- DEEP +32 (各機能さらに4問ずつ追加) ---
+      { id: 17, fn: "Te", text: "非効率な会議や感情論だけで堂々巡りしている議論を見ると、内心かなりイライラして結論を急かしたくなる。" },
+      { id: 18, fn: "Ti", text: "相手が感情的に怒っていても、頭の中のどこかで「その怒りの論理構造はどこに矛盾があるか」を冷静に観察している自分がいる。" },
+      { id: 19, fn: "Fe", text: "誰かに感謝されたり「あなたのおかげで場が和んだ」と言われたりすることが、何よりのエネルギー源になる。" },
+      { id: 20, fn: "Fi", text: "「普通はこうするべき」という同調圧力を感じると、かえって静かに心を閉ざして自分の世界を守ろうとする。" },
+      { id: 21, fn: "Se", text: "ピンチや突発的なトラブルが起きたときほど、不思議と頭が冴えて身体が勝手に動き、その場を乗り切れる。" },
+      { id: 22, fn: "Si", text: "新しいやり方を試すときは、実績や具体的な手順・根拠がしっかり確認できてからでないと安心できない。" },
+      { id: 23, fn: "Ne", text: "「もしも〜だったら？」という妄想や、まだ誰もやっていない奇抜な組み合わせを考えるのが大好きだ。" },
+      { id: 24, fn: "Ni", text: "表面的な言葉の裏にある「相手の本当の動機」や「この先待ち受けている結末」を無意識に先読みしてしまう。" },
+
+      { id: 25, fn: "Te", text: "目標を達成するためには、自分の感情や一時的な気分のムラを切り離してでもタスクを遂行できる。" },
+      { id: 26, fn: "Ti", text: "曖昧な言葉遣いや定義のズレが気になり、「それってどういう意味で使ってる？」と厳密に確認したくなることがある。" },
+      { id: 27, fn: "Fe", text: "周りの機嫌やテンションに自分の気分が引っ張られやすく、ピリピリした空間にいるだけでぐったり消耗する。" },
+      { id: 28, fn: "Fi", text: "好きなもの・嫌いなものの境界線が自分の中ではっきりしており、嘘をついてまで誰かに合わせると自己嫌悪に陥る。" },
+      { id: 29, fn: "Se", text: "将来の漠然とした不安を延々と考えるより、「今目の前でできる楽しいこと・やるべきこと」に意識を向ける方が自然だ。" },
+      { id: 30, fn: "Si", text: "細部のミスや表記ゆれ、いつもと違う微妙な変化にすぐ気づく方だ。" },
+      { id: 31, fn: "Ne", text: "興味の対象が次々と移り変わり、同時に複数のプロジェクトや趣味を並行して進めていることが多い。" },
+      { id: 32, fn: "Ni", text: "象徴的なイメージや比喩表現を使って物事を捉えることが多く、自分の直感を言語化するのに時間がかかることがある。" },
+
+      { id: 33, fn: "Te", text: "役割分担や優先順位が曖昧な状態が苦手で、自然と自分が仕切って交通整理をしてしまうことが多い。" },
+      { id: 34, fn: "Ti", text: "誰かに教わったやり方でも、自分なりにカスタマイズして「一番納得できる原理」に落とし込まないと気が済まない。" },
+      { id: 35, fn: "Fe", text: "自分の意見を通すことよりも、全員が気持ちよく納得できる着地点を見つけることの方に価値を感じる。" },
+      { id: 36, fn: "Fi", text: "弱っている人や少数派の痛みに強く共鳴し、表立って騒がなくても心の中で深く寄り添っている。" },
+      { id: 37, fn: "Se", text: "言葉で長々と説明されるよりも、実物を見たり実際に体験したりした方が一瞬で理解できる。" },
+      { id: 38, fn: "Si", text: "思い出の品や昔好きだった作品、慣れ親しんだ場所に対して、深い愛着と安心感を抱き続ける。" },
+      { id: 39, fn: "Ne", text: "議論をしていて、あえて逆の視点や「こういう抜け道もあるよね」と視点をひっくり返すのが楽しい。" },
+      { id: 40, fn: "Ni", text: "雑多な情報を浴び続けると脳がパンクしやすく、一人で静かに思考を沈殿させる時間がないと本質が見えなくなる。" },
+
+      { id: 41, fn: "Te", text: "努力のプロセスそのものよりも、「客観的に見てどんな結果・数字・成果物が出たか」で自分を評価する。" },
+      { id: 42, fn: "Ti", text: "権威ある専門家の意見であっても、前提条件に穴があれば「本当にそうか？」と疑って検証したくなる。" },
+      { id: 43, fn: "Fe", text: "一人の時間が増えすぎると、自分が社会や誰かの役に立っている実感が薄れて不安になることがある。" },
+      { id: 44, fn: "Fi", text: "恋愛や友情では、表面的なノリの良さよりも「魂の奥で価値観が共鳴するかどうか」を何より重視する。" },
+      { id: 45, fn: "Se", text: "思い立ったらすぐ行動に移すフットワークの軽さがあり、チャンスを逃すくらいならやって後悔する方を選ぶ。" },
+      { id: 46, fn: "Si", text: "体調管理や生活リズム、約束の時間など、日常の基盤をきっちり整えておくことが心の安定に直結する。" },
+      { id: 47, fn: "Ne", text: "一つの正解に縛られるのが息苦しく、「他にもまだ知らない可能性があるはず」と常にアンテナを張っている。" },
+      { id: 48, fn: "Ni", text: "一度「この方向しかない」と腹が決まると、周囲がどれだけ反対しても静かに、しかし絶対にブレずに突き進む。" }
+    ];
+
+    const FN_META = {
+      Te: { name: "外向的思考 (Te)", short: "効率・構造化・客観的実行力" },
+      Ti: { name: "内向的思考 (Ti)", short: "論理整合性・原理原則の探究" },
+      Fe: { name: "外向的感情 (Fe)", short: "共鳴・場の調和・対人調整力" },
+      Fi: { name: "内向的感情 (Fi)", short: "内なる信念・誠実さ・美意識" },
+      Se: { name: "外向的感覚 (Se)", short: "現実感覚・即応力・五感の鋭さ" },
+      Si: { name: "内向的感覚 (Si)", short: "経験の蓄積・安定性・細部の記憶" },
+      Ne: { name: "外向的直観 (Ne)", short: "可能性の拡散・連想・発想力" },
+      Ni: { name: "内向的直観 (Ni)", short: "一点集中の洞察・未来予測" }
+    };
+
+    // =========================================================================
+    // 2. 16タイプ完全プロファイルデータベース（認知機能スタック＋深層心理テキスト）
+    // =========================================================================
+    const TYPE_DATA = {
+      INTJ: {
+        title: "孤高の盤面設計者",
+        catch: "冷静な合理主義の鎧の下に、誰よりも純粋で熱い理想を隠す戦略家",
+        stack: ["Ni", "Te", "Fi", "Se"],
+        core: [
+          "あなたの頭の中では、常に数年先まで見通す『巨大なチェス盤』が静かに展開されています。表面上はクールで感情に流されない合理主義者に見えますが、その原動力は単なる冷徹さではなく、内向的感情（Fi）に根ざした『絶対に譲れない美意識と理想』です。",
+          "群れることや意味のない世間話を極端に嫌うのは、人間が嫌いだからではなく、浅いやり取りに脳のメモリを奪われるのが耐えられないから。本当は、知性と誠実さを兼ね備えたごく少数の相手と、魂の奥まで通じ合うような深い対話を渇望しています。"
+        ],
+        shadow: [
+          "普段はすべてを先読みしてコントロールしている分、想定外のトラブルが連続したり、非論理的な感情論を押し付けられ続けたりすると、劣等機能である『外向的感覚（Se）』が暴走します。",
+          "限界を超えると、急に衝動的な爆買いや暴飲暴食に走ったり、目の前の些細な感覚的刺激に過剰反応して周囲を凍りつかせる毒舌を吐いたりした後、深い自己嫌悪とともに完全にシャットダウンして引きこもる傾向があります。"
+        ],
+        love: [
+          "恋愛でも駆け引きや曖昧な態度を嫌い、相手を『人生の長期パートナーに値するか』という厳しい基準で無意識に査定しています。一度心を許すと驚くほど一途で献身的ですが、愛情表現が不器用すぎて『何を考えているかわからない』『冷たい』と誤解されがちです。",
+          "自分の自立心や一人の時間を侵害されたと感じた瞬間、相手への気持ちがサーッと音を立てて冷めていく『静かな見切り』の早さも特徴です。"
+        ],
+        growth: [
+          "頭の中の完璧な設計図が100%完成するのを待たず、『60%の完成度でまず現実に出して微調整する』習慣を持つと、あなたの構想力は一気に現実を動かす力に変わります。",
+          "また、感情を『非効率なバグ』として切り捨てず、信頼できる相手には「実はこう感じている」と結論だけでなくプロセスや弱さも1割だけ開示してみてください。"
+        ],
+        compat: {
+          best: { code: "ENFP / ENTP", note: "あなたの深い洞察に新鮮な風を吹き込み、堅くなりがちな思考を軽やかに解きほぐしてくれる最高の相棒。" },
+          growth: { code: "INFJ / ENTJ", note: "視座の高さが近く、言葉少なでも本質を共有できる戦友のような関係。" },
+          caution: { code: "ESFJ / ISFJ", note: "「前例」や「その場の空気」を最優先する姿勢に、あなたが息苦しさを覚えやすい組み合わせ。" }
+        }
+      },
+      INTP: {
+        title: "真理の解体建築家",
+        catch: "あらゆる常識を疑い、頭の中に宇宙規模の理論体系を築く孤高の思考家",
+        stack: ["Ti", "Ne", "Si", "Fe"],
+        core: [
+          "あなたにとって世界は『解明すべき巨大なパズル』です。権威や肩書き、世間の空気には一切興味がなく、ただ『その仕組みは論理的に美しいか？矛盾はないか？』という純粋な知的好奇心だけで生きています。",
+          "普段はぼーっとしているように見えて、脳内では常に複数の仮説が高速で検証されています。実はとても優しく平和主義なのですが、人の感情よりも『事実の正確さ』を優先して指摘してしまうため、悪気なく相手の地雷を踏んでしまうことがあります。"
+        ],
+        shadow: [
+          "普段は感情を切り離して冷静に分析している分、人間関係の摩擦が続いたり、自分の存在価値を否定されたりすると、劣等機能である『外向的感情（Fe）』が暴走します。",
+          "普段のクールさが嘘のように『誰も自分をわかってくれない』『みんな自分を嫌っているに違いない』と被害妄想的に感情が爆発したり、逆に周囲の機嫌を過剰に窺って不自然なほど気を使いすぎたりして、後で激しく消耗します。"
+        ],
+        love: [
+          "自分の思考の自由を奪われることを何より恐れるため、束縛や『毎日連絡して』といった義務的なコミュニケーションには強い抵抗感を覚えます。恋愛感情を抱いても、頭の中で分析しすぎて行動に移すまでが非常にスローペースです。",
+          "しかし、知的な議論が楽しく、沈黙すら心地よいと感じられる相手に出会うと、子供のように無邪気な一面を見せて深く愛し続けます。"
+        ],
+        growth: [
+          "頭の中で完璧な理論を組み立てた時点で満足してしまい、現実世界でのアウトプットが止まりがちなのが最大の弱点です。『未完成のまま世に出す』ことを自分に許してあげてください。",
+          "また、相手が悩みを話しているときは『論理的な解決策』を出す前に、まず「それは大変だったね」と一言だけ感情を受け止めるクッションを挟むと、人間関係が劇的にスムーズになります。"
+        ],
+        compat: {
+          best: { code: "ENTJ / ENFJ", note: "あなたの独創的なアイデアを現実の形に推進してくれたり、苦手な対人面を温かく包んでくれたりする相手。" },
+          growth: { code: "INTJ / ENTP", note: "知的好奇心のレベルが噛み合い、何時間でもマニアックな議論で盛り上がれる相手。" },
+          caution: { code: "ESFJ / ESTJ", note: "ルールや段取り、感情的な配慮を細かく求められるほど、あなたが逃げ出したくなる関係。" }
+        }
+      },
+      ENTJ: {
+        title: "覇道の統率コマンダー",
+        catch: "混沌とした状況に一瞬で秩序と勝利のルートを切り開く生まれながらの指揮官",
+        stack: ["Te", "Ni", "Se", "Fi"],
+        core: [
+          "あなたの目には、あらゆる組織やプロジェクトが『もっとこうすれば劇的に良くなるのに』という改善ポイントの宝庫として映っています。問題が起きると落ち込むどころか、むしろ闘志に火がつき、瞬時にリソースを配置して解決へ導く圧倒的な推進力の持ち主です。",
+          "一見すると強気で自信満々に見えますが、実は誰よりも『無能であること』『停滞すること』への恐怖心を抱えており、見えないところで人一倍の努力と戦略立案を積み重ねています。"
+        ],
+        shadow: [
+          "効率と成果を追い求め続けて心のケアを後回しにしすぎると、劣等機能である『内向的感情（Fi）』が突然牙をむきます。",
+          "限界に達すると、普段の合理性が吹き飛び、『自分は本当は何のためにこんなに戦っているのか？』『誰も自分の本当の心を愛していない』という強烈な孤独感と自己不信に襲われ、急にすべてを投げ出したくなることがあります。"
+        ],
+        love: [
+          "恋愛でも対等なリスペクトを求め、依存し合う関係よりも『互いに高め合えるパワーカップル』を理想とします。好きになった相手には全力で時間と労力を投資し、問題があれば即座に解決しようと動きます。",
+          "ただし、パートナーの愚痴に対してもつい『正論と改善案』で返してしまい、相手が求めている『ただ共感してほしいだけ』という気持ちを見落としがちです。"
+        ],
+        growth: [
+          "すべての人にあなたと同じスピードと基準を求めると、周囲が疲弊して孤立してしまいます。『人にはそれぞれの歩幅がある』と割り切り、任せる勇気を持つことで真のカリスマ性が完成します。",
+          "週に一度は『生産性ゼロの時間』をあえてスケジュールに組み込み、自分の本音や感情をメンテナンスしてあげてください。"
+        ],
+        compat: {
+          best: { code: "INTP / INFP", note: "あなたの視野にない柔軟な発想や、置き去りにしがちな心の機微をそっと補ってくれる相棒。" },
+          growth: { code: "INTJ / ENTP", note: "高い視座で未来のビジョンや戦略を語り合える、刺激に満ちたパートナー。" },
+          caution: { code: "ISFP / ISFJ", note: "変化を嫌いマイペースを貫く姿勢に、あなたがもどかしさを感じやすい組み合わせ。" }
+        }
+      },
+      ENTP: {
+        title: "境界線の破壊者",
+        catch: "退屈と常識を笑い飛ばし、カオスの中から新しい可能性を錬成するトリックスター",
+        stack: ["Ne", "Ti", "Fe", "Si"],
+        core: [
+          "あなたにとって『前例がない』『無理に決まっている』という言葉は、最高の着火剤です。物事を多角的にひっくり返し、既存のルールやタブーの穴を突いて新しい面白さを生み出す天才的な発想力を持っています。",
+          "議論好きで挑発的に見えることもありますが、本心では人を傷つけたいわけではなく、知的なスパーリングを通じて『もっと面白い真理』に辿り着きたいだけ。実は周囲の空気もよく読んでおり、場のムードを盛り上げるサービス精神も旺盛です。"
+        ],
+        shadow: [
+          "新しい刺激を追い求め続けて日常のメンテナンスを放置しすぎると、劣等機能である『内向的感覚（Si）』がネガティブに噴き出します。",
+          "エネルギーが枯渇すると、急に過去の細かい失敗を延々と思い出して後悔したり、ちょっとした体調不良や身の回りの散らかりに過剰に神経質になったりして、いつもの軽やかさを完全に失ってしまいます。"
+        ],
+        love: [
+          "恋愛でも『予測不能なワクワク感』と『知的な刺激』を最重視します。毎日同じルーティンのデートや、行動を細かく管理される関係はすぐに息苦しくなってしまいます。",
+          "一方で、自分の突拍子もないアイデアを面白がって受け止めてくれる相手には、驚くほど愛情深く誠実に尽くし続けます。"
+        ],
+        growth: [
+          "アイデアを100個生み出す力はピカイチですが、9割が途中で飽きて未完のまま放置されがちです。『これだけはやり切る』というテーマを1つだけ絞り、信頼できる実務家と組むと最強の結果が出ます。",
+          "また、議論で相手を論破しそうになったときは『正しさで勝つより、関係性で勝つ』ことを意識してみてください。"
+        ],
+        compat: {
+          best: { code: "INFJ / INTJ", note: "あなたの拡散するアイデアに深い意味と方向性を与え、思考の冒険を一緒に楽しんでくれる最高の相手。" },
+          growth: { code: "ENFP / INTP", note: "発想のテンポが抜群に合い、一緒にいるだけで次々と面白い企画が生まれる関係。" },
+          caution: { code: "ISFJ / ISTJ", note: "細かなルールや前例重視の姿勢に、あなたが窮屈さを感じやすい組み合わせ。" }
+        }
+      },
+      INFJ: {
+        title: "静寂の深淵カウンセラー",
+        catch: "人の心の奥底にある痛みと未来の希望を同時に見通す静かなる理想主義者",
+        stack: ["Ni", "Fe", "Ti", "Se"],
+        core: [
+          "あなたは初対面の相手であっても、言葉の裏にある本音や心の傷、その人の本質的な可能性を直感的に察知してしまう不思議な洞察力を持っています。穏やかで優しい聞き役に見えますが、内面には鋼のように強固な信念と哲学を秘めています。",
+          "周囲の感情をスポンジのように吸収してしまうため、大勢の中にいると自分の感情と他人の感情の境界線が曖昧になりがち。だからこそ、一人で静かに内省する『聖域の時間』が不可欠なタイプです。"
+        ],
+        shadow: [
+          "他人の期待に応えようと無理を重ね、現実的なキャパシティを超えると、劣等機能である『外向的感覚（Se）』が暴走します。",
+          "限界が来ると、急に外界からの刺激（音・光・人混み）に過敏になってパニックになったり、逆に衝動的な過食・浪費・無謀な行動に走ったりした後、人間関係を一切断ち切る『ドアスラム（心のシャッターを完全に閉ざす行動）』を発動しがちです。"
+        ],
+        love: [
+          "表面的な恋の駆け引きには全く興味がなく、ただひたすら『魂レベルで深く理解し合える唯一無二の絆』を求めます。好きな相手には無償の愛を注ぎますが、自分の本音や弱みを見せることには非常に慎重です。",
+          "何度も違和感や不誠実さを我慢し続けた末に、ある日突然、相手が驚くほど冷徹に別れを決断する一面もあります。"
+        ],
+        growth: [
+          "『自分が我慢すれば丸く収まる』という自己犠牲のクセを手放し、限界が来る前に小さな不満を言葉にして伝える練習をしてみてください。",
+          "頭の中の壮大な理想を現実の小さな一歩に落とし込むことで、あなたの優しさは単なる共感を超え、世界を実際に変える力になります。"
+        ],
+        compat: {
+          best: { code: "ENTP / ENFP", note: "重くなりがちなあなたの思考に明るい風を送り込み、ありのままのあなたを肯定してくれる相手。" },
+          growth: { code: "INTJ / INFP", note: "精神世界の深さが近く、無理に言葉にしなくても静かに分かり合える安心感のある関係。" },
+          caution: { code: "ESTP / ISTP", note: "今この瞬間のノリやドライな現実主義に、あなたが置いてけぼり感を覚えやすい組み合わせ。" }
+        }
+      },
+      INFP: {
+        title: "星屑の物語紡ぎ",
+        catch: "繊細な感受性と譲れない魂の美学を抱き、世界に意味を見出す詩人",
+        stack: ["Fi", "Ne", "Si", "Te"],
+        core: [
+          "あなたの内側には、誰にも侵すことのできない広大で豊かな『物語の世界』が広がっています。普段は穏やかで控えめに見えますが、自分の核となる価値観や『尊厳・誠実さ』が踏みにじられそうになると、驚くほどの芯の強さを発揮します。",
+          "人の痛みや弱さに深く共感できる優しさを持つ一方で、世の中の冷たい競争原理や建前だけのコミュニケーションに人一倍傷つきやすく、『自分は社会にうまく適応できていないのでは』と密かに悩むことも少なくありません。"
+        ],
+        shadow: [
+          "自分の理想と冷酷な現実のギャップに押し潰されそうになると、劣等機能である『外向的思考（Te）』が歪んだ形で噴き出します。",
+          "限界に達すると、普段の優しさが消えて、自分や周囲の無能さを冷酷な正論で攻撃したり、無理なスケジュールや完璧主義のルールを自分に課して自滅したりする『冷徹な批判家モード』に陥りがちです。"
+        ],
+        love: [
+          "恋愛に対して非常にロマンチックで純粋な理想を持っており、『お互いの心の奥まで偽りなく見せ合える関係』を渇望します。好きになると相手を理想化しやすく、全力で寄り添います。",
+          "ただし、傷つくことへの恐れから本音を飲み込みすぎてしまい、相手が気づかないうちに一人で心の距離を離してしまうことがあります。"
+        ],
+        growth: [
+          "あなたの豊かな感性と想像力は、頭の中に留めておくだけではもったいない宝物です。文章・イラスト・企画・対話など、どんな形でも『外の世界に表現する』ことで心が大きく安定します。",
+          "すべての人の期待に応える必要はありません。『自分の心が喜ぶ選択』を最優先にして大丈夫です。"
+        ],
+        compat: {
+          best: { code: "ENFJ / ENTJ", note: "あなたの夢や価値観を心から尊重し、現実世界で形にする背中を力強く押してくれる相手。" },
+          growth: { code: "INFJ / ENFP", note: "感性の波長がぴったり合い、時間を忘れて深い世界観や感情を共有できる関係。" },
+          caution: { code: "ESTJ / ISTJ", note: "数字・ルール・効率だけで判断される環境では、あなたの心が萎縮しやすい組み合わせ。" }
+        }
+      },
+      ENFJ: {
+        title: "太陽の共鳴リーダー",
+        catch: "人の隠れた才能と輝きを見抜き、愛と熱量で周囲を導くカリスマサポーター",
+        stack: ["Fe", "Ni", "Se", "Ti"],
+        core: [
+          "あなたは人の長所や可能性を見つける天才です。『この人はもっと輝けるはず』と信じたら、見返りを求めず全力で応援し、場の空気を温めて全員を巻き込む圧倒的な人間力の持ち主です。",
+          "しかしその明るさの裏で、実は『誰にも弱音を見せられない』『みんなを失望させてはいけない』という強いプレッシャーを一人で背負い込みがち。人の相談には何時間でも乗るのに、自分の本当に苦しい本音は心の奥に隠してしまう寂しがり屋な一面もあります。"
+        ],
+        shadow: [
+          "どれだけ尽くしても報われない感覚が続いたり、人間関係の不協和音にさらされ続けたりすると、劣等機能である『内向的思考（Ti）』が暴走します。",
+          "限界を超えると、急に冷めた目で『結局みんな自分のことしか考えていない』『あの人の言動はここが矛盾している』と過度に批判的・分析的になり、一人で殻に閉じこもって自分を責め続けてしまいます。"
+        ],
+        love: [
+          "愛する人には全身全霊で尽くし、相手の成長や幸せを自分のこと以上に喜びます。コミュニケーション能力が高く、パートナーの小さな変化にもすぐ気づく最高の恋人になります。",
+          "ただし、相手のために先回りして世話を焼きすぎるあまり、相手が自立して考える機会を奪ってしまったり、『私ばかり頑張っている』と燃え尽きたりしないよう注意が必要です。"
+        ],
+        growth: [
+          "他人の感情や問題の責任まで、あなたが背負う必要はありません。『相手が自分で乗り越える力を信じて見守ること』も、愛の大切な形です。",
+          "まずはあなた自身が『今日一番やりたいこと・休みたいこと』を最優先に満たしてあげてください。"
+        ],
+        compat: {
+          best: { code: "INFP / ISFP", note: "あなたの温かさを真っ直ぐに受け止め、見返りのない純粋な優しさで癒やしてくれる相手。" },
+          growth: { code: "INFJ / ENFP", note: "人の成長や未来の可能性について熱く語り合える、エネルギーに満ちた関係。" },
+          caution: { code: "ISTP / INTP", note: "ドライで一人の時間を最優先する態度に、あなたが「拒絶された」と傷つきやすい組み合わせ。" }
+        }
+      },
+      ENFP: {
+        title: "虹色の火花イノベーター",
+        catch: "無限の好奇心と共感力で、人とアイデアを繋いで奇跡を起こす自由の使者",
+        stack: ["Ne", "Fi", "Te", "Si"],
+        core: [
+          "あなたの心の中には、いつでも新しい冒険へのチケットと、人への温かい好奇心が詰まっています。初対面の人とも一瞬で打ち解け、退屈な日常にカラフルな魔法をかけるムードメーカーです。",
+          "一見すると楽観的でノリだけで生きているように見られがちですが、実は内向的感情（Fi）が非常に深く、夜は一人で『人生の意味』や『自分の本当の気持ち』について哲学的に考え込む繊細さと真剣さを併せ持っています。"
+        ],
+        shadow: [
+          "楽しい予定やアイデアを詰め込みすぎてキャパシティがパンクすると、劣等機能である『内向的感覚（Si）』がネガティブに暴走します。",
+          "限界に達すると、普段の自由奔放さが消え、細かい事務作業や過去の失敗に異常に囚われて身動きが取れなくなったり、体調のちょっとした変化に過敏になって急激にエネルギーダウンしたりします。"
+        ],
+        love: [
+          "恋愛では『親友のように笑い合える楽しさ』と『心の奥の深い価値観の共有』の両方を求めます。好きになると感情がストレートに溢れ出し、相手を全力で喜ばせようとします。",
+          "ただし、自由や好奇心を制限される関係や、感情のやり取りがない冷めた空気には耐えられず、急に心が離れてしまうことがあります。"
+        ],
+        growth: [
+          "あなたの魅力は『0から1を生み出す爆発力』です。苦手なルーティン作業や細かい管理は、システムや得意な仲間に任せて、あなたはアイデアと人繋ぎに集中しましょう。",
+          "予定をパンパンに詰め込みすぎず、週に半日は『何もしない余白』を残すことで、直感の冴えがずっと保てます。"
+        ],
+        compat: {
+          best: { code: "INTJ / INFJ", note: "あなたの自由な発想を面白がりつつ、散らかりがちな思考を優しく整理してくれる最高の相棒。" },
+          growth: { code: "ENTP / INFP", note: "共感とひらめきが連鎖し、一緒にいるだけで自己肯定感が爆上がりする関係。" },
+          caution: { code: "ISTJ / ESTJ", note: "細かいルールや前例通りのやり方を強制されると、あなたの翼が折れやすい組み合わせ。" }
+        }
+      },
+      ISTJ: {
+        title: "不屈の秩序ガーディアン",
+        catch: "静かな責任感と揺るぎない誠実さで、社会の土台を支え抜く信頼の要石",
+        stack: ["Si", "Te", "Fi", "Ne"],
+        core: [
+          "あなたにとって『約束を守ること』『事実に基づいて着実に積み上げること』は、呼吸をするのと同じくらい当たり前の美学です。派手なパフォーマンスは好まず、黙々と完璧な仕事をやり遂げることで周囲から絶大な信頼を集めます。",
+          "冷たく堅物に見られることもありますが、実は内向的感情（Fi）が深く、一度『大切な仲間・家族』と認めた相手に対しては、言葉ではなく行動で一生涯守り抜こうとする熱い義理人情を秘めています。"
+        ],
+        shadow: [
+          "予測不能なトラブルが続いたり、ルールや約束を平気で破る人々に振り回され続けたりすると、劣等機能である『外向的直観（Ne）』が暴走します。",
+          "限界を超えると、普段の現実的な冷静さが失われ、『もしあれも失敗したらどうしよう』『最悪の事態が次々と起きるに違いない』と、ありもしない破滅的な未来ばかりを次々と連想して不安の渦に飲み込まれがちです。"
+        ],
+        love: [
+          "恋愛でも誠実さと安定感を何より重視し、一時の感情の盛り上がりよりも『長く信頼を築けるか』を大切にします。サプライズや甘い言葉は苦手でも、記念日を覚え、困ったときに一番に駆けつける行動で愛を示します。",
+          "ただし、自分のやり方や生活リズムが正しいと思い込みやすく、パートナーの自由奔放な行動を無意識に正そうとしてしまうことがあります。"
+        ],
+        growth: [
+          "世の中には『計画通りにいかないからこそ生まれる幸運』もたくさんあります。予定が狂ったときは『これも新しいデータ収集だ』とゲーム感覚で受け止めてみてください。",
+          "頑張りすぎる自分に『今日は80点で合格』と許可を出すことで、心の余裕がぐっと広がります。"
+        ],
+        compat: {
+          best: { code: "ESFP / ESTP", note: "あなたの堅実さを尊敬しつつ、今この瞬間を楽しむ明るさと柔軟さを教えてくれる相棒。" },
+          growth: { code: "ISFJ / ESTJ", note: "価値観や責任感の基準が近く、ストレスなく安定した関係を築ける相手。" },
+          caution: { code: "ENFP / ENTP", note: "思いつきで予定を次々と変えるスタイルに、あなたが神経をすり減らしやすい組み合わせ。" }
+        }
+      },
+      ISFJ: {
+        title: "温もりの記憶キーパー",
+        catch: "細やかな気配りと深い愛情で、大切な人々の日常を静かに守り抜く守護者",
+        stack: ["Si", "Fe", "Ti", "Ne"],
+        core: [
+          "あなたは周囲の人の好きなもの、苦手なこと、ちょっとした表情の曇りを驚くほどよく覚えています。自分が前に出て目立つことよりも、誰かが安心して笑顔で過ごせる環境を整えることに深い喜びを感じる優しい人です。",
+          "穏やかで従順に見えますが、実は内側にしっかりとした基準（Ti）を持っており、筋の通らないことや大切な人を傷つける行為に対しては、静かに強い拒絶反応を示します。"
+        ],
+        shadow: [
+          "『いい人』として周囲の無理な頼みを引き受け続け、自分のキャパシティを超えると、劣等機能である『外向的直観（Ne）』がネガティブに噴き出します。",
+          "限界に達すると、普段の穏やかさが消え、『あの人は私のことを利用しているだけかも』『これから悪いことばかり起きる』と最悪のシナリオばかりを想像して被害的になり、急に心を閉ざしてしまいます。"
+        ],
+        love: [
+          "好きになった相手には細やかな気遣いと献身的な愛情を注ぎ、居心地の良い安心感を与えます。派手な刺激よりも、日常の小さな幸せを一緒に積み重ねる恋愛が理想です。",
+          "ただし、不満を飲み込んで我慢しすぎるクセがあるため、ある日突然『もう無理』と限界を迎えてしまうことがあります。"
+        ],
+        growth: [
+          "あなたが他の人に向けている優しさの半分を、まず自分自身に向けてあげてください。『NOと言うこと』は相手を傷つけることではなく、関係を長続きさせるための大切なメンテナンスです。",
+          "新しい変化を少しだけ生活に取り入れると、自信と視野が大きく広がります。"
+        ],
+        compat: {
+          best: { code: "ESTP / ESFP", note: "あなたの優しさに素直に感謝し、新しい世界や楽しさへと連れ出してくれる相棒。" },
+          growth: { code: "ISTJ / ESFJ", note: "思いやりと誠実さのバランスが心地よく、穏やかで信頼できる関係。" },
+          caution: { code: "ENTP / INTJ", note: "ドライな議論や急な方針転換が多く、あなたの心が休まりにくい組み合わせ。" }
+        }
+      },
+      ESTJ: {
+        title: "鋼鉄の実行ジェネラル",
+        catch: "明確な基準と圧倒的な行動力で、混乱を整理し結果を叩き出す実務の王",
+        stack: ["Te", "Si", "Ne", "Fi"],
+        core: [
+          "あなたにとって『やるべきことをキッチリやり遂げること』は、人生における最高の誇りです。曖昧な状況や先延ばしを嫌い、誰よりも早く現実的なルールと段取りを整えて、チームをゴールまで牽引する頼もしさを持っています。",
+          "厳しいリーダーに見られることもありますが、根底にあるのは『みんなが困らないように正しい秩序を作りたい』という強い責任感と面倒見の良さです。"
+        ],
+        shadow: [
+          "周囲の非効率やルール違反を一人で背負い込んで働きすぎると、劣等機能である『内向的感情（Fi）』が突然暴走します。",
+          "限界を超えると、普段の堂々とした態度が崩れ、『誰も自分の苦労を本当に理解していない』『自分は愛されていない』という深い孤独感と自己憐憫に襲われ、感情的に爆発したり急に気力を失ったりします。"
+        ],
+        love: [
+          "恋愛でも誠実さと明確なコミットメントを重視し、曖昧な関係は好みません。パートナーを守る責任感が強く、生活面や将来の計画もしっかり支えようとします。",
+          "ただし、家庭やデートでも無意識に『効率や正しさ』を管理しようとしてしまい、相手が息苦しさを感じることがあります。"
+        ],
+        growth: [
+          "『正しさ』にはいくつもの形があります。相手が非効率に見えるやり方をしていても、すぐに修正せず『そういうアプローチもあるか』と一歩引いて見守ると、周囲の信頼がさらに深まります。",
+          "自分の弱さや本音を安心して話せる場所を一つ持っておくと、心のバランスが劇的に安定します。"
+        ],
+        compat: {
+          best: { code: "ISFP / INFP", note: "あなたの頑張りを温かく受け止め、効率を超えた心の豊かさや癒やしを与えてくれる相手。" },
+          growth: { code: "ISTJ / ENTJ", note: "仕事観や責任感の基準が一致し、最強のタッグを組める信頼関係。" },
+          caution: { code: "INFP / ENFP", note: "気分や直感で動くスタイルに、あなたが「無計画すぎる」とストレスを感じやすい組み合わせ。" }
+        }
+      },
+      ESFJ: {
+        title: "調和のホスピタリティ王",
+        catch: "圧倒的な共感力と気配りで、すべての人の居場所を作り出すコミュニティの太陽",
+        stack: ["Fe", "Si", "Ne", "Ti"],
+        core: [
+          "あなたは『人が喜ぶ顔を見ること』がそのまま自分のエネルギーになる、天性のホスピタリティの持ち主です。その場の全員が疎外感を持たないように目を配り、細やかな気遣いで人と人を繋ぐ温かな接着剤のような存在です。",
+          "伝統やマナー、これまでの経験則を大切にし、現実的で安定した人間関係を築くのが得意。しかしその分、周囲からの評価や人間関係の摩擦に人一倍敏感で、一人になると『あの言い方で大丈夫だったかな』と反省会をしてしまう繊細さもあります。"
+        ],
+        shadow: [
+          "周囲の調和を保つために自分の本音を押し殺し続けると、劣等機能である『内向的思考（Ti）』が冷たく暴走します。",
+          "限界に達すると、普段の温かさが消え、相手の言動の矛盾や不誠実さを冷徹に分析して『あの人はこういう計算をしている』と疑心暗鬼になったり、誰も信じられなくなって孤立したりすることがあります。"
+        ],
+        love: [
+          "愛する人には細やかな気配りと愛情表現を惜しまず、記念日や日常のコミュニケーションも大切にする理想的なパートナーです。相手からも同じくらいの愛情と感謝を返してもらうことで安心します。",
+          "ただし、相手からの反応が薄いと不安になりやすく、無意識に相手の世話を焼きすぎてしまう傾向があります。"
+        ],
+        growth: [
+          "全員に好かれようとする必要はありません。あなたの優しさを本当に大切にしてくれる人だけにエネルギーを注ぐことで、心の消耗が劇的に減ります。",
+          "時には『自分がどうしたいか』を主語にして選ぶ練習をしてみてください。"
+        ],
+        compat: {
+          best: { code: "ISFP / ISTP", note: "あなたの気配りに自然体で感謝し、過度なプレッシャーを与えずにリラックスさせてくれる相手。" },
+          growth: { code: "ISFJ / ENFJ", note: "相手を思いやる温度感が近く、安心感と温もりに満ちた関係。" },
+          caution: { code: "INTP / INTP", note: "感情表現が少なく理屈を優先する態度に、あなたが「冷たい」と傷つきやすい組み合わせ。" }
+        }
+      },
+      ISTP: {
+        title: "孤高のタクティカル職人",
+        catch: "冷静な観察眼と圧倒的な実践スキルで、どんな危機も鮮やかに突破する一匹狼",
+        stack: ["Ti", "Se", "Ni", "Fe"],
+        core: [
+          "あなたは無駄な言葉や形式的なルールを嫌い、ただ『実際に機能するかどうか』『自分の腕と頭でどう攻略するか』に集中するクールなリアリストです。感情に飲み込まれず、物事の仕組みを瞬時に見抜いて最適解を実行します。",
+          "普段は省エネモードでマイペースですが、いざ緊急事態や面白い技術的課題が現れると、驚くほどの集中力と反射神経を発揮します。自分の自由とパーソナルスペースを何より大切にするタイプです。"
+        ],
+        shadow: [
+          "人間関係の感情的な要求を突きつけられ続けたり、自分の自由を奪われたりすると、劣等機能である『外向的感情（Fe）』が暴走します。",
+          "限界を超えると、普段のクールさが崩壊して急に感情的な怒りや孤独感を爆発させたり、逆に周囲からどう見られているかを過剰に気にして不自然なほど気を使って消耗したりします。"
+        ],
+        love: [
+          "恋愛でもベタベタした依存関係より、お互いの自立を尊重し合える風通しの良い関係を好みます。甘い言葉は少なくても、相手の自転車を直したり困ったときにサッと助けたりと、行動で深く愛を示します。",
+          "ただし、感情の言語化をサボりすぎると、パートナーに『本当に愛されているのかわからない』と不安にさせてしまうことがあります。"
+        ],
+        growth: [
+          "言葉にしなくても伝わるだろうと思わず、大切な相手には『ありがとう』『大事に思っている』と10秒だけ言葉にして伝えることで、驚くほど自由に生きやすくなります。",
+          "あなたの実践力と冷静さは、混乱した時代において最強の武器です。"
+        ],
+        compat: {
+          best: { code: "ESFJ / ESTJ", note: "あなたが苦手な対人調整や生活の段取りを自然にカバーし、頼りにしてくれる相棒。" },
+          growth: { code: "ESTP / INTP", note: "無駄な干渉がなく、技術や趣味の話で純粋に盛り上がれる心地よい関係。" },
+          caution: { code: "ENFJ / INFJ", note: "深い感情の共有や精神的な一体感を強く求められるほど、あなたが息苦しくなりやすい組み合わせ。" }
+        }
+      },
+      ISFP: {
+        title: "静かなる美意識の探求者",
+        catch: "穏やかな微笑みの奥に、誰にも曲げることのできない魂の美学を宿すアーティスト",
+        stack: ["Fi", "Se", "Ni", "Te"],
+        core: [
+          "あなたは今この瞬間の空気感、色彩、音楽、人の心の温度を繊細に感じ取る豊かな感性の持ち主です。争いを好まず、誰に対してもフラットで優しい態度で接するため、周囲に癒やしと安心感を与えます。",
+          "しかし、その柔らかさの奥には『自分の美意識や信念に反することは絶対にしない』というダイヤモンドのように硬い芯があります。強制やコントロールを極端に嫌い、自分のペースで静かに世界を味わう自由人です。"
+        ],
+        shadow: [
+          "厳しいノルマや批判にさらされ続け、自分のペースを完全に奪われると、劣等機能である『外向的思考（Te）』がネガティブに噴き出します。",
+          "限界に達すると、普段の優しさが消えて、自分や周囲に対して非常に攻撃的・批判的になったり、『自分はなんてダメなんだ』と極端な白黒思考で自分を追い詰めたりしてしまいます。"
+        ],
+        love: [
+          "恋愛では言葉の巧みさよりも、一緒に過ごす時間の心地よさや誠実な態度を何より大切にします。好きになった相手には静かで深い愛情を注ぎ、小さな優しさを積み重ねます。",
+          "ただし、衝突を恐れて本音を言わずに我慢し続け、限界が来たときに静かにフェードアウトしてしまう傾向があります。"
+        ],
+        growth: [
+          "あなたの感性やセンスは、理屈では作れない唯一無二の価値です。大きな目標を立てようと無理をせず、『今日心が動いたもの』を一つずつ形にしていくことで道が開けます。",
+          "嫌なことは小さなうちに『それはちょっと苦手かも』と軽く伝えるだけで、人間関係がずっと楽になります。"
+        ],
+        compat: {
+          best: { code: "ENFJ / ESFJ", note: "あなたの繊細な感性や優しさを温かく肯定し、安心できる居場所を作ってくれる相手。" },
+          growth: { code: "ESFP / INFP", note: "感性の波長が合い、無理に飾らず自然体で一緒にいられる心地よい関係。" },
+          caution: { code: "ENTJ / ESTJ", note: "効率や結果だけで急かされる環境では、あなたの良さが萎縮しやすい組み合わせ。" }
+        }
+      },
+      ESTP: {
+        title: "疾風のリアルチャレンジャー",
+        catch: "圧倒的な行動力と現場対応力で、ピンチすら最高のショーに変える冒険家",
+        stack: ["Se", "Ti", "Fe", "Ni"],
+        core: [
+          "あなたは頭で悩む前に身体が動き、現実の壁をスピードと機転で突破する天性のチャレンジャーです。場の空気や相手の微細な反応を瞬時に読み取る観察眼も鋭く、交渉やトラブル対応では無類の強さを発揮します。",
+          "豪快でノリが良いように見えますが、実は内向的思考（Ti）が働いており、物事の損得やメカニズムを非常にクールかつ合理的に計算している戦略家の一面も持っています。"
+        ],
+        shadow: [
+          "刺激のない退屈な状態が続いたり、先の見えないプレッシャーに追い詰められたりすると、劣等機能である『内向的直観（Ni）』がネガティブに暴走します。",
+          "限界を超えると、普段の楽観性が消え、『自分の人生はこのまま行き詰まるのでは』『裏で誰かに陥れられているのでは』と根拠のない暗い予感や疑心暗鬼に囚われて動けなくなることがあります。"
+        ],
+        love: [
+          "恋愛でもドラマチックな体験や楽しい共有時間を大切にし、好きになったらストレートにアプローチします。退屈させないサービス精神が旺盛で、一緒にいると毎日が刺激的になります。",
+          "ただし、束縛や重すぎる感情論をぶつけられると逃げ出したくなるため、お互いに自立して楽しめる関係が長続きします。"
+        ],
+        growth: [
+          "目の前のチャンスに飛びつくスピードは最強ですが、時には『3ヶ月後にどうなっていたいか』を10分だけ立ち止まって描くことで、エネルギーの浪費を防いで大きな成果を掴めます。",
+          "あなたの行動力は、迷っている周囲の人々に勇気を与える光です。"
+        ],
+        compat: {
+          best: { code: "ISFJ / ISTJ", note: "あなたのスピード感に安心できる拠点を与え、抜け漏れを優しくフォローしてくれる相棒。" },
+          growth: { code: "ISTP / ESFP", note: "テンポと行動力が抜群に合い、一緒に新しい体験を楽しめる最高の遊び仲間。" },
+          caution: { code: "INFJ / INFP", note: "抽象的な内面世界の話や慎重すぎるペースに、あなたがもどかしさを感じやすい組み合わせ。" }
+        }
+      },
+      ESFP: {
+        title: "祝祭のエンターテイナー",
+        catch: "今この瞬間の輝きを全力で愛し、周囲の心を明るく照らす生粋の表現者",
+        stack: ["Se", "Fi", "Te", "Ni"],
+        core: [
+          "あなたは『人生は一度きりのステージ』と言わんばかりに、今目の前にある楽しさや美しさを全身で味わい、周囲にもその喜びを分け与える天才です。人の感情や場の温度に敏感で、誰かが寂しそうにしていれば自然と輪の中に引き入れる温かさがあります。",
+          "明るく社交的に見えますが、実は内向的感情（Fi）が強く、自分の好き嫌いや大切な人への義理人情には非常に一途。表面的な付き合いだけでなく、心から信頼できる絆を大切にしています。"
+        ],
+        shadow: [
+          "一人で孤独な時間が増えすぎたり、厳しい批判や将来への不安に押し潰されそうになったりすると、劣等機能である『内向的直観（Ni）』がネガティブに噴き出します。",
+          "限界に達すると、普段の明るさが消え、『自分の将来には何の意味もない』『誰も本当の味方ではない』と極端に悲観的で暗い未来ばかりを想像して落ち込んでしまいます。"
+        ],
+        love: [
+          "恋愛では愛情表現が豊かで、サプライズや楽しいデートを通じて相手を笑顔にすることが大好きです。一緒にいて一番楽しい恋人になるタイプです。",
+          "ただし、重苦しい話し合いや将来設計の詰めを急かされるとストレスを感じやすく、まずは楽しい時間を共有しながら信頼を深めていくスタイルが合っています。"
+        ],
+        growth: [
+          "あなたの持つ『人を元気づけるエネルギー』は、どんなロジックにも勝る素晴らしい才能です。",
+          "楽しい予定の合間に、ほんの少しだけ『将来の自分のための貯金や習慣』を仕組み化しておくと、自由と安心の両方を手に入れられます。"
+        ],
+        compat: {
+          best: { code: "ISTJ / ISFJ", note: "あなたの明るさを心から楽しみつつ、現実的な計画や安定感でしっかり支えてくれる相棒。" },
+          growth: { code: "ESTP / ISFP", note: "感性とノリの波長がぴったり合い、自然体で笑い合える最高に楽しい関係。" },
+          caution: { code: "INTJ / INTP", note: "理屈っぽく感情表現が少ない態度に、あなたが「楽しくない・拒絶された」と感じやすい組み合わせ。" }
+        }
+      }
+    };
+
+    // 16タイプごとの理論理想ベクトル（主機能:1.0, 補助:0.75, 第三:0.45, 劣等:0.20, シャドウ:0.15〜0.35）
+    const ALL_FNS = ["Te", "Ti", "Fe", "Fi", "Se", "Si", "Ne", "Ni"];
+    const OPPOSITE_FN = { Te: "Ti", Ti: "Te", Fe: "Fi", Fi: "Fe", Se: "Si", Si: "Se", Ne: "Ni", Ni: "Ne" };
+
+    function getIdealVector(typeCode) {
+      const stack = TYPE_DATA[typeCode].stack;
+      const vec = {};
+      ALL_FNS.forEach(f => vec[f] = 0.25);
+      // 意識機能スタック
+      vec[stack[0]] = 1.00; // 主機能
+      vec[stack[1]] = 0.78; // 補助機能
+      vec[stack[2]] = 0.45; // 第三機能
+      vec[stack[3]] = 0.15; // 劣等機能
+      // シャドウ機能（ネメシス・クリティック等）
+      vec[OPPOSITE_FN[stack[0]]] = 0.52;
+      vec[OPPOSITE_FN[stack[1]]] = 0.42;
+      vec[OPPOSITE_FN[stack[2]]] = 0.25;
+      vec[OPPOSITE_FN[stack[3]]] = 0.12;
+      return vec;
+    }
+
+    // =========================================================================
+    // 3. 診断ステート管理
+    // =========================================================================
+    const STORAGE_KEY = "deep_psyche_16_state_v1";
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let answers = {}; // questionId -> -3..3
+    let lastGeneratedReport = "";
+
+    function initApp() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.qIds) && parsed.qIds.length > 0 && typeof parsed.currentIndex === "number") {
+            const answeredCount = Object.keys(parsed.answers || {}).length;
+            if (answeredCount > 0 && answeredCount < parsed.qIds.length) {
+              document.getElementById("resume-info").textContent = `${parsed.qIds.length}問モード・${answeredCount}問回答済み`;
+              document.getElementById("resume-banner").classList.remove("hidden");
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          qIds: activeQuestions.map(q => q.id),
+          currentIndex,
+          answers
+        }));
+      } catch (e) {}
+    }
+
+    function clearSavedState() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      document.getElementById("resume-banner").classList.add("hidden");
+    }
+
+    function startQuiz(count) {
+      activeQuestions = QUESTIONS.slice(0, count);
+      currentIndex = 0;
+      answers = {};
+      saveState();
+      showScreen("quiz-screen");
+      renderQuestion();
+    }
+
+    function resumeQuiz() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        activeQuestions = saved.qIds.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+        answers = saved.answers || {};
+        currentIndex = Math.min(saved.currentIndex || 0, activeQuestions.length - 1);
+        showScreen("quiz-screen");
+        renderQuestion();
+      } catch (e) {
+        startQuiz(48);
+      }
+    }
+
+    function showScreen(id) {
+      ["start-screen", "quiz-screen", "result-screen"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderQuestion() {
+      const total = activeQuestions.length;
+      const q = activeQuestions[currentIndex];
+      const pct = Math.round((currentIndex / total) * 100);
+
+      document.getElementById("progress-label").textContent = `QUESTION ${currentIndex + 1} / ${total}`;
+      document.getElementById("progress-percent").textContent = `${pct}%`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+      document.getElementById("question-num").textContent = `ITEM #${String(currentIndex + 1).padStart(2, "0")}`;
+      document.getElementById("question-text").textContent = q.text;
+
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+
+      const prevAns = answers[q.id];
+      document.querySelectorAll(".scale-btn").forEach(btn => {
+        btn.classList.remove("selected-pos", "selected-neu", "selected-neg");
+        const val = Number(btn.dataset.val);
+        if (prevAns !== undefined && prevAns === val) {
+          if (val > 0) btn.classList.add("selected-pos");
+          else if (val === 0) btn.classList.add("selected-neu");
+          else btn.classList.add("selected-neg");
+        }
+      });
+    }
+
+    function answerQuestion(val) {
+      const q = activeQuestions[currentIndex];
+      answers[q.id] = val;
+      saveState();
+
+      if (currentIndex + 1 < activeQuestions.length) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        clearSavedState();
+        calculateAndRenderResult();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        saveState();
+        renderQuestion();
+      }
+    }
+
+    function abortQuiz() {
+      saveState();
+      initApp();
+      showScreen("start-screen");
+    }
+
+    function restartFull() {
+      clearSavedState();
+      showScreen("start-screen");
+    }
+
+    // =========================================================================
+    // 4. 深層心理プロファイリング計算エンジン
+    // =========================================================================
+    function calculateAndRenderResult() {
+      const fnRaw = {};
+      const fnCounts = {};
+      ALL_FNS.forEach(f => { fnRaw[f] = 0; fnCounts[f] = 0; });
+
+      let neutralCount = 0;
+      let extremeCount = 0;
+
+      activeQuestions.forEach(q => {
+        const val = answers[q.id] ?? 0;
+        if (val === 0) neutralCount++;
+        if (Math.abs(val) === 3) extremeCount++;
+        // -3..+3 を 0..6 に変換して加算
+        fnRaw[q.fn] += (val + 3);
+        fnCounts[q.fn] += 1;
+      });
+
+      // 0〜100% 正規化スコア
+      const fnPct = {};
+      ALL_FNS.forEach(f => {
+        const maxScore = (fnCounts[f] || 1) * 6;
+        fnPct[f] = Math.round((fnRaw[f] / maxScore) * 100);
+      });
+
+      // 全16タイプとの適合度（コサイン類似度＋主機能・補助機能ボーナス）を計算
+      const rankings = Object.keys(TYPE_DATA).map(code => {
+        const ideal = getIdealVector(code);
+        let dot = 0, normA = 0, normB = 0;
+        ALL_FNS.forEach(f => {
+          const a = fnPct[f] / 100;
+          const b = ideal[f];
+          dot += a * b;
+          normA += a * a;
+          normB += b * b;
+        });
+        const cosine = (normA > 0 && normB > 0) ? dot / (Math.sqrt(normA) * Math.sqrt(normB)) : 0;
+        const stack = TYPE_DATA[code].stack;
+        // 主機能・補助機能の実際の強さと劣等機能の低さを加味した精密スコア
+        const stackBonus = (fnPct[stack[0]] * 0.16 + fnPct[stack[1]] * 0.11 - fnPct[stack[3]] * 0.05) / 100;
+        const rawFit = cosine * 0.82 + stackBonus;
+        return { code, rawFit };
+      }).sort((a, b) => b.rawFit - a.rawFit);
+
+      const top1 = rankings[0];
+      const top2 = rankings[1];
+      const matchPct = Math.min(99, Math.max(68, Math.round(top1.rawFit * 100)));
+      const subMatchPct = Math.min(matchPct - 1, Math.max(60, Math.round(top2.rawFit * 100)));
+
+      // 4軸スペクトラム算出（認知機能重み付け）
+      const eScore = fnPct.Te + fnPct.Fe + fnPct.Se + fnPct.Ne;
+      const iScore = fnPct.Ti + fnPct.Fi + fnPct.Si + fnPct.Ni;
+      const sScore = fnPct.Se + fnPct.Si;
+      const nScore = fnPct.Ne + fnPct.Ni;
+      const tScore = fnPct.Te + fnPct.Ti;
+      const fScore = fnPct.Fe + fnPct.Fi;
+      // J/P は外向判断(Te/Fe) vs 外向知覚(Ne/Se)＋内向構造のバランスから算出
+      const jScore = fnPct.Te + fnPct.Fe + fnPct.Si * 0.6 + fnPct.Ni * 0.6;
+      const pScore = fnPct.Ne + fnPct.Se + fnPct.Ti * 0.6 + fnPct.Fi * 0.6;
+
+      const axes = [
+        { leftLabel: "外向的エネルギー (E)", rightLabel: "内向的エネルギー (I)", leftPct: calcRatio(eScore, iScore) },
+        { leftLabel: "直観・未来発想 (N)", rightLabel: "感覚・現実具体 (S)", leftPct: calcRatio(nScore, sScore) },
+        { leftLabel: "思考・論理客観 (T)", rightLabel: "感情・共感価値 (F)", leftPct: calcRatio(tScore, fScore) },
+        { leftLabel: "判断・計画秩序 (J)", rightLabel: "知覚・柔軟即興 (P)", leftPct: calcRatio(jScore, pScore) }
+      ];
+
+      // 心理的葛藤・回答傾向メタ情報
+      const totalQ = activeQuestions.length;
+      const gapDiff = matchPct - subMatchPct;
+      let dualityLabel = "純粋特化型（表裏のブレが少ない）";
+      if (gapDiff <= 2) dualityLabel = "二面性ハイブリッド型（状況で仮面を使い分ける）";
+      else if (gapDiff <= 5) dualityLabel = "柔軟適応型（サブタイプも併せ持つ）";
+
+      const profile = TYPE_DATA[top1.code];
+
+      // UI反映
+      document.getElementById("res-code").textContent = top1.code;
+      document.getElementById("res-title").textContent = profile.title;
+      document.getElementById("res-catch").textContent = `「${profile.catch}」`;
+
+      const metaPillsEl = document.getElementById("res-meta-pills");
+      metaPillsEl.innerHTML = "";
+      [
+        `第1プロファイル適合度: <strong>${matchPct}%</strong>`,
+        `裏の擬態・第2候補: <strong>${top2.code} (${subMatchPct}%)</strong>`,
+        `心理構造: <strong>${dualityLabel}</strong>`,
+        `直感決断率: <strong>${Math.round((extremeCount / totalQ) * 100)}%</strong>`
+      ].forEach(html => {
+        const span = document.createElement("span");
+        span.className = "meta-pill";
+        span.innerHTML = html;
+        metaPillsEl.appendChild(span);
+      });
+
+      // 4軸バー描画
+      const axisBarsEl = document.getElementById("axis-bars");
+      axisBarsEl.innerHTML = "";
+      axes.forEach(ax => {
+        const rightPct = 100 - ax.leftPct;
+        const row = document.createElement("div");
+        row.className = "axis-row";
+        row.innerHTML = `
+          <div class="axis-labels">
+            <span style="color:#c4b5fd;">${ax.leftLabel} ${ax.leftPct}%</span>
+            <span style="color:#67e8f9;">${rightPct}% ${ax.rightLabel}</span>
+          </div>
+          <div class="axis-bar-bg">
+            <div class="axis-bar-left" style="width:${ax.leftPct}%"></div>
+            <div class="axis-bar-right" style="width:${rightPct}%"></div>
+          </div>
+        `;
+        axisBarsEl.appendChild(row);
+      });
+
+      // 8機能バー＋SVGレーダー描画
+      renderRadarChart(fnPct);
+      const fnBarsEl = document.getElementById("fn-bars");
+      fnBarsEl.innerHTML = "";
+      [...ALL_FNS].sort((a, b) => fnPct[b] - fnPct[a]).forEach(f => {
+        const item = document.createElement("div");
+        item.className = "fn-bar-item";
+        item.innerHTML = `
+          <div class="fn-bar-head">
+            <span><strong>${FN_META[f].name}</strong> <span style="color:var(--text-muted); font-size:0.78rem;">- ${FN_META[f].short}</span></span>
+            <strong style="color:#67e8f9;">${fnPct[f]}%</strong>
+          </div>
+          <div class="fn-bar-track">
+            <div class="fn-bar-fill" style="width:${fnPct[f]}%"></div>
+          </div>
+        `;
+        fnBarsEl.appendChild(item);
+      });
+
+      // 4層心理機能スタックカード
+      const roles = [
+        { role: "01. 主機能（無意識の最強武器）", note: "息をするように自然に使いこなし、あなたのアイデンティティの核となる機能" },
+        { role: "02. 補助機能（現実を支える相棒）", note: "主機能の暴走を抑え、外の世界と健全にやり取りするためのバランス機能" },
+        { role: "03. 第三機能（隠れた憧れ・遊び心）", note: "リラックスしているときに顔を出し、人生に彩りや成長をもたらす機能" },
+        { role: "04. 劣等機能（アキレス腱・暴走トリガー）", note: "普段は抑圧しているが、極限のストレス下で一気に噴き出す弱点領域" }
+      ];
+      const stackGridEl = document.getElementById("stack-grid");
+      stackGridEl.innerHTML = "";
+      profile.stack.forEach((fnCode, idx) => {
+        const card = document.createElement("div");
+        card.className = "stack-card";
+        card.innerHTML = `
+          <div class="stack-role">${roles[idx].role}</div>
+          <div class="stack-fn">${FN_META[fnCode].name} (${fnPct[fnCode]}%)</div>
+          <div class="stack-desc">${roles[idx].note}</div>
+        `;
+        stackGridEl.appendChild(card);
+      });
+
+      // 深層心理テキスト反映
+      renderParagraphs("res-core", profile.core);
+      renderParagraphs("res-shadow", profile.shadow);
+      renderParagraphs("res-love", profile.love);
+      renderParagraphs("res-growth", profile.growth);
+
+      // 相性カード
+      const compatGridEl = document.getElementById("compat-grid");
+      compatGridEl.innerHTML = `
+        <div class="compat-card">
+          <div class="compat-tag" style="color:#34d399;">★ 最高の共鳴パートナー</div>
+          <div class="compat-type">${profile.compat.best.code}</div>
+          <div class="compat-note">${profile.compat.best.note}</div>
+        </div>
+        <div class="compat-card">
+          <div class="compat-tag" style="color:#67e8f9;">◆ 刺激と成長をくれる戦友</div>
+          <div class="compat-type">${profile.compat.growth.code}</div>
+          <div class="compat-note">${profile.compat.growth.note}</div>
+        </div>
+        <div class="compat-card">
+          <div class="compat-tag" style="color:#fb7185;">▲ すれ違いやすい要注意タイプ</div>
+          <div class="compat-type">${profile.compat.caution.code}</div>
+          <div class="compat-note">${profile.compat.caution.note}</div>
+        </div>
+      `;
+
+      // コピー用テキスト構築
+      lastGeneratedReport = [
+        `【DEEP PSYCHE 16 深層心理プロファイル結果】`,
+        `タイプ：${top1.code}（${profile.title}）`,
+        `キャッチ：${profile.catch}`,
+        `適合度：${matchPct}% ／ 裏の擬態タイプ：${top2.code}（${subMatchPct}%）`,
+        `機能スタック：${profile.stack.join(" → ")}`,
+        `認知機能スコア：${ALL_FNS.map(f => `${f}:${fnPct[f]}%`).join(" / ")}`,
+        ``,
+        `■ 深層心理の核心`,
+        ...profile.core,
+        ``,
+        `■ ストレス時の暴走パターン`,
+        ...profile.shadow,
+        ``,
+        `■ 恋愛・人間関係の急所`,
+        ...profile.love
+      ].join("\n");
+
+      showScreen("result-screen");
+    }
+
+    function calcRatio(a, b) {
+      if (a + b === 0) return 50;
+      return Math.min(92, Math.max(8, Math.round((a / (a + b)) * 100)));
+    }
+
+    function renderParagraphs(elId, paragraphs) {
+      const container = document.getElementById(elId);
+      container.innerHTML = "";
+      paragraphs.forEach(text => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        container.appendChild(p);
+      });
+    }
+
+    function renderRadarChart(fnPct) {
+      const size = 280;
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxR = 96;
+      const n = ALL_FNS.length;
+
+      let gridPolygons = "";
+      [0.25, 0.5, 0.75, 1.0].forEach(level => {
+        const pts = ALL_FNS.map((_, i) => {
+          const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+          const r = maxR * level;
+          return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+        }).join(" ");
+        gridPolygons += `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="1" />`;
+      });
+
+      let axisLines = "";
+      let labels = "";
+      const dataPts = ALL_FNS.map((f, i) => {
+        const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+        const xEnd = cx + maxR * Math.cos(angle);
+        const yEnd = cy + maxR * Math.sin(angle);
+        axisLines += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(1)}" y2="${yEnd.toFixed(1)}" stroke="rgba(148,163,184,0.2)" stroke-width="1" />`;
+
+        const lx = cx + (maxR + 22) * Math.cos(angle);
+        const ly = cy + (maxR + 22) * Math.sin(angle) + 4;
+        labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle">${f}</text>`;
+
+        const valR = maxR * (fnPct[f] / 100);
+        return `${(cx + valR * Math.cos(angle)).toFixed(1)},${(cy + valR * Math.sin(angle)).toFixed(1)}`;
+      }).join(" ");
+
+      document.getElementById("radar-wrap").innerHTML = `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="max-width:100%; height:auto;">
+          ${gridPolygons}
+          ${axisLines}
+          <polygon points="${dataPts}" fill="rgba(139, 92, 246, 0.32)" stroke="#38bdf8" stroke-width="2.2" />
+          ${labels}
+        </svg>
+      `;
+    }
+
+    function copyReport() {
+      if (!lastGeneratedReport) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastGeneratedReport).then(showToast).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function fallbackCopy() {
+      const ta = document.createElement("textarea");
+      ta.value = lastGeneratedReport;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast();
+    }
+
+    function showToast() {
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
