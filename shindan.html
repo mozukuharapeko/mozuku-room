@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>16タイプ・オリジナル性格診断</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --text: #1f2937;
+      --sub: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 1.6rem;
+      margin: 0 0 8px;
+      text-align: center;
+    }
+    .lead {
+      text-align: center;
+      color: var(--sub);
+      font-size: 0.95rem;
+      margin: 0 0 20px;
+    }
+    .progress-wrap {
+      background: #e5e7eb;
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .progress-bar {
+      background: var(--primary);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .q-header {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .q-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+    .result-badge {
+      display: inline-block;
+      background: #eef2ff;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.8rem;
+      letter-spacing: 0.08em;
+      padding: 8px 20px;
+      border-radius: 12px;
+      margin: 8px 0;
+    }
+    .result-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 8px 0 12px;
+    }
+    .axis-list {
+      margin: 18px 0;
+      padding: 14px;
+      background: #f9fafb;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+    .axis-item {
+      margin-bottom: 6px;
+    }
+    .axis-item:last-child {
+      margin-bottom: 0;
+    }
+    .retry-btn {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 12px 24px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .retry-btn:hover {
+      background: var(--primary-hover);
+    }
+    .notice {
+      font-size: 0.8rem;
+      color: var(--sub);
+      text-align: center;
+      margin-top: 16px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>16タイプ・オリジナル性格診断</h1>
+      <p class="lead">12個の質問に直感で答えて、あなたの行動・思考スタイルをチェック！</p>
+
+      <div id="quiz-area">
+        <div class="progress-wrap">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div id="q-header" class="q-header"></div>
+        <div id="q-text" class="q-text"></div>
+        <div id="options" class="options"></div>
+      </div>
+
+      <div id="result-area" class="hidden" style="text-align:center;">
+        <div>あなたの診断タイプは…</div>
+        <div id="result-code" class="result-badge"></div>
+        <div id="result-name" class="result-title"></div>
+        <p id="result-desc" style="text-align:left;"></p>
+        <div id="axis-list" class="axis-list" style="text-align:left;"></div>
+        <button class="retry-btn" onclick="resetQuiz()">もう一度診断する</button>
+      </div>
+    </div>
+    <p class="notice">※本診断はエンターテインメントを目的とした独自の16タイプ分類テストであり、特定の公式心理検査とは関係ありません。</p>
+  </div>
+
+  <script>
+    // 4つの独自指標軸:
+    // 1. E (社交・発信型) vs I (内省・充電型)
+    // 2. S (現実・具体重視) vs N (直感・発想重視)
+    // 3. T (論理・客観重視) vs F (共感・調和重視)
+    // 4. J (計画・整理重視) vs P (柔軟・即興重視)
+    const questions = [
+      { axis: "EI", text: "休日の過ごし方として、より元気が出るのはどっち？", a: { label: "友人と出かけたり、新しい場所へ足を運んだりする", val: "E" }, b: { label: "ひとりで趣味に没頭したり、静かにリラックスする", val: "I" } },
+      { axis: "EI", text: "初対面の人が多い場に参加したときの感覚に近いのは？", a: { label: "いろんな人と話すとテンションが上がってくる", val: "E" }, b: { label: "聞き役に回ることが多く、帰宅後にどっと疲れを感じる", val: "I" } },
+      { axis: "EI", text: "アイデアが浮かんだとき、最初にとりがちな行動は？", a: { label: "誰かに話したりSNSに書いたりして反応を見る", val: "E" }, b: { label: "まず自分の中でじっくり練ってから外に出す", val: "I" } },
+
+      { axis: "SN", text: "新しいガジェットやアプリを使うとき、どう進める？", a: { label: "説明書や基本の使い方をしっかり確認してから触る", val: "S" }, b: { label: "とりあえず触ってみて、応用や裏ワザを試したくなる", val: "N" } },
+      { axis: "SN", text: "話をしていてワクワクしやすいテーマはどっち？", a: { label: "実際に起きた出来事や、すぐ役立つ具体的なノウハウ", val: "S" }, b: { label: "もしもの未来の話や、抽象的なコンセプト・世界観", val: "N" } },
+      { axis: "SN", text: "物事を説明するとき、自分のクセに近いのは？", a: { label: "順番や事実を正確に、細かく伝える", val: "S" }, b: { label: "たとえ話や全体のイメージからざっくり伝える", val: "N" } },
+
+      { axis: "TF", text: "友人から悩み相談を受けたとき、最初に意識するのは？", a: { label: "原因を整理して、具体的な解決策を一緒に考えること", val: "T" }, b: { label: "まずは気持ちに寄り添い、共感して安心してもらうこと", val: "F" } },
+      { axis: "TF", text: "何かを決断するとき、より重視する基準は？", a: { label: "筋が通っているか、効率やメリットがあるか", val: "T" }, b: { label: "自分や周りの人の気持ち、納得感や雰囲気", val: "F" } },
+      { axis: "TF", text: "作品や企画を評価するとき、つい注目してしまうのは？", a: { label: "構成の完成度やロジックの破綻のなさ", val: "T" }, b: { label: "込められた想いや、心が動かされるかどうか", val: "F" } },
+
+      { axis: "JP", text: "旅行に行くとしたら、どんなスタイルが落ち着く？", a: { label: "行きたい場所や時間をあらかじめリストアップしておく", val: "J" }, b: { label: "大まかな目的地だけ決めて、現地で気分次第で動く", val: "P" } },
+      { axis: "JP", text: "締め切りがある作業への取り組み方は？", a: { label: "早めにスケジュールを立てて、余裕をもって終わらせたい", val: "J" }, b: { label: "直前の集中力やひらめきを活かして一気に仕上げる", val: "P" } },
+      { axis: "JP", text: "日常のタスクや予定が急に変わったらどう感じる？", a: { label: "予定が狂うと少しストレスを感じ、立て直したくなる", val: "J" }, b: { label: "ハプニングも「まあいっか！」と柔軟に楽しめる", val: "P" } }
+    ];
+
+    const typeProfiles = {
+      ISTJ: { name: "堅実な設計士", desc: "責任感が強く、事実とルールを大切にする信頼の厚いタイプ。コツコツと着実に成果を積み上げます。" },
+      ISFJ: { name: "穏やかな守護者", desc: "周囲への気配りが細かく、人の役に立つことに喜びを感じるタイプ。安心感のある場をつくります。" },
+      INFJ: { name: "静かな洞察者", desc: "物事の本質や人の心を深く見つめる理想主義タイプ。独自の信念と優しいまなざしを持っています。" },
+      INTJ: { name: "孤高の戦略家", desc: "長期的なビジョンを描き、論理的に最適解を導き出すタイプ。知的好奇心と独立心が旺盛です。" },
+      ISTP: { name: "冷静な職人", desc: "状況をクールに観察し、実践的なスキルで問題を解決するタイプ。マイペースで柔軟な行動派です。" },
+      ISFP: { name: "感性のアーティスト", desc: "自分の美意識や心地よさを大切にする自由人タイプ。穏やかな優しさと豊かな表現力を秘めています。" },
+      INFP: { name: "夢見る物語作家", desc: "豊かな想像力と強いこだわりを持つロマンチストタイプ。自分の価値観に正直に生きることを大切にします。" },
+      INTP: { name: "探究の思考家", desc: "「なぜ？」を突き詰めることが大好きなアイデアマンタイプ。独自の理論や仕組みを考えるのが得意です。" },
+      ESTP: { name: "行動派チャレンジャー", desc: "今この瞬間を楽しみ、スピード感をもって行動するタイプ。ピンチにも強く場を盛り上げます。" },
+      ESFP: { name: "陽気なエンターテイナー", desc: "明るさとノリの良さで周囲を笑顔にするムードメーカータイプ。楽しい体験をみんなと分かち合います。" },
+      ENFP: { name: "情熱のアイデアメーカー", desc: "好奇心とエネルギーにあふれ、新しい可能性を見つけるのが得意なタイプ。人とつながる力も抜群です。" },
+      ENTP: { name: "閃きの発明家", desc: "常識にとらわれない発想で新しい切り口を生み出すタイプ。議論や試行錯誤そのものを楽しみます。" },
+      ESTJ: { name: "頼れる統率者", desc: "目標に向かってチームをテキパキとまとめるリーダータイプ。現実的で決断力に優れています。" },
+      ESFJ: { name: "思いやりの調整役", desc: "周囲の空気をよく読み、みんなが心地よく過ごせるよう動くタイプ。協調性と行動力を兼ね備えています。" },
+      ENFJ: { name: "熱血のサポーター", desc: "人の良さを見つけて応援し、前向きなエネルギーを届けるタイプ。周囲を巻き込むカリスマ性があります。" },
+      ENTJ: { name: "大胆な開拓者", desc: "高い目標を掲げ、合理的な計画と実行力で道を切り開くタイプ。挑戦を恐れず前進し続けます。" }
+    };
+
+    let currentIndex = 0;
+    let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+    const qHeader = document.getElementById("q-header");
+    const qText = document.getElementById("q-text");
+    const optionsEl = document.getElementById("options");
+    const progressBar = document.getElementById("progress-bar");
+    const quizArea = document.getElementById("quiz-area");
+    const resultArea = document.getElementById("result-area");
+
+    function renderQuestion() {
+      const total = questions.length;
+      const q = questions[currentIndex];
+      progressBar.style.width = `${(currentIndex / total) * 100}%`;
+      qHeader.textContent = `Q${currentIndex + 1} / ${total}`;
+      qText.textContent = q.text;
+      optionsEl.innerHTML = "";
+
+      [q.a, q.b].forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = opt.label;
+        btn.onclick = () => selectOption(opt.val);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectOption(val) {
+      scores[val]++;
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      progressBar.style.width = "100%";
+      quizArea.classList.add("hidden");
+      resultArea.classList.remove("hidden");
+
+      const code =
+        (scores.E >= scores.I ? "E" : "I") +
+        (scores.S >= scores.N ? "S" : "N") +
+        (scores.T >= scores.F ? "T" : "F") +
+        (scores.J >= scores.P ? "J" : "P");
+
+      const profile = typeProfiles[code];
+      document.getElementById("result-code").textContent = code;
+      document.getElementById("result-name").textContent = profile.name;
+      document.getElementById("result-desc").textContent = profile.desc;
+
+      document.getElementById("axis-list").innerHTML = `
+        <div class="axis-item"><strong>エネルギーの向き：</strong> 社交・発信 (E) ${scores.E} vs 内省・充電 (I) ${scores.I}</div>
+        <div class="axis-item"><strong>情報の捉え方：</strong> 現実・具体 (S) ${scores.S} vs 直感・発想 (N) ${scores.N}</div>
+        <div class="axis-item"><strong>判断の基準：</strong> 論理・客観 (T) ${scores.T} vs 共感・調和 (F) ${scores.F}</div>
+        <div class="axis-item"><strong>行動スタイル：</strong> 計画・整理 (J) ${scores.J} vs 柔軟・即興 (P) ${scores.P}</div>
+      `;
+    }
+
+    function resetQuiz() {
+      currentIndex = 0;
+      scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+      resultArea.classList.add("hidden");
+      quizArea.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
