@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CR メンヘラガリ - 羽根モノパチンコ</title>
+  <style>
+    /* ==========================================================================
+       ベース＆筐体フレームデザイン（メンヘラ・病みかわパチンコテーマ）
+       ========================================================================== */
+    :root {
+      --bg-outer: #160912;
+      --cabinet-top: #3b122b;
+      --cabinet-bot: #1a0814;
+      --gold-light: #fff3b0;
+      --gold-main: #ffd700;
+      --gold-dark: #a16207;
+      --pink-neon: #ff2a7a;
+      --pink-soft: #ff85b3;
+      --board-brown: #63442e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #2d0f22 0%, #0d040a 100%);
+      color: #ffffff;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    /* パチンコ台全体フレーム */
+    .pachinko-cabinet {
+      width: 100%;
+      max-width: 470px;
+      height: 100%;
+      max-height: 760px;
+      background: linear-gradient(180deg, var(--cabinet-top) 0%, var(--cabinet-bot) 100%);
+      border: 3px solid var(--gold-dark);
+      border-radius: 18px;
+      box-shadow:
+        0 0 28px rgba(255, 42, 122, 0.35),
+        inset 0 0 18px rgba(0, 0, 0, 0.85);
+      padding: 6px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 1. 上部トップランプ＆機種名プレート */
+    .top-marquee {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #1f0715 0%, #5c133d 50%, #1f0715 100%);
+      border: 1.5px solid var(--pink-neon);
+      border-radius: 10px;
+      padding: 4px 9px;
+      box-shadow: 0 0 12px rgba(255, 42, 122, 0.45);
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spec-tag {
+      background: linear-gradient(135deg, #ff7eb3, #ff1e6e);
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid #ffd1e3;
+      letter-spacing: 0.04em;
+    }
+
+    .machine-title {
+      font-size: clamp(0.95rem, 3.6vw, 1.2rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #ffffff 0%, #ffc2da 55%, #ff4d94 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+    }
+
+    .sound-btn {
+      background: rgba(0, 0, 0, 0.55);
+      border: 1.5px solid var(--pink-soft);
+      color: #ffd6e7;
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 2. データカウンター＆保留ランプ3個＆ラウンド表示 */
+    .hud-strip {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 5px;
+      align-items: stretch;
+    }
+
+    .hud-box {
+      background: rgba(12, 5, 10, 0.9);
+      border: 1.5px solid #6b2149;
+      border-radius: 9px;
+      padding: 3px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hud-label {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: #f9a8d4;
+      letter-spacing: 0.06em;
+    }
+
+    .hud-num {
+      font-family: "Courier New", Consolas, monospace;
+      font-size: clamp(1.05rem, 3.6vw, 1.32rem);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .hud-num.bonus-glow {
+      color: #ff4d94;
+      text-shadow: 0 0 10px #ff2a7a;
+    }
+
+    /* 保留3個ランプユニット */
+    .reserve-unit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .res-lamp {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #26101c;
+      border: 1.5px solid #6b2149;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: #6b2149;
+      transition: all 0.18s ease;
+    }
+
+    .res-lamp.active-1 {
+      background: radial-gradient(circle, #ff99c2 0%, #ff1e6e 100%);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 10px #ff2a7a;
+      transform: scale(1.08);
+    }
+
+    .res-lamp.active-2 {
+      background: radial-gradient(circle, #fff3b0 0%, #f59e0b 100%);
+      border-color: #ffffff;
+      color: #451a03;
+      box-shadow: 0 0 12px #fbbf24;
+      transform: scale(1.12);
+    }
+
+    /* 3. メインパチンコ盤面（Canvas） */
+    .board-container {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      background: #2b1a10;
+      border: 2.5px solid var(--gold-dark);
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 状態テロップバナー */
+    .status-banner {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 6, 14, 0.86);
+      border: 1px solid #ff66a3;
+      color: #ffe4ef;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .status-banner.jackpot {
+      background: linear-gradient(90deg, #be123c, #ff1e6e, #be123c);
+      border-color: #fde047;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 30, 110, 0.9);
+      animation: bannerPulse 0.45s infinite alternate;
+    }
+
+    @keyframes bannerPulse {
+      from { transform: translateX(-50%) scale(1); }
+      to   { transform: translateX(-50%) scale(1.06); }
+    }
+
+    /* 4. 下部ハンドル＆打ち出し操作パネル */
+    .control-deck {
+      flex-shrink: 0;
+      background: rgba(15, 6, 12, 0.92);
+      border: 1.5px solid #591c3c;
+      border-radius: 12px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fbcfe8;
+    }
+
+    .power-slider {
+      flex: 1;
+      accent-color: #ff2a7a;
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .preset-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .preset-btn {
+      background: #2e1021;
+      border: 1px solid #831843;
+      color: #fbcfe8;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .preset-btn:active {
+      background: #be185d;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 0.85fr;
+      gap: 6px;
+    }
+
+    .deck-btn {
+      border: none;
+      border-radius: 9px;
+      font-weight: 900;
+      font-size: 0.8rem;
+      padding: 8px 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+
+    .deck-btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .btn-shoot {
+      background: linear-gradient(180deg, #ff7eb3 0%, #e11d48 100%);
+      color: #ffffff;
+      border: 1.5px solid #ffe4e6;
+      box-shadow: 0 3px 0 #881337;
+    }
+
+    .btn-auto {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      color: #e2e8f0;
+      border: 1.5px solid #64748b;
+      box-shadow: 0 3px 0 #0f172a;
+    }
+
+    .btn-auto.active {
+      background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
+      color: #271000;
+      border-color: #fef08a;
+      box-shadow: 0 3px 0 #78350f, 0 0 12px rgba(250, 204, 21, 0.5);
+    }
+
+    .btn-refill {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      color: #ffffff;
+      border: 1.5px solid #6ee7b7;
+      box-shadow: 0 3px 0 #064e3b;
+      font-size: 0.74rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="pachinko-cabinet">
+    <!-- 上部マーキー -->
+    <header class="top-marquee">
+      <div class="title-wrap">
+        <span class="spec-tag">羽根モノ 15R</span>
+        <h1 class="machine-title">CR メンヘラガリ</h1>
+      </div>
+      <button id="soundBtn" class="sound-btn" type="button">🔊 音ON</button>
+    </header>
+
+    <!-- カウンター＆保留3個ランプ＆ラウンド表示 -->
+    <section class="hud-strip">
+      <div class="hud-box">
+        <span class="hud-label">持ち玉</span>
+        <span id="ballsDisplay" class="hud-num">250</span>
+      </div>
+
+      <div class="hud-box">
+        <span class="hud-label">羽根保留 (MAX 3)</span>
+        <div class="reserve-unit">
+          <span id="res0" class="res-lamp">♥</span>
+          <span id="res1" class="res-lamp">♥</span>
+          <span id="res2" class="res-lamp">♥</span>
+        </div>
+      </div>
+
+      <div class="hud-box">
+        <span class="hud-label">ROUND</span>
+        <span id="roundDisplay" class="hud-num">---</span>
+      </div>
+    </section>
+
+    <!-- メイン盤面Canvas -->
+    <main id="boardContainer" class="board-container">
+      <div id="statusBanner" class="status-banner">「1」「2」チャッカー入賞でクマの両腕がオープン！</div>
+      <canvas id="pachinkoCanvas"></canvas>
+    </main>
+
+    <!-- 下部ハンドル＆発射コントロール -->
+    <footer class="control-deck">
+      <div class="slider-row">
+        <span>🎯 強さ</span>
+        <input id="powerSlider" class="power-slider" type="range" min="38" max="96" value="66" />
+        <div class="preset-btns">
+          <button id="presetLeft" class="preset-btn" type="button">左ねらい</button>
+          <button id="presetCenter" class="preset-btn" type="button">天ねらい</button>
+          <button id="presetRight" class="preset-btn" type="button">右ねらい</button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="btnShoot" class="deck-btn btn-shoot" type="button">⚪ 玉を打つ (長押し)</button>
+        <button id="btnAuto" class="deck-btn btn-auto" type="button">🔄 AUTO打ち</button>
+        <button id="btnRefill" class="deck-btn btn-refill" type="button">➕ 上皿補充</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * CR メンヘラガリ - 物理羽根モノパチンコ 完全版メインスクリプト
+     * --------------------------------------------------------------------------
+     * ・中央役物：白いクマ（丸耳・つぶらな瞳・ω口・胴体の2黒ポッチ）
+     * ・頭上クリア屋根＆ハート振り分けガードで耳の間の玉詰まりを完全防止
+     * ・両腕（羽根）：1チャッカー(1回開き) / 2チャッカー(2回開き)・保留最大3個
+     * ・内部役物：ゆらゆらハート振り子＆回転ゲートを抜けて最下段V入賞で大当たり！
+     * ・大当たり演出：キュイン音＋額に赤く「メンヘラ」発光＋瞳がハートに変化
+     * ・ラウンド消化：1R〜15Rまで継続し、15R完走で終了
+     * ==========================================================================
+     */
+    (() => {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         1. Web Audio API パチンコ効果音エンジン
+         ------------------------------------------------------------------------ */
+      class PachinkoSound {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.lastPinTime = 0;
+        }
+
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) this.init();
+          return this.enabled;
+        }
+
+        // 玉発射音（バチンッ）
+        playShoot() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(320, t);
+          osc.frequency.exponentialRampToValueAtTime(95, t + 0.055);
+          gain.gain.setValueAtTime(0.11, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.065);
+        }
+
+        // 真鍮釘の金属音（カンッ）
+        playPinHit() {
+          if (!this.enabled || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          if (t - this.lastPinTime < 0.032) return;
+          this.lastPinTime = t;
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2900 + Math.random() * 650, t);
+          gain.gain.setValueAtTime(0.038, t);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.045);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.05);
+        }
+
+        // チャッカー入賞音（ピロリン♪）
+        playChacker(isTwo = false) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const notes = isTwo ? [987.77, 1318.51, 1567.98, 1975.53] : [880, 1174.66, 1567.98];
+          notes.forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(f, t + i * 0.04);
+            gain.gain.setValueAtTime(0.065, t + i * 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.04 + 0.11);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t + i * 0.04);
+            osc.stop(t + i * 0.04 + 0.12);
+          });
+        }
+
+        // 羽根（両腕）開閉音
+        playWingOpen() {
+          if (!this.enabled || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, t);
+          osc.frequency.exponentialRampToValueAtTime(760, t + 0.09);
+          gain.gain.setValueAtTime(0.07, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.11);
+        }
+
+        // 羽根拾い込み音（スポッ♪）
+        playPickup() {
+          if (!this.enabled || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(620, t);
+          osc.frequency.exponentialRampToValueAtTime(1240, t + 0.08);
+          gain.gain.setValueAtTime(0.09, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.1);
+        }
+
+        // V入賞「キュインキュイン！」＆大当たりファンファーレ
+        playJackpotKyuin() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+
+          // キュイン×2回
+          [0, 0.24].forEach(offset => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(1200, t + offset);
+            osc.frequency.exponentialRampToValueAtTime(3400, t + offset + 0.18);
+            gain.gain.setValueAtTime(0.11, t + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.21);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t + offset);
+            osc.stop(t + offset + 0.22);
+          });
+
+          // ファンファーレ和音
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+          notes.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            const st = t + 0.48 + idx * 0.085;
+            osc.frequency.setValueAtTime(f, st);
+            gain.gain.setValueAtTime(0.08, st);
+            gain.gain.exponentialRampToValueAtTime(0.001, st + 0.32);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(st);
+            osc.stop(st + 0.34);
+          });
+        }
+
+        // ラウンド継続音（チャラララーン♪）
+        playRoundUp() {
+          if (!this.enabled || !this.ctx) return;
+          const t = this.ctx.currentTime;
+          [659.25, 880, 1174.66, 1567.98].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            const st = t + i * 0.055;
+            osc.frequency.setValueAtTime(f, st);
+            gain.gain.setValueAtTime(0.08, st);
+            gain.gain.exponentialRampToValueAtTime(0.001, st + 0.18);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(st);
+            osc.stop(st + 0.19);
+          });
+        }
+      }
+
+      const sound = new PachinkoSound();
+
+      /* ------------------------------------------------------------------------
+         2. 論理盤面座標設計 (400 x 560 の固定仮想盤面をレスポンシブ投影)
+         ------------------------------------------------------------------------ */
+      const BOARD_W = 400;
+      const BOARD_H = 560;
+      const BALL_R = 6.6;
+      const PIN_R = 2.6;
+
+      // 中央役物「白いクマ」ジオメトリ
+      const BEAR = {
+        cx: 200,
+        headY: 162,
+        headR: 50,
+        earOffsetX: 39,
+        earOffsetY: -33,
+        earR: 18,
+        bodyTopY: 212,
+        bodyBotY: 422,
+        bodyHalfW: 62,
+        // 両腕（羽根）の肩支点と長さ
+        leftShoulderX: 138,
+        rightShoulderX: 262,
+        shoulderY: 224,
+        armLen: 64
+      };
+
+      // チャッカー位置
+      const CHACKERS = [
+        { id: 'left1',   x: 78,  y: 345, r: 14, label: '1', opens: 1, payout: 4, flash: 0 },
+        { id: 'right1',  x: 322, y: 345, r: 14, label: '1', opens: 1, payout: 4, flash: 0 },
+        { id: 'center2', x: 200, y: 472, r: 16, label: '2', opens: 2, payout: 6, flash: 0 }
+      ];
+
+      // 回転風車（中段で玉を内側・チャッカー方向へ弾き返すギミック）
+      const SPINNERS = [
+        { x: 96,  y: 262, r: 11, angle: 0, angVel: 1.8 },
+        { x: 304, y: 262, r: 11, angle: 0, angVel: -1.8 }
+      ];
+
+      // 盤面の真鍮釘配列を生成（天釘・風車周り・1チャッカーハカマ釘・下部2チャッカー誘導釘）
+      function buildPins() {
+        const pins = [];
+        const addPin = (x, y) => pins.push({ x, y, r: PIN_R });
+
+        // 1) 天釘（トップの山形釘）
+        for (let i = -3; i <= 3; i++) {
+          addPin(200 + i * 20, 58 + Math.abs(i) * 5);
+        }
+
+        // 2) 左サイド（ブッコミ〜ヨリ釘〜風車〜1チャッカーハカマ釘〜下部2チャッカー道釘）
+        const leftCoords = [
+          [116, 94], [134, 104],
+          [88, 128], [108, 138],
+          [66, 168], [88, 178], [108, 192],
+          [56, 218], [78, 228], [116, 236],
+          [50, 268], [72, 282], [116, 286],
+          // 左1チャッカーのハカマ釘（八の字誘導）
+          [54, 314], [102, 314],
+          [62, 326], [94, 326],
+          // 下部スカスカ防止：左アウト斜面から中央2チャッカーへ運ぶ道釘＆受け釘
+          [48, 376], [76, 386], [104, 396],
+          [74, 412], [102, 422], [128, 434],
+          [114, 446], [142, 452], [166, 458],
+          [182, 460], [168, 488]
+        ];
+        leftCoords.forEach(([x, y]) => addPin(x, y));
+
+        // 3) 右サイド（ブッコミ〜ヨリ釘〜風車〜1チャッカーハカマ釘〜下部2チャッカー道釘）
+        const rightCoords = [
+          [284, 94], [266, 104],
+          [312, 128], [292, 138],
+          [334, 168], [312, 178], [292, 192],
+          [344, 218], [322, 228], [284, 236],
+          [350, 268], [328, 282], [284, 286],
+          // 右1チャッカーのハカマ釘（八の字誘導）
+          [346, 314], [298, 314],
+          [338, 326], [306, 326],
+          // 下部スカスカ防止：右アウト斜面から中央2チャッカーへ運ぶ道釘＆受け釘
+          [352, 376], [324, 386], [296, 396],
+          [326, 412], [298, 422], [272, 434],
+          [286, 446], [258, 452], [234, 458],
+          [218, 460], [232, 488]
+        ];
+        rightCoords.forEach(([x, y]) => addPin(x, y));
+
+        // 4) クマの頭の左右脇＆足元の誘導釘
+        addPin(122, 168);
+        addPin(278, 168);
+        addPin(156, 438);
+        addPin(244, 438);
+
+        return pins;
+      }
+
+      const PINS = buildPins();
+
+      /* ------------------------------------------------------------------------
+         3. ゲーム状態管理 & DOM参照
+         ------------------------------------------------------------------------ */
+      const canvas = document.getElementById('pachinkoCanvas');
+      const ctx = canvas.getContext('2d');
+      const boardContainer = document.getElementById('boardContainer');
+      const ballsDisplay = document.getElementById('ballsDisplay');
+      const roundDisplay = document.getElementById('roundDisplay');
+      const statusBanner = document.getElementById('statusBanner');
+      const powerSlider = document.getElementById('powerSlider');
+      const btnShoot = document.getElementById('btnShoot');
+      const btnAuto = document.getElementById('btnAuto');
+      const btnRefill = document.getElementById('btnRefill');
+      const soundBtn = document.getElementById('soundBtn');
+
+      const state = {
+        balls: 250,
+        ballsList: [],
+        particles: [],
+        popups: [],
+        shooter: {
+          holding: false,
+          auto: false,
+          cooldown: 0,
+          power: 66
+        },
+        // 羽根保留キュー（最大3個：要素は開閉回数 1 または 2）
+        reserve: [],
+        // 両腕（羽根）の開閉状態
+        wing: {
+          isOpen: false,
+          openRatio: 0,      // 0(閉じ) 〜 1(全開)
+          timer: 0,
+          remainingOpens: 0,
+          pauseTimer: 0,
+          pickupCountInCycle: 0
+        },
+        // クマお腹の中の内部役物
+        inner: {
+          pendulumPhase: 0,
+          pendulumX: 200,
+          wheelAngle: 0,
+          vFlash: 0
+        },
+        // 大当たり＆15Rシステム
+        bonus: {
+          active: false,
+          round: 0,
+          maxRound: 15,
+          roundBallCount: 0,
+          maxBallsPerRound: 8,
+          roundTimer: 0,
+          menheraGlow: 0
+        }
+      };
+
+      function updateHUD() {
+        ballsDisplay.textContent = state.balls;
+
+        // 保留ランプ3個更新
+        for (let i = 0; i < 3; i++) {
+          const el = document.getElementById(`res${i}`);
+          const val = state.reserve[i];
+          el.className = 'res-lamp';
+          if (val === 1) {
+            el.classList.add('active-1');
+            el.textContent = '1';
+          } else if (val === 2) {
+            el.classList.add('active-2');
+            el.textContent = '2';
+          } else {
+            el.textContent = '♥';
+          }
+        }
+
+        // ラウンド表示更新
+        if (state.bonus.active) {
+          roundDisplay.textContent = `${state.bonus.round}R/15`;
+          roundDisplay.classList.add('bonus-glow');
+        } else {
+          roundDisplay.textContent = '---';
+          roundDisplay.classList.remove('bonus-glow');
+        }
+      }
+
+      function setBanner(text, isJackpot = false) {
+        statusBanner.textContent = text;
+        statusBanner.classList.toggle('jackpot', isJackpot);
+      }
+
+      /* ------------------------------------------------------------------------
+         4. 玉の発射・チャッカー保留・羽根開閉・大当たり15R進行ロジック
+         ------------------------------------------------------------------------ */
+      function shootOneBall() {
+        if (state.balls <= 0) {
+          state.shooter.auto = false;
+          btnAuto.classList.remove('active');
+          setBanner('持ち玉がありません！右下の「上皿補充」を押してね');
+          return;
+        }
+
+        state.balls -= 1;
+        updateHUD();
+        sound.playShoot();
+
+        const pwr = state.shooter.power;
+        const speed = 515 + (pwr - 38) * 4.4 + (Math.random() - 0.5) * 14;
+
+        state.ballsList.push({
+          x: 24,
+          y: 495,
+          vx: 0,
+          vy: -speed,
+          r: BALL_R,
+          inRail: true,
+          inInner: false,
+          trail: []
+        });
+      }
+
+      // チャッカー入賞時の保留登録（最大3個）
+      function enqueueReserve(opensCount, payoutBalls) {
+        state.balls += payoutBalls;
+        addPopup(200, 445, `+${payoutBalls}玉`, '#fde047');
+
+        if (state.bonus.active) {
+          updateHUD();
+          return;
+        }
+
+        if (state.reserve.length < 3) {
+          state.reserve.push(opensCount);
+        } else {
+          state.balls += 2;
+        }
+        updateHUD();
+      }
+
+      // 大当たり開始（V入賞時）
+      function onVZoneHit(x, y) {
+        sound.playJackpotKyuin();
+        state.inner.vFlash = 1.0;
+        spawnHeartBurst(x, y, 28);
+
+        if (!state.bonus.active) {
+          state.bonus.active = true;
+          state.bonus.round = 1;
+          state.bonus.roundBallCount = 0;
+          state.bonus.roundTimer = 0;
+          state.bonus.menheraGlow = 1.0;
+          state.balls += 15;
+
+          state.wing.isOpen = true;
+          state.wing.timer = 999;
+          state.wing.remainingOpens = 0;
+
+          addPopup(BEAR.cx, BEAR.headY - 18, 'メンヘラ覚醒！15R突入!!', '#ff2a7a');
+          setBanner('💖 大当たり！額に「メンヘラ」発光！15R完走まで連チャン！ 💖', true);
+        } else {
+          state.balls += 12;
+          addPopup(x, y - 16, 'V継続！+12玉', '#fde047');
+        }
+        updateHUD();
+      }
+
+      // 大当たり中のラウンド進行（1R〜15Rで終了）
+      function updateBonusRound(dt) {
+        const b = state.bonus;
+        if (!b.active) {
+          b.menheraGlow = Math.max(0, b.menheraGlow - dt * 1.5);
+          return;
+        }
+
+        b.menheraGlow = 1.0;
+        b.roundTimer += dt;
+
+        // 大当たり中は羽根をほぼ開きっぱなしにして玉を拾いやすくする
+        state.wing.isOpen = true;
+
+        // 一定時間ごとにラウンドカウントアップ（15Rで終了）
+        if (b.roundTimer >= 2.35) {
+          b.roundTimer = 0;
+          if (b.round < b.maxRound) {
+            b.round += 1;
+            state.balls += 14;
+            sound.playRoundUp();
+            spawnHeartBurst(BEAR.cx, BEAR.headY - 20, 10);
+            addPopup(BEAR.cx, 250, `ROUND ${b.round} (+14玉)`, '#ff85b3');
+            setBanner(`💖 メンヘラBONUS！現在 ${b.round}R / 15R 💖`, true);
+            updateHUD();
+          } else {
+            // 15R終了！
+            b.active = false;
+            b.round = 0;
+            state.wing.isOpen = false;
+            state.wing.timer = 0;
+            state.wing.remainingOpens = 0;
+            state.balls += 30;
+            sound.playJackpotKyuin();
+            addPopup(BEAR.cx, 230, '15R完走おめでとう！+30玉', '#fde047');
+            setBanner('15R完走終了！またチャッカーを狙おう！', false);
+            updateHUD();
+          }
+        }
+      }
+
+      // 羽根（両腕）の開閉シーケンス更新
+      function updateWingMechanism(dt) {
+        const w = state.wing;
+
+        if (!state.bonus.active) {
+          if (w.isOpen) {
+            w.timer -= dt;
+            if (w.timer <= 0 || w.pickupCountInCycle >= 2) {
+              w.isOpen = false;
+              w.pauseTimer = 0.28;
+            }
+          } else if (w.pauseTimer > 0) {
+            w.pauseTimer -= dt;
+          } else if (w.remainingOpens > 0) {
+            w.remainingOpens -= 1;
+            w.isOpen = true;
+            w.timer = 0.72;
+            w.pickupCountInCycle = 0;
+            sound.playWingOpen();
+          } else if (state.reserve.length > 0) {
+            const nextOpens = state.reserve.shift();
+            updateHUD();
+            w.remainingOpens = nextOpens;
+          }
+        }
+
+        const targetRatio = w.isOpen ? 1.0 : 0.0;
+        w.openRatio += (targetRatio - w.openRatio) * Math.min(1, dt * 16);
+      }
+
+      /* ------------------------------------------------------------------------
+         5. 2D物理演算（レール打ち出し・釘衝突・羽根拾い・内部役物・V判定）
+         ------------------------------------------------------------------------ */
+      function getWingEndpoints() {
+        const openAngle = state.wing.openRatio * 0.92;
+        const leftAng = Math.PI * 0.56 + openAngle;
+        const rightAng = Math.PI * 0.44 - openAngle;
+
+        return {
+          left: {
+            x1: BEAR.leftShoulderX,
+            y1: BEAR.shoulderY,
+            x2: BEAR.leftShoulderX + Math.cos(leftAng) * BEAR.armLen,
+            y2: BEAR.shoulderY + Math.sin(leftAng) * BEAR.armLen
+          },
+          right: {
+            x1: BEAR.rightShoulderX,
+            y1: BEAR.shoulderY,
+            x2: BEAR.rightShoulderX + Math.cos(rightAng) * BEAR.armLen,
+            y2: BEAR.shoulderY + Math.sin(rightAng) * BEAR.armLen
+          }
+        };
+      }
+
+      function collideCircle(ball, cx, cy, cr, restitution = 0.54, jitter = 14) {
+        const dx = ball.x - cx;
+        const dy = ball.y - cy;
+        const minDist = ball.r + cr;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < minDist * minDist && distSq > 0.0001) {
+          const dist = Math.sqrt(distSq);
+          const nx = dx / dist;
+          const ny = dy / dist;
+
+          ball.x = cx + nx * (minDist + 0.3);
+          ball.y = cy + ny * (minDist + 0.3);
+
+          const vn = ball.vx * nx + ball.vy * ny;
+          if (vn < 0) {
+            ball.vx -= (1 + restitution) * vn * nx;
+            ball.vy -= (1 + restitution) * vn * ny;
+            ball.vx += (Math.random() - 0.5) * jitter;
+          }
+          return true;
+        }
+        return false;
+      }
+
+      function collideSegment(ball, x1, y1, x2, y2, thickness = 4, restitution = 0.5) {
+        const vx = x2 - x1;
+        const vy = y2 - y1;
+        const lenSq = vx * vx + vy * vy;
+        const t = lenSq > 0 ? Math.max(0, Math.min(1, ((ball.x - x1) * vx + (ball.y - y1) * vy) / lenSq)) : 0;
+        const closestX = x1 + t * vx;
+        const closestY = y1 + t * vy;
+        return collideCircle(ball, closestX, closestY, thickness, restitution, 8);
+      }
+
+      function updatePhysics(dt) {
+        // 1) オート・長押し発射処理
+        if (state.shooter.cooldown > 0) {
+          state.shooter.cooldown -= dt;
+        }
+        if ((state.shooter.holding || state.shooter.auto) && state.shooter.cooldown <= 0) {
+          shootOneBall();
+          state.shooter.cooldown = 0.44;
+        }
+
+        // 2) ラウンド＆羽根開閉更新
+        updateBonusRound(dt);
+        updateWingMechanism(dt);
+
+        // 3) クマ内部役物の動作更新 & 風車・チャッカーフラッシュ減衰
+        state.inner.pendulumPhase += dt * 3.1;
+        state.inner.pendulumX = BEAR.cx + Math.sin(state.inner.pendulumPhase) * 34;
+        state.inner.wheelAngle += dt * 2.3;
+        if (state.inner.vFlash > 0) state.inner.vFlash = Math.max(0, state.inner.vFlash - dt * 2.5);
+
+        SPINNERS.forEach(sp => {
+          sp.angle += sp.angVel * dt;
+          const baseVel = sp.x < 200 ? 1.8 : -1.8;
+          sp.angVel += (baseVel - sp.angVel) * Math.min(1, dt * 2.5);
+        });
+
+        CHACKERS.forEach(chk => {
+          if (chk.flash > 0) chk.flash = Math.max(0, chk.flash - dt * 3.0);
+        });
+
+        const wings = getWingEndpoints();
+
+        // 4) 各パチンコ玉の物理更新
+        for (let i = state.ballsList.length - 1; i >= 0; i--) {
+          const b = state.ballsList[i];
+          b.r = BALL_R;
+
+          if (b.inRail) {
+            // 外周ガラスレールに沿って上昇→天頂アーチを通過して盤面へ放たれる
+            b.vy += 410 * dt;
+            b.y += b.vy * dt;
+
+            if (b.x < 24) b.x = 24;
+
+            if (b.y < 135) {
+              const archProgress = Math.max(0, Math.min(1, (135 - b.y) / 95));
+              b.x = 24 + archProgress * 115;
+              if (b.y <= 46 || b.vy >= -40) {
+                b.inRail = false;
+                b.vx = 135 + (state.shooter.power - 38) * 3.1 + (Math.random() - 0.5) * 18;
+                b.vy = Math.max(25, b.vy * 0.35);
+              }
+            }
+            continue;
+          }
+
+          // 重力加速度＆空気抵抗
+          b.vy += 680 * dt;
+          b.vx *= Math.pow(0.88, dt);
+          b.vy *= Math.pow(0.95, dt);
+
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+
+          // 外周アーチ壁の衝突判定（盤面円形フレーム）
+          const centerX = 200;
+          const centerY = 230;
+          const maxRadius = 182;
+          if (b.y < 260) {
+            const dx = b.x - centerX;
+            const dy = b.y - centerY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist > maxRadius - b.r) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              b.x = centerX + nx * (maxRadius - b.r);
+              b.y = centerY + ny * (maxRadius - b.r);
+              const vn = b.vx * nx + b.vy * ny;
+              if (vn > 0) {
+                b.vx -= 1.5 * vn * nx;
+                b.vy -= 1.5 * vn * ny;
+              }
+            }
+          } else {
+            // 下半分の左右サイド壁（アウト口へ漏斗状に絞る）
+            const leftWallX = 22 + Math.max(0, (b.y - 340) * 0.55);
+            const rightWallX = 378 - Math.max(0, (b.y - 340) * 0.55);
+            if (b.x < leftWallX + b.r) {
+              b.x = leftWallX + b.r;
+              b.vx = Math.abs(b.vx) * 0.55 + 15;
+            }
+            if (b.x > rightWallX - b.r) {
+              b.x = rightWallX - b.r;
+              b.vx = -Math.abs(b.vx) * 0.55 - 15;
+            }
+          }
+
+          // クマ役物の外側 vs 内部役物（お腹の中）の分岐
+          if (!b.inInner) {
+            // 1) 頭上の玉詰まり防止：山形クリア屋根（頂点ピン＋左右スロープ）で左右へ振り分け
+            const apexX = BEAR.cx;
+            const apexY = 88;
+            if (collideCircle(b, apexX, apexY, 5, 0.55, 24)) {
+              if (Math.abs(b.vx) < 48) b.vx = (Math.random() < 0.5 ? -1 : 1) * (58 + Math.random() * 25);
+              sound.playPinHit();
+            }
+            if (collideSegment(b, apexX, apexY, BEAR.cx - 62, 134, 3.5, 0.5)) {
+              b.vx = Math.min(b.vx, -46);
+              sound.playPinHit();
+            }
+            if (collideSegment(b, apexX, apexY, BEAR.cx + 62, 134, 3.5, 0.5)) {
+              b.vx = Math.max(b.vx, 46);
+              sound.playPinHit();
+            }
+
+            // 2) クマの頭・両耳との衝突＋横滑り補正
+            const hitHead = collideCircle(b, BEAR.cx, BEAR.headY, BEAR.headR, 0.52, 18);
+            const hitLeftEar = collideCircle(b, BEAR.cx - BEAR.earOffsetX, BEAR.headY + BEAR.earOffsetY, BEAR.earR, 0.52, 16);
+            const hitRightEar = collideCircle(b, BEAR.cx + BEAR.earOffsetX, BEAR.headY + BEAR.earOffsetY, BEAR.earR, 0.52, 16);
+            if (hitHead || hitLeftEar || hitRightEar) {
+              if (b.y < BEAR.headY && Math.abs(b.vx) < 40) {
+                const dir = b.x < BEAR.cx ? -1 : 1;
+                b.vx = dir * (48 + Math.random() * 20);
+              }
+              sound.playPinHit();
+            }
+
+            // 3) 両腕（羽根）ギミックの拾い込み＆壁判定
+            const wingOpenNow = state.wing.isOpen || state.wing.openRatio >= 0.35;
+            const checkWing = (arm, isLeft) => {
+              const vx = arm.x2 - arm.x1;
+              const vy = arm.y2 - arm.y1;
+              const lenSq = vx * vx + vy * vy;
+              const t = lenSq > 0 ? Math.max(0, Math.min(1, ((b.x - arm.x1) * vx + (b.y - arm.y1) * vy) / lenSq)) : 0;
+              const cx = arm.x1 + t * vx;
+              const cy = arm.y1 + t * vy;
+              const dx = b.x - cx;
+              const dy = b.y - cy;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+
+              if (dist < b.r + 11) {
+                // 羽根が開いていて、玉が腕の上側〜内側に触れたらクマのお腹（内部役物）へ拾い込む！
+                if (wingOpenNow && b.y <= cy + 7) {
+                  b.inInner = true;
+                  b.x = BEAR.cx + (isLeft ? -34 : 34);
+                  b.y = 266;
+                  b.vx = isLeft ? (55 + Math.random() * 25) : -(55 + Math.random() * 25);
+                  b.vy = 25;
+                  state.wing.pickupCountInCycle += 1;
+                  sound.playPickup();
+                  spawnHeartBurst(cx, cy, 6);
+
+                  if (state.bonus.active) {
+                    state.balls += 3;
+                    addPopup(cx, cy - 10, '+3', '#ff85b3');
+                    updateHUD();
+                  }
+                  return true;
+                } else {
+                  collideCircle(b, cx, cy, 9.5, 0.48, 12);
+                }
+              }
+              return false;
+            };
+
+            if (checkWing(wings.left, true) || checkWing(wings.right, false)) {
+              continue;
+            }
+
+            // 4) クマの白い胴体（左右側壁＆下端）の衝突判定
+            collideSegment(b, BEAR.cx - BEAR.bodyHalfW, 224, BEAR.cx - BEAR.bodyHalfW + 3, BEAR.bodyBotY, 4, 0.45);
+            collideSegment(b, BEAR.cx + BEAR.bodyHalfW, 224, BEAR.cx + BEAR.bodyHalfW - 3, BEAR.bodyBotY, 4, 0.45);
+            collideSegment(b, BEAR.cx - BEAR.bodyHalfW + 3, BEAR.bodyBotY, BEAR.cx + BEAR.bodyHalfW - 3, BEAR.bodyBotY, 4, 0.45);
+
+            // 5) 真鍮の釘（PINS）との衝突判定
+            for (let pIdx = 0; pIdx < PINS.length; pIdx++) {
+              const p = PINS[pIdx];
+              if (collideCircle(b, p.x, p.y, p.r, 0.56, 15)) {
+                sound.playPinHit();
+              }
+            }
+
+            // 6) 回転風車（SPINNERS）との衝突判定（内側・チャッカー方向へ弾き返す）
+            for (let sIdx = 0; sIdx < SPINNERS.length; sIdx++) {
+              const sp = SPINNERS[sIdx];
+              if (collideCircle(b, sp.x, sp.y, sp.r, 0.62, 16)) {
+                const inward = sp.x < 200 ? 1 : -1;
+                b.vx += inward * 55;
+                sp.angVel = inward * 12;
+                sound.playPinHit();
+              }
+            }
+
+            // 7) チャッカー（1・2入賞口）への入賞判定
+            let enteredChacker = false;
+            for (let cIdx = 0; cIdx < CHACKERS.length; cIdx++) {
+              const chk = CHACKERS[cIdx];
+              const dx = b.x - chk.x;
+              const dy = b.y - chk.y;
+              const hitR = chk.r + b.r * 0.65;
+              if (dx * dx + dy * dy <= hitR * hitR) {
+                chk.flash = 1.0;
+                sound.playChacker(chk.opens === 2);
+                spawnHeartBurst(chk.x, chk.y, chk.opens === 2 ? 12 : 7);
+                enqueueReserve(chk.opens, chk.payout);
+                enteredChacker = true;
+                break;
+              }
+            }
+            if (enteredChacker) {
+              state.ballsList.splice(i, 1);
+              continue;
+            }
+          } else {
+            // --- クマのお腹の内部役物（スケルトンウィンドウ内）の物理演算 ---
+            const innerLeft = BEAR.cx - 50;
+            const innerRight = BEAR.cx + 50;
+            if (b.x < innerLeft + b.r) {
+              b.x = innerLeft + b.r;
+              b.vx = Math.abs(b.vx) * 0.65 + 18;
+            }
+            if (b.x > innerRight - b.r) {
+              b.x = innerRight - b.r;
+              b.vx = -Math.abs(b.vx) * 0.65 - 18;
+            }
+
+            // 1段目：ゆらゆら病みハート振り子との衝突
+            if (collideCircle(b, state.inner.pendulumX, 286, 12, 0.6, 22)) {
+              sound.playPinHit();
+            }
+
+            // 2段目：3つ穴回転ステージの仕切りピン（y = 348 付近）
+            const gateOffset = Math.sin(state.inner.wheelAngle) * 26;
+            const leftBlockerX = BEAR.cx - 26 + gateOffset * 0.55;
+            const rightBlockerX = BEAR.cx + 26 + gateOffset * 0.55;
+
+            if (collideCircle(b, leftBlockerX, 348, 9.5, 0.55, 18)) sound.playPinHit();
+            if (collideCircle(b, rightBlockerX, 348, 9.5, 0.55, 18)) sound.playPinHit();
+
+            // 3段目：最下段 Vゾーン vs 左右ハズレ穴（y >= 402）
+            if (b.y >= 402) {
+              const vHalfWidth = state.bonus.active ? 28 : 18;
+              if (Math.abs(b.x - BEAR.cx) <= vHalfWidth) {
+                onVZoneHit(b.x, b.y);
+              } else {
+                addPopup(b.x, b.y - 8, 'OUT', '#cbd5e1');
+              }
+              state.ballsList.splice(i, 1);
+              continue;
+            }
+          }
+
+          // 盤面最下部のアウト口に落ちた玉を削除
+          if (b.y > 545) {
+            state.ballsList.splice(i, 1);
+          }
+        }
+
+        // 5) パーティクル＆ポップアップ更新
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 180 * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pop = state.popups[i];
+          pop.y -= 32 * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) state.popups.splice(i, 1);
+        }
+      }
+
+      function spawnHeartBurst(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 40 + Math.random() * 110;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            color: i % 2 === 0 ? '#ff2a7a' : '#fde047',
+            size: 3 + Math.random() * 3,
+            life: 0.65,
+            maxLife: 0.65
+          });
+        }
+      }
+
+      function addPopup(x, y, text, color) {
+        state.popups.push({ x, y, text, color, life: 1.0, maxLife: 1.0 });
+      }
+
+      /* ------------------------------------------------------------------------
+         6. Canvas盤面レンダリング（白いクマ＆額「メンヘラ」発光・釘・玉描画）
+         ------------------------------------------------------------------------ */
+      function render() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = boardContainer.getBoundingClientRect();
+        const viewW = rect.width;
+        const viewH = rect.height;
+
+        if (canvas.width !== Math.round(viewW * dpr) || canvas.height !== Math.round(viewH * dpr)) {
+          canvas.width = Math.round(viewW * dpr);
+          canvas.height = Math.round(viewH * dpr);
+        }
+
+        const scale = Math.min(viewW / BOARD_W, viewH / BOARD_H);
+        const offsetX = (viewW - BOARD_W * scale) * 0.5;
+        const offsetY = (viewH - BOARD_H * scale) * 0.5;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // 盤面外の枠背景
+        ctx.fillStyle = '#24140c';
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        const now = performance.now() * 0.001;
+
+        // 1) 盤面バックボード（添付画像と同じ温かみのあるブラウンベース）
+        const bgGrad = ctx.createRadialGradient(200, 210, 20, 200, 230, 240);
+        bgGrad.addColorStop(0, '#78543a');
+        bgGrad.addColorStop(0.65, '#593b26');
+        bgGrad.addColorStop(1, '#331f12');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, BOARD_W, BOARD_H);
+
+        // 大当たり中の背景ネオンオーラ
+        if (state.bonus.active) {
+          const pulse = 0.25 + Math.sin(now * 8) * 0.12;
+          const aura = ctx.createRadialGradient(200, 200, 10, 200, 200, 210);
+          aura.addColorStop(0, `rgba(255, 42, 122, ${pulse + 0.2})`);
+          aura.addColorStop(1, 'rgba(255, 42, 122, 0)');
+          ctx.fillStyle = aura;
+          ctx.fillRect(0, 0, BOARD_W, BOARD_H);
+        }
+
+        // 外周ガラスレール（左から上アーチへ）
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(15, 510);
+        ctx.lineTo(15, 140);
+        ctx.arc(200, 225, 188, Math.PI * 1.15, Math.PI * 1.38);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(33, 510);
+        ctx.lineTo(33, 155);
+        ctx.stroke();
+
+        // 円形盤面フレームのゴールド飾り線
+        ctx.beginPath();
+        ctx.arc(200, 230, 183, Math.PI * 0.88, Math.PI * 2.12);
+        ctx.strokeStyle = state.bonus.active ? '#ff4d94' : '#eab308';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        // 下部アウト漏斗ガイド壁
+        ctx.fillStyle = '#29170d';
+        ctx.beginPath();
+        ctx.moveTo(0, 340);
+        ctx.lineTo(22, 340);
+        ctx.lineTo(135, 545);
+        ctx.lineTo(0, 545);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(400, 340);
+        ctx.lineTo(378, 340);
+        ctx.lineTo(265, 545);
+        ctx.lineTo(400, 545);
+        ctx.closePath();
+        ctx.fill();
+
+        // 2) 中央役物「白いクマ（メンヘラベア）」の描画
+        drawBearCenterpiece(ctx, now);
+
+        // 2.5) 回転風車（SPINNERS）の描画
+        SPINNERS.forEach(sp => {
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(sp.angle);
+          for (let k = 0; k < 4; k++) {
+            ctx.rotate(Math.PI * 0.5);
+            ctx.fillStyle = k % 2 === 0 ? '#ff85b3' : '#fde047';
+            ctx.beginPath();
+            ctx.roundRect(-2.5, -sp.r, 5, sp.r * 2, 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 0, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#5c3d28';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 3) 真鍮の釘の描画
+        for (let i = 0; i < PINS.length; i++) {
+          const p = PINS[i];
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r + 1.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#78350f';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#fde047';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x - 0.7, p.y - 0.7, p.r * 0.45, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        }
+
+        // 4) チャッカー（1・2入賞口）の描画
+        CHACKERS.forEach(chk => {
+          ctx.save();
+          const isTwo = chk.opens === 2;
+          const baseCol = isTwo ? '#f59e0b' : '#ec4899';
+
+          if (chk.flash > 0) {
+            ctx.beginPath();
+            ctx.arc(chk.x, chk.y, chk.r + 8 * chk.flash, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${chk.flash * 0.65})`;
+            ctx.fill();
+          }
+
+          // 受け皿U字ガイド
+          ctx.beginPath();
+          ctx.arc(chk.x, chk.y + 2, chk.r + 4, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // 入賞ポケット本体
+          ctx.beginPath();
+          ctx.arc(chk.x, chk.y, chk.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#180812';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = chk.flash > 0 ? '#ffffff' : baseCol;
+          ctx.stroke();
+
+          // 数字「1」「2」
+          ctx.fillStyle = isTwo ? '#fde047' : '#fbcfe8';
+          ctx.font = '900 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(chk.label, chk.x, chk.y + 0.5);
+          ctx.restore();
+        });
+
+        // 5) 銀色のパチンコ玉の描画
+        for (let i = 0; i < state.ballsList.length; i++) {
+          const b = state.ballsList[i];
+          ctx.save();
+          // 影
+          ctx.beginPath();
+          ctx.arc(b.x + 1.5, b.y + 2, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+          ctx.fill();
+
+          // 金属球グラデーション
+          const ballGrad = ctx.createRadialGradient(b.x - 2.2, b.y - 2.2, 1, b.x, b.y, b.r);
+          ballGrad.addColorStop(0, '#ffffff');
+          ballGrad.addColorStop(0.35, '#e2e8f0');
+          ballGrad.addColorStop(0.75, '#94a3b8');
+          ballGrad.addColorStop(1, '#334155');
+
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = ballGrad;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 6) ハートパーティクル＆ポップアップ文字
+        for (const p of state.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const pop of state.popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+          ctx.font = '900 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // 中央役物「白いクマ」＋「額『メンヘラ』発光」＋「お腹の内部役物」描画
+      function drawBearCenterpiece(ctx, now) {
+        const cx = BEAR.cx;
+        const hy = BEAR.headY;
+        const wings = getWingEndpoints();
+
+        ctx.save();
+
+        // --- A. 頭上の玉詰まり防止クリア屋根＆ハート振り分け飾り ---
+        const apexY = 88;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx - 62, 134);
+        ctx.lineTo(cx, apexY);
+        ctx.lineTo(cx + 62, 134);
+        ctx.strokeStyle = 'rgba(255, 228, 240, 0.85)';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ff66a3';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 頂点のハート型振り分けピン
+        ctx.fillStyle = '#ff2a7a';
+        ctx.beginPath();
+        ctx.arc(cx, apexY, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 8px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♥', cx, apexY + 0.5);
+        ctx.restore();
+
+        // --- B. 白い胴体＆お腹の内部役物ウィンドウ ---
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#5c3d28';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(cx - BEAR.bodyHalfW, BEAR.bodyTopY, BEAR.bodyHalfW * 2, BEAR.bodyBotY - BEAR.bodyTopY, [18, 18, 12, 12]);
+        ctx.fill();
+        ctx.stroke();
+
+        // 添付画像の特徴的な「胴体上部の2つの黒ポッチ」
+        ctx.fillStyle = '#1e1b18';
+        ctx.beginPath();
+        ctx.arc(cx - 24, 232, 4.5, 0, Math.PI * 2);
+        ctx.arc(cx + 24, 232, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // お腹のスケルトン内部役物ステージ (x: 148..252, y: 248..412)
+        ctx.fillStyle = '#140910';
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(cx - 52, 248, 104, 164, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // 内部役物 1段目：ゆらゆら病みハート振り子
+        ctx.strokeStyle = '#ff85b3';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, 250);
+        ctx.lineTo(state.inner.pendulumX, 286);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ff2a7a';
+        ctx.beginPath();
+        ctx.arc(state.inner.pendulumX, 286, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♥', state.inner.pendulumX, 287);
+
+        // 内部役物 2段目：左右にスライドする仕切りピン
+        const gateOffset = Math.sin(state.inner.wheelAngle) * 26;
+        const leftBlockerX = cx - 26 + gateOffset * 0.55;
+        const rightBlockerX = cx + 26 + gateOffset * 0.55;
+
+        [leftBlockerX, rightBlockerX].forEach(bx => {
+          ctx.fillStyle = '#f43f5e';
+          ctx.strokeStyle = '#ffe4e6';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(bx, 348, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // 内部役物 3段目：最下段「V」ゾーン＆左右ハズレ穴
+        const vHalfW = state.bonus.active ? 28 : 18;
+        ctx.fillStyle = '#090407';
+        ctx.fillRect(cx - 50, 396, 100, 15);
+
+        // V入賞ポケット
+        const vFlash = state.inner.vFlash > 0 || state.bonus.active;
+        ctx.fillStyle = vFlash ? '#ff1e6e' : '#b91c1c';
+        ctx.fillRect(cx - vHalfW, 395, vHalfW * 2, 16);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx - vHalfW, 395, vHalfW * 2, 16);
+
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('V', cx, 403.5);
+
+        // --- C. 両腕（羽根ギミック） ---
+        const drawArm = (arm) => {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#5c3d28';
+          ctx.lineWidth = 22;
+          ctx.beginPath();
+          ctx.moveTo(arm.x1, arm.y1);
+          ctx.lineTo(arm.x2, arm.y2);
+          ctx.stroke();
+
+          ctx.strokeStyle = state.wing.isOpen ? '#fff0f6' : '#ffffff';
+          ctx.lineWidth = 16;
+          ctx.beginPath();
+          ctx.moveTo(arm.x1, arm.y1);
+          ctx.lineTo(arm.x2, arm.y2);
+          ctx.stroke();
+
+          if (state.wing.isOpen) {
+            ctx.strokeStyle = '#ff4d94';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(arm.x1, arm.y1 - 6);
+            ctx.lineTo(arm.x2, arm.y2 - 6);
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+
+        drawArm(wings.left);
+        drawArm(wings.right);
+
+        // --- D. 白いクマの頭部・両耳・表情・額の「メンヘラ」表示 ---
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#5c3d28';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx - BEAR.earOffsetX, hy + BEAR.earOffsetY, BEAR.earR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx + BEAR.earOffsetX, hy + BEAR.earOffsetY, BEAR.earR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 顔の輪郭
+        ctx.beginPath();
+        ctx.arc(cx, hy, BEAR.headR, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#5c3d28';
+        ctx.stroke();
+
+        // ★ 額の「メンヘラ」電飾サイン（大当たり時に赤く激しく発光！）
+        ctx.save();
+        ctx.font = '900 13px "Hiragino Kaku Gothic ProN", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (state.bonus.active) {
+          const blink = 0.75 + Math.sin(now * 14) * 0.25;
+          ctx.shadowColor = '#ff0055';
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = `rgba(255, 0, 76, ${blink})`;
+          ctx.fillText('メンヘラ', cx, hy - 26);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 12.5px "Hiragino Kaku Gothic ProN", sans-serif';
+          ctx.fillText('メンヘラ', cx, hy - 26);
+        } else {
+          ctx.fillStyle = 'rgba(92, 61, 40, 0.14)';
+          ctx.fillText('メンヘラ', cx, hy - 26);
+        }
+        ctx.restore();
+
+        // 瞳（通常時はつぶらな黒丸、大当たり時はピンクのハート目♡）
+        if (state.bonus.active) {
+          ctx.fillStyle = '#ff1e6e';
+          ctx.font = 'bold 17px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('♥', cx - 19, hy - 2);
+          ctx.fillText('♥', cx + 19, hy - 2);
+        } else {
+          ctx.fillStyle = '#1e1b18';
+          ctx.beginPath();
+          ctx.arc(cx - 19, hy - 2, 6.2, 0, Math.PI * 2);
+          ctx.arc(cx + 19, hy - 2, 6.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 鼻（逆三角形丸み）と「ω」の口
+        ctx.fillStyle = '#1e1b18';
+        ctx.beginPath();
+        ctx.ellipse(cx, hy + 8, 6.5, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#1e1b18';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, hy + 11);
+        ctx.lineTo(cx, hy + 16);
+        ctx.moveTo(cx - 11, hy + 15);
+        ctx.quadraticCurveTo(cx - 5.5, hy + 22, cx, hy + 16);
+        ctx.quadraticCurveTo(cx + 5.5, hy + 22, cx + 11, hy + 15);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------------
+         7. コントロール操作イベント登録
+         ------------------------------------------------------------------------ */
+      powerSlider.addEventListener('input', (e) => {
+        state.shooter.power = Number(e.target.value);
+      });
+
+      document.getElementById('presetLeft').addEventListener('click', () => {
+        state.shooter.power = 54;
+        powerSlider.value = 54;
+      });
+      document.getElementById('presetCenter').addEventListener('click', () => {
+        state.shooter.power = 66;
+        powerSlider.value = 66;
+      });
+      document.getElementById('presetRight').addEventListener('click', () => {
+        state.shooter.power = 82;
+        powerSlider.value = 82;
+      });
+
+      // 長押し打ち出し
+      const startHold = (e) => {
+        e.preventDefault();
+        sound.init();
+        state.shooter.holding = true;
+      };
+      const endHold = (e) => {
+        e.preventDefault();
+        state.shooter.holding = false;
+      };
+      btnShoot.addEventListener('mousedown', startHold);
+      btnShoot.addEventListener('mouseup', endHold);
+      btnShoot.addEventListener('mouseleave', endHold);
+      btnShoot.addEventListener('touchstart', startHold, { passive: false });
+      btnShoot.addEventListener('touchend', endHold, { passive: false });
+
+      // AUTO打ちトグル
+      btnAuto.addEventListener('click', () => {
+        sound.init();
+        state.shooter.auto = !state.shooter.auto;
+        btnAuto.classList.toggle('active', state.shooter.auto);
+        btnAuto.textContent = state.shooter.auto ? '⏹ AUTO停止' : '🔄 AUTO打ち';
+      });
+
+      // 上皿補充 (+250玉)
+      btnRefill.addEventListener('click', () => {
+        sound.init();
+        sound.playRoundUp();
+        state.balls += 250;
+        updateHUD();
+        setBanner('上皿に +250玉 補充しました！', state.bonus.active);
+      });
+
+      // サウンド切替
+      soundBtn.addEventListener('click', () => {
+        const on = sound.toggle();
+        soundBtn.textContent = on ? '🔊 音ON' : '🔇 音OFF';
+      });
+
+      // スペースキーでも発射
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+          e.preventDefault();
+          sound.init();
+          state.shooter.holding = true;
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space') {
+          state.shooter.holding = false;
+        }
+      });
+
+      /* ------------------------------------------------------------------------
+         8. メインループ起動
+         ------------------------------------------------------------------------ */
+      let lastTs = 0;
+
+      function mainLoop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        updatePhysics(dt);
+        render();
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      window.addEventListener('load', () => {
+        updateHUD();
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
