@@ -561,7 +561,7 @@
       const PLAYLIST = [
         { title: '♪ Track 1: 涙の海を越えて.mp3', src: 'bgm.mp3' },
         { title: '♪ Track 2: 寒雷.mp3',     src: 'bgm2.mp3' },
-        { title: '♪ Track 3: Monokuro no Natsu.mp3',    src: 'bgm3.mp3' }
+        { title: '♪ Track 3: Monokuro_no_Natsu.mp3',    src: 'bgm3.mp3' }
       ];
 
       const bgmAudio = document.getElementById('siteBgm');
@@ -599,7 +599,7 @@
         if (isPlaying) {
           bgmIcon.textContent = '🎶';
           bgmIcon.classList.add('playing-note');
-          bgmText.textContent = '停止する';
+          bgmText.textContent = '停止';
           toggleBtn.classList.remove('from-pink-500', 'to-rose-500');
           toggleBtn.classList.add('from-emerald-500', 'to-teal-600', 'shadow-emerald-500/30');
 
