@@ -523,12 +523,12 @@
         STANDBY
       </span>
       <span id="trackCounter" class="shrink-0 text-[11px] font-mono font-bold text-pink-400">
-        1/3
+        1/10
       </span>
       <div class="flex-1 overflow-hidden relative">
         <div id="tickerTrack" class="ticker-track ticker-paused text-xs sm:text-sm font-bold text-amber-200">
-          <span class="pr-12 ticker-label">♪ Track 1: 涙の海を越えて (bgm.mp3)</span>
-          <span class="pr-12 ticker-label">♪ Track 1: 涙の海を越えて (bgm.mp3)</span>
+          <span class="pr-12 ticker-label">♪ Track 1: 涙の海を越えて (涙の海を越えて.mp3)</span>
+          <span class="pr-12 ticker-label">♪ Track 1: 涙の海を越えて (涙の海を越えて.mp3)</span>
         </div>
       </div>
     </div>
@@ -556,12 +556,19 @@
       'use strict';
 
       /* ======================================================================
-         ★ プレイリスト設定（GitHubに上げたMP3のファイル名と曲名をここに追加！）
+         ★ プレイリスト設定（全10曲：GitHubに上げたMP3のファイル名と曲名を設定！）
          ====================================================================== */
       const PLAYLIST = [
         { title: '♪ Track 1: 涙の海を越えて', src: '涙の海を越えて.mp3' },
-        { title: '♪ Track 2: 寒雷',          src: '寒雷.mp3' },
-        { title: '♪ Track 3: モノクロの夏',   src: 'Monokuro_no_Natsu.mp3' }
+        { title: '♪ Track 2: 寒雷',           src: '寒雷.mp3' },
+        { title: '♪ Track 3: モノクロの夏',   src: 'Monokuro_no_Natsu.mp3' },
+        { title: '♪ Track 4: 曲名4を入れてね', src: 'bgm4.mp3' },
+        { title: '♪ Track 5: 曲名5を入れてね', src: 'bgm5.mp3' },
+        { title: '♪ Track 6: 曲名6を入れてね', src: 'bgm6.mp3' },
+        { title: '♪ Track 7: 曲名7を入れてね', src: 'bgm7.mp3' },
+        { title: '♪ Track 8: 曲名8を入れてね', src: 'bgm8.mp3' },
+        { title: '♪ Track 9: 曲名9を入れてね', src: 'bgm9.mp3' },
+        { title: '♪ Track 10: 曲名10を入れてね', src: 'bgm10.mp3' }
       ];
 
       const bgmAudio = document.getElementById('siteBgm');
@@ -599,7 +606,7 @@
         if (isPlaying) {
           bgmIcon.textContent = '🎶';
           bgmIcon.classList.add('playing-note');
-          bgmText.textContent = '停止';
+          bgmText.textContent = '停止する';
           toggleBtn.classList.remove('from-pink-500', 'to-rose-500');
           toggleBtn.classList.add('from-emerald-500', 'to-teal-600', 'shadow-emerald-500/30');
 
@@ -610,7 +617,7 @@
         } else {
           bgmIcon.textContent = '🎵';
           bgmIcon.classList.remove('playing-note');
-          bgmText.textContent = '音楽再生♪';
+          bgmText.textContent = '音楽を再生する♪';
           toggleBtn.classList.remove('from-emerald-500', 'to-teal-600', 'shadow-emerald-500/30');
           toggleBtn.classList.add('from-pink-500', 'to-rose-500');
 
