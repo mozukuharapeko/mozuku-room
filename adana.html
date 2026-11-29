@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>あだ名付け名人のあだ名ジェネレーター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 100%);
+      min-height: 100vh;
+    }
+
+    /* 和風看板風の二重枠 */
+    .master-card {
+      background: linear-gradient(180deg, #161b2e 0%, #0d111d 100%);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), inset 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    /* 吹き出しのしっぽ */
+    .speech-bubble {
+      position: relative;
+    }
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 8px 10px 8px 0;
+      border-style: solid;
+      border-color: transparent #334155 transparent transparent;
+    }
+    @media (max-width: 480px) {
+      .speech-bubble::before {
+        left: 24px;
+        top: -10px;
+        transform: none;
+        border-width: 0 8px 10px 8px;
+        border-color: transparent transparent #334155 transparent;
+      }
+    }
+
+    /* ドンッ！と出る決定アニメーション */
+    @keyframes popImpact {
+      0% { transform: scale(0.75); opacity: 0.2; }
+      60% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-impact {
+      animation: popImpact 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ガーン！と揺れる拒否アニメーション */
+    @keyframes shakeReject {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-reject {
+      animation: shakeReject 0.42s ease-in-out;
+    }
+  </style>
+</head>
+<body class="text-slate-100 flex flex-col items-center justify-center p-3 sm:p-5">
+
+  <!-- メインコンテナ -->
+  <div class="w-full max-w-xl master-card rounded-2xl p-4 sm:p-6 flex flex-col gap-4 relative overflow-hidden">
+
+    <!-- ヘッダー -->
+    <header class="flex items-center justify-between border-b border-slate-700/80 pb-3">
+      <div class="flex items-center gap-2">
+        <span class="bg-amber-500 text-slate-950 font-black text-xs px-2.5 py-1 rounded-full tracking-wider">命名道場</span>
+        <h1 class="text-lg sm:text-xl font-black tracking-tight bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
+          あだ名付け名人の館
+        </h1>
+      </div>
+      <button id="soundToggle" type="button"
+        class="bg-slate-800 hover:bg-slate-700 border border-amber-500/60 text-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg transition active:scale-95">
+        🔊 音ON
+      </button>
+    </header>
+
+    <!-- あだ名付け名人キャラクター＆吹き出しエリア -->
+    <section id="masterArea" class="bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center gap-3.5 transition-colors duration-300">
+      <!-- 名人アバター -->
+      <div class="flex items-center gap-3 sm:flex-col sm:gap-1 shrink-0">
+        <div id="masterAvatar"
+          class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/20 to-slate-800 border-2 border-amber-400 flex items-center justify-center text-4xl shadow-inner transition-transform duration-200">
+          🧐
+        </div>
+        <div class="sm:text-center">
+          <div class="text-[11px] font-black text-amber-400 tracking-wider">人間国宝(自称)</div>
+          <div class="text-xs font-extrabold text-slate-200">あだ名付け名人</div>
+        </div>
+      </div>
+
+      <!-- 名人のセリフ吹き出し -->
+      <div id="masterBubble" class="speech-bubble flex-1 w-full bg-slate-800 border border-slate-600 rounded-xl p-3 text-sm leading-relaxed font-bold text-slate-100">
+        「ほう…ワシに最高のあだ名を付けてほしいとな？まずはそこに<span class="text-amber-300">お前の名前</span>を書いてみせい！」
+      </div>
+    </section>
+
+    <!-- 名前入力欄＆ジャンル選択 -->
+    <section class="flex flex-col gap-3">
+      <!-- 名前入力 -->
+      <div class="bg-slate-900/70 border border-slate-700/90 rounded-xl p-3">
+        <label for="userNameInput" class="block text-xs font-extrabold text-amber-300 mb-1.5">
+          ✍️ 使う人の名前（空欄なら「お前」として命名するぞ）
+        </label>
+        <div class="flex gap-2">
+          <input id="userNameInput" type="text" maxlength="12" placeholder="例：たろう / もずく / 勇者"
+            class="flex-1 bg-slate-950 border border-slate-600 focus:border-amber-400 focus:outline-none rounded-lg px-3 py-2 text-sm font-bold text-white placeholder-slate-500 transition" />
+          <button id="clearNameBtn" type="button"
+            class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg border border-slate-600 transition">
+            消去
+          </button>
+        </div>
+      </div>
+
+      <!-- ジャンル選択タブ -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="categoryTabs">
+        <button type="button" data-cat="all"
+          class="cat-btn active bg-amber-500 text-slate-950 font-black text-xs py-2 px-2 rounded-lg border border-amber-300 transition">
+          🎲 おまかせ
+        </button>
+        <button type="button" data-cat="neta"
+          class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs py-2 px-2 rounded-lg border border-slate-600 transition">
+          🤣 ネタ・やらかし
+        </button>
+        <button type="button" data-cat="rpg"
+          class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs py-2 px-2 rounded-lg border border-slate-600 transition">
+          ⚔️ 中二病・RPG
+        </button>
+        <button type="button" data-cat="ai"
+          class="cat-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs py-2 px-2 rounded-lg border border-slate-600 transition">
+          💻 AI・フライング
+        </button>
+      </div>
+    </section>
+
+    <!-- 命名結果ディスプレイ -->
+    <section id="resultBox"
+      class="bg-slate-950 border-2 border-slate-700 rounded-2xl p-4 sm:p-5 text-center flex flex-col items-center justify-center min-h-[156px] relative transition-all">
+      <div id="targetLabel" class="text-xs font-bold text-slate-400 mb-1">
+        下のボタンを押して名人に命名してもらおう
+      </div>
+
+      <!-- 〇〇の〇〇 -->
+      <div id="fullTitleText" class="text-lg sm:text-2xl font-black text-amber-200 tracking-wide my-1 break-words">
+        ？？？ の ？？？
+      </div>
+
+      <!-- 略して〇〇〇！ -->
+      <div id="shortBox" class="mt-1.5 bg-gradient-to-r from-amber-500/20 via-yellow-500/25 to-amber-500/20 border border-amber-400/60 rounded-xl px-4 py-2">
+        <span class="text-xs sm:text-sm font-extrabold text-amber-300">略して</span>
+        <span id="shortNameText" class="text-2xl sm:text-3xl font-black text-white mx-1 tracking-wider">「 ？？？ 」</span>
+        <span class="text-xs sm:text-sm font-extrabold text-amber-300">！</span>
+      </div>
+    </section>
+
+    <!-- メインアクションボタン -->
+    <div class="flex gap-2.5">
+      <button id="generateBtn" type="button"
+        class="flex-1 bg-gradient-to-b from-amber-400 via-amber-500 to-orange-600 hover:brightness-110 active:translate-y-0.5 text-slate-950 font-black text-base sm:text-lg py-3.5 px-4 rounded-xl shadow-lg shadow-amber-500/25 border border-amber-200 transition cursor-pointer">
+        🖌️ 名人に命名してもらう！
+      </button>
+      <button id="copyBtn" type="button" disabled
+        class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-amber-300 font-bold text-xs sm:text-sm px-4 rounded-xl border border-slate-600 transition flex flex-col items-center justify-center shrink-0">
+        <span>📋</span>
+        <span>コピー</span>
+      </button>
+    </div>
+
+    <!-- 命名履歴（直近5件） -->
+    <section class="border-t border-slate-800 pt-3">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-extrabold text-slate-400">📜 最近の命名記録</span>
+        <span id="moodIndicator" class="text-[11px] font-bold text-emerald-400">名人の機嫌：上々</span>
+      </div>
+      <div id="historyList" class="flex flex-col gap-1.5 max-h-32 overflow-y-auto pr-1 text-xs">
+        <div class="text-slate-500 text-center py-2">まだ命名記録はありません</div>
+      </div>
+    </section>
+
+    <!-- コピー完了トースト -->
+    <div id="toast"
+      class="pointer-events-none opacity-0 transition-opacity duration-200 fixed bottom-6 left-1/2 -translate-x-1/2 bg-amber-500 text-slate-950 font-black text-xs px-4 py-2 rounded-full shadow-xl z-50">
+      クリップボードにコピーしました！
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. Web Audio API 効果音エンジン（和太鼓・ドラムロール・ズコー音）
+         ---------------------------------------------------------------------- */
+      class DojoAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) this.init();
+          return this.enabled;
+        }
+        playTick() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520 + Math.random() * 180, t);
+          gain.gain.setValueAtTime(0.05, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.045);
+        }
+        playSuccess() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(f, t + i * 0.06);
+            gain.gain.setValueAtTime(0.07, t + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.25);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t + i * 0.06);
+            osc.stop(t + i * 0.06 + 0.26);
+          });
+        }
+        playReject() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          // ガーン・ズコーッという下降音
+          [196, 185, 130.81].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            const start = t + i * 0.14;
+            osc.frequency.setValueAtTime(f, start);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.72, start + 0.22);
+            gain.gain.setValueAtTime(0.09, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.25);
+          });
+        }
+      }
+
+      const audio = new DojoAudio();
+
+      /* ----------------------------------------------------------------------
+         2. パーツ辞書（前半[text, 略音2文字] × 後半[text, 略音2文字]）
+         ---------------------------------------------------------------------- */
+      const PARTS = {
+        neta: {
+          first: [
+            ['もずく推し', 'モズ'],
+            ['深夜テンション', 'シン'],
+            ['昼寝ガチ勢', 'ヒル'],
+            ['コタツ依存', 'コタ'],
+            ['ポテチ完食', 'ポテ'],
+            ['二度寝常習', 'ニド'],
+            ['無計画散歩', 'ムケ'],
+            ['唐揚げ愛', 'カラ'],
+            ['言い訳天才', 'イイ'],
+            ['ガチャ爆死', 'ガチ']
+          ],
+          second: [
+            ['大魔王', 'マオ'],
+            ['番長', 'バン'],
+            ['マスター', 'マス'],
+            ['職人', 'ショク'],
+            ['モンスター', 'モン'],
+            ['暴走機関車', 'ボウ'],
+            ['伝道師', 'デン'],
+            ['ファンタジスタ', 'ファン'],
+            ['仙人', 'セン'],
+            ['プリンス', 'プリ']
+          ]
+        },
+        rpg: {
+          first: [
+            ['漆黒の翼', 'シッ'],
+            ['紅蓮の炎', 'グレ'],
+            ['封印されし闇', 'フウ'],
+            ['ロトの血筋', 'ロト'],
+            ['星屑の記憶', 'ホシ'],
+            ['黄昏の雷鳴', 'タソ'],
+            ['終焉を告げる', 'シュウ'],
+            ['聖なる光', 'セイ'],
+            ['深淵を覗く', 'シン'],
+            ['伝説の勇者', 'デン']
+          ],
+          second: [
+            ['継承者', 'ケイ'],
+            ['破壊神', 'ハカ'],
+            ['魔導士', 'マド'],
+            ['聖騎士', 'セイ'],
+            ['覇王', 'ハオ'],
+            ['観測者', 'カン'],
+            ['執行人', 'シッ'],
+            ['守護神', 'シュゴ'],
+            ['竜騎士', 'リュウ'],
+            ['創造主', 'ソウ']
+          ]
+        },
+        ai: {
+          first: [
+            ['コード出したがり', 'コダ'],
+            ['フライング実装', 'フラ'],
+            ['即レス暴走', 'ソク'],
+            ['無限ループ', 'ムゲ'],
+            ['仕様変更', 'シヨ'],
+            ['全自動生成', 'ゼン'],
+            ['深夜デプロイ', 'シン'],
+            ['バグ量産', 'バグ'],
+            ['早とちり', 'ハヤ'],
+            ['爆速コンパイル', 'バク']
+          ],
+          second: [
+            ['AI', 'エー'],
+            ['エンジニア', 'エン'],
+            ['アーキテクト', 'アキ'],
+            ['ウィザード', 'ウィザ'],
+            ['ハッカー', 'ハッ'],
+            ['プロンプター', 'プロ'],
+            ['デバッガー', 'デバ'],
+            ['システム', 'シス'],
+            ['マシン', 'マシ'],
+            ['クリエイター', 'クリ']
+          ]
+        }
+      };
+
+      // 名人の塩対応（「帰れ」パターン）セリフ集
+      const REJECT_LINES = [
+        {
+          short: 'そんな気分じゃない帰れ',
+          title: '本日の営業終了のお知らせ',
+          speech: '「……あ？ 今そういう気分じゃないんじゃ。お茶飲んで寝るから帰れ帰れ！」',
+          avatar: '😒'
+        },
+        {
+          short: '帰れ',
+          title: '名人の圧倒的気分屋',
+          speech: '「今日は筆がまったく乗らん！ 顔洗って明日また出直してこい、帰れ！」',
+          avatar: '💢'
+        },
+        {
+          short: '無理、帰れ',
+          title: '腰が痛くて命名拒否',
+          speech: '「あだ名を考える脳みそが今お休み中じゃ。ほれ、戸を閉めて帰れ！」',
+          avatar: '😪'
+        },
+        {
+          short: '今忙しい帰れ',
+          title: 'もずく酢を食べていて多忙',
+          speech: '「今ちょうど美味いもずく酢を啜っておるところじゃ！ 邪魔するな帰れ！」',
+          avatar: '😤'
+        },
+        {
+          short: '出直して帰れ',
+          title: '門前払いストロングスタイル',
+          speech: '「お前のオーラが今日は眠そうじゃな。ワシも眠いから帰れ！」',
+          avatar: '🥱'
+        }
+      ];
+
+      // 命名成功時の名人のコメント
+      const PRAISE_LINES = [
+        '「カッカッカ！ どうじゃ、これ以上ないほどピッタリな名じゃろう！」',
+        '「むむっ…降りてきたぞ！ 今日一番の傑作が誕生してしもうたわい！」',
+        '「ほれ、明日から学校でも職場でもこのあだ名で名乗るがよい！」',
+        '「ワシの審美眼に狂いはない。一生大事に使うんじゃぞ！」',
+        '「うむ、語呂の良さが芸術の域に達しておるな！ 天才かもしれんワシ！」'
+      ];
+
+      /* ----------------------------------------------------------------------
+         3. DOM参照・状態管理
+         ---------------------------------------------------------------------- */
+      const userNameInput = document.getElementById('userNameInput');
+      const clearNameBtn = document.getElementById('clearNameBtn');
+      const masterArea = document.getElementById('masterArea');
+      const masterAvatar = document.getElementById('masterAvatar');
+      const masterBubble = document.getElementById('masterBubble');
+      const resultBox = document.getElementById('resultBox');
+      const targetLabel = document.getElementById('targetLabel');
+      const fullTitleText = document.getElementById('fullTitleText');
+      const shortBox = document.getElementById('shortBox');
+      const shortNameText = document.getElementById('shortNameText');
+      const generateBtn = document.getElementById('generateBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const historyList = document.getElementById('historyList');
+      const moodIndicator = document.getElementById('moodIndicator');
+      const soundToggle = document.getElementById('soundToggle');
+      const toast = document.getElementById('toast');
+
+      let currentCategory = 'all';
+      let isRolling = false;
+      let lastReject = false; // 連続で「帰れ」が出すぎないように制御
+      let lastShareText = '';
+      const history = [];
+
+      // ひらがな→カタカナ変換（略称生成用）
+      function toKatakana(str) {
+        return str.replace(/[\u3041-\u3096]/g, ch =>
+          String.fromCharCode(ch.charCodeAt(0) + 0x60)
+        );
+      }
+
+      // 入力された名前から2文字のカタカナ略音を作る
+      function extractNameShort(name) {
+        const cleaned = name.replace(/[^ぁ-んァ-ヶーa-zA-Z0-9一-龠]/g, '');
+        if (!cleaned) return null;
+        const kata = toKatakana(cleaned);
+        if (kata.length === 1) return kata + 'ー';
+        return kata.slice(0, 2);
+      }
+
+      function getPoolByCategory(cat) {
+        if (cat !== 'all' && PARTS[cat]) {
+          return PARTS[cat];
+        }
+        return {
+          first: [...PARTS.neta.first, ...PARTS.rpg.first, ...PARTS.ai.first],
+          second: [...PARTS.neta.second, ...PARTS.rpg.second, ...PARTS.ai.second]
+        };
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      /* ----------------------------------------------------------------------
+         4. あだ名生成＆ドラムロール演出
+         ---------------------------------------------------------------------- */
+      function startGenerate() {
+        if (isRolling) return;
+        isRolling = true;
+        audio.init();
+
+        const rawName = userNameInput.value.trim();
+        const displayName = rawName || 'お前';
+        const pool = getPoolByCategory(currentCategory);
+
+        // 見た目をリセット
+        resultBox.classList.remove('animate-impact', 'animate-reject', 'border-red-500/80', 'bg-red-950/30');
+        resultBox.classList.add('border-slate-700', 'bg-slate-950');
+        masterArea.classList.remove('border-red-500/70');
+        masterAvatar.textContent = '🤔';
+        masterBubble.innerHTML = `「むむむ… <span class="text-amber-300">${escapeHtml(displayName)}</span> の魂の響きを読み取っておるぞ…！」`;
+        targetLabel.textContent = `${displayName} を鑑定中…`;
+
+        let ticks = 0;
+        const maxTicks = 12;
+
+        const timer = setInterval(() => {
+          ticks++;
+          audio.playTick();
+
+          const f = pickRandom(pool.first);
+          const s = pickRandom(pool.second);
+          fullTitleText.textContent = `${f[0]} の ${s[0]}`;
+          shortNameText.textContent = `「 ${f[1] + s[1]} 」`;
+
+          if (ticks >= maxTicks) {
+            clearInterval(timer);
+            finalizeResult(rawName, displayName, pool);
+          }
+        }, 55);
+      }
+
+      function finalizeResult(rawName, displayName, pool) {
+        isRolling = false;
+
+        // 約20%の確率で名人が機嫌を損ねて「帰れ」と言う（ただし2回連続はしない）
+        const shouldReject = !lastReject && Math.random() < 0.20;
+
+        if (shouldReject) {
+          lastReject = true;
+          const rej = pickRandom(REJECT_LINES);
+
+          audio.playReject();
+          masterAvatar.textContent = rej.avatar;
+          masterBubble.innerHTML = rej.speech;
+          masterArea.classList.add('border-red-500/70');
+
+          moodIndicator.textContent = '名人の機嫌：最悪（塩対応）';
+          moodIndicator.className = 'text-[11px] font-bold text-rose-400';
+
+          targetLabel.textContent = `【${displayName} への塩対応】`;
+          fullTitleText.textContent = rej.title;
+          shortNameText.textContent = `「 ${rej.short} 」`;
+
+          resultBox.classList.remove('border-slate-700', 'bg-slate-950');
+          resultBox.classList.add('border-red-500/80', 'bg-red-950/30', 'animate-reject');
+
+          lastShareText = `あだ名付け名人に「${displayName}」のあだ名を頼んだら『${rej.short}』と追い返された！`;
+          copyBtn.disabled = false;
+          pushHistory(displayName, rej.title, rej.short, true);
+          return;
+        }
+
+        // 通常の命名成功パターン
+        lastReject = false;
+        audio.playSuccess();
+
+        let firstPair = pickRandom(pool.first);
+        const secondPair = pickRandom(pool.second);
+
+        // 名前が入力されている場合、35%の確率で名前を組み込んだ特別あだ名にする！
+        if (rawName && Math.random() < 0.35) {
+          const nameShort = extractNameShort(rawName);
+          if (nameShort) {
+            const customTemplates = [
+              [`${rawName}界の覇者`, nameShort],
+              [`生まれながらの${rawName}`, nameShort],
+              [`伝説の${rawName}系`, nameShort],
+              [`覚醒せし${rawName}`, nameShort]
+            ];
+            firstPair = pickRandom(customTemplates);
+          }
+        }
+
+        const fullTitle = `${firstPair[0]} の ${secondPair[0]}`;
+        const shortName = firstPair[1] + secondPair[1];
+
+        masterAvatar.textContent = '🤩';
+        masterBubble.innerHTML = pickRandom(PRAISE_LINES);
+        moodIndicator.textContent = '名人の機嫌：ノリノリ';
+        moodIndicator.className = 'text-[11px] font-bold text-emerald-400';
+
+        targetLabel.textContent = `✨ ${displayName} の新しいあだ名 ✨`;
+        fullTitleText.textContent = fullTitle;
+        shortNameText.textContent = `「 ${shortName} 」`;
+
+        resultBox.classList.add('animate-impact');
+
+        lastShareText = `${displayName}のあだ名は【${fullTitle}】略して「${shortName}」！`;
+        copyBtn.disabled = false;
+        pushHistory(displayName, fullTitle, shortName, false);
+      }
+
+      /* ----------------------------------------------------------------------
+         5. 履歴管理・コピー・UIイベント
+         ---------------------------------------------------------------------- */
+      function pushHistory(targetName, title, shortName, isRejected) {
+        history.unshift({ targetName, title, shortName, isRejected });
+        if (history.length > 6) history.pop();
+
+        historyList.innerHTML = history.map(item => {
+          if (item.isRejected) {
+            return `
+              <div class="flex items-center justify-between bg-rose-950/40 border border-rose-800/60 rounded-lg px-2.5 py-1.5 text-rose-300">
+                <span class="truncate">💢 [${escapeHtml(item.targetName)}] 門前払い</span>
+                <span class="font-black shrink-0 ml-2">「${escapeHtml(item.shortName)}」</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-300">
+              <span class="truncate">🏷️ [${escapeHtml(item.targetName)}] ${escapeHtml(item.title)}</span>
+              <span class="font-black text-amber-300 shrink-0 ml-2">略して「${escapeHtml(item.shortName)}」</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+        setTimeout(() => {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 1800);
+      }
+
+      // ジャンル切替
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentCategory = btn.dataset.cat;
+          document.querySelectorAll('.cat-btn').forEach(b => {
+            b.className = 'cat-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs py-2 px-2 rounded-lg border border-slate-600 transition';
+          });
+          btn.className = 'cat-btn active bg-amber-500 text-slate-950 font-black text-xs py-2 px-2 rounded-lg border border-amber-300 transition';
+        });
+      });
+
+      generateBtn.addEventListener('click', startGenerate);
+
+      userNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          startGenerate();
+        }
+      });
+
+      clearNameBtn.addEventListener('click', () => {
+        userNameInput.value = '';
+        userNameInput.focus();
+      });
+
+      copyBtn.addEventListener('click', () => {
+        if (!lastShareText) return;
+        const ta = document.createElement('textarea');
+        ta.value = lastShareText;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('あだ名をコピーしました！');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      });
+
+      soundToggle.addEventListener('click', () => {
+        const on = audio.toggle();
+        soundToggle.textContent = on ? '🔊 音ON' : '🔇 音OFF';
+      });
+    })();
+  </script>
+</body>
+</html>
