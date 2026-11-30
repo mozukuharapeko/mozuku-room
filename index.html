@@ -50,7 +50,7 @@
       border-radius: 28px;
       box-shadow: 0 5px 0 #17171a;
       padding: 18px 24px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -72,6 +72,222 @@
     .logo span { color: #8fbde6; font-size: 20px; }
     .sub-text { font-size: 12px; color: var(--ink-soft); }
     header .sub-text { background: var(--panel2); border-radius: 99px; padding: 3px 14px; color: var(--ink); }
+
+    /* ======================================================================
+       BGMプレイヤー（ランダム再生・1曲リピート・音量200%ブースト対応）
+       ====================================================================== */
+    .bgm-player {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--cream);
+      border: 2px solid var(--line);
+      border-radius: 22px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 0 #17171a;
+    }
+    .bgm-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .bgm-nav-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--panel2);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      border: 2px solid var(--line);
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+    }
+    .bgm-nav-btn:hover { background: #45454e; }
+    .bgm-nav-btn:active { transform: scale(0.95); }
+    .bgm-nav-btn.is-active {
+      background: var(--orange-soft);
+      color: var(--on-pastel);
+      border-color: var(--orange);
+      box-shadow: 0 0 8px rgba(255, 178, 122, 0.35);
+    }
+
+    .bgm-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 16px;
+      border: none;
+      border-radius: 99px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #9f1239;
+      transition: filter 0.15s, transform 0.1s;
+    }
+    .bgm-toggle-btn:hover { filter: brightness(1.08); }
+    .bgm-toggle-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9f1239; }
+    .bgm-toggle-btn.is-playing {
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      box-shadow: 0 3px 0 #065f46;
+    }
+    .bgm-toggle-btn.is-playing:active { box-shadow: 0 1px 0 #065f46; }
+
+    .bgm-volume {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding-left: 4px;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .bgm-volume input[type="range"] {
+      width: 78px;
+      accent-color: #f472b6;
+      cursor: pointer;
+    }
+    .bgm-vol-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 36px;
+      color: var(--ink);
+    }
+    .bgm-vol-val.is-boost { color: #ffbf93; }
+
+    /* 中央：Now Playing ティッカー */
+    .bgm-display {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #202024;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      padding: 6px 12px;
+      overflow: hidden;
+    }
+    .bgm-badge {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--panel2);
+      color: var(--ink-soft);
+      border: 1px solid var(--line);
+    }
+    .bgm-badge.is-onair {
+      background: rgba(236, 72, 153, 0.2);
+      color: #f9a8d4;
+      border-color: rgba(236, 72, 153, 0.55);
+      animation: badgePulse 1.4s infinite ease-in-out;
+    }
+    @keyframes badgePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .bgm-counter {
+      flex-shrink: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f472b6;
+    }
+    .ticker-wrap {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    @keyframes tickerSlide {
+      0%   { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerSlide 14s linear infinite;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--lemon);
+    }
+    .ticker-paused { animation-play-state: paused; }
+    .ticker-label { padding-right: 48px; }
+
+    /* 右端：波形ビジュアライザー */
+    .bgm-visualizer {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 30px;
+      padding: 5px 10px;
+      background: #202024;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.2); }
+      50%      { transform: scaleY(1); }
+    }
+    .eq-bar {
+      width: 4px;
+      height: 100%;
+      border-radius: 99px;
+      transform-origin: bottom;
+      transform: scaleY(0.2);
+      transition: transform 0.2s ease;
+    }
+    .eq-active .eq-bar {
+      animation: eqPulse var(--dur, 0.6s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes noteBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(10deg); }
+    }
+    .playing-note {
+      display: inline-block;
+      animation: noteBounce 0.65s infinite ease-in-out;
+    }
+
+    .bgm-notice {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #3b1822;
+      border: 2px solid #f43f5e;
+      color: #fecdd3;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: 99px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+    }
+    .bgm-notice[hidden] { display: none; }
+
+    @media (max-width: 860px) {
+      .bgm-player { flex-direction: column; }
+      .bgm-visualizer { display: none; }
+    }
 
     /* 検索（Googleのみ） */
     .search-box {
@@ -249,10 +465,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 捨てメールアドレス発行 */
-    .mail-result[readonly] { cursor: text; }
-    .mail-note { min-height: 1.6em; }
-
     /* 論文風モーダル */
     .paper-modal {
       margin: auto;
@@ -406,281 +618,59 @@
       <div class="logo">🐰MOZUU! <span>JAPAN</span>🐻</div>
       <div class="sub-text" style="background:none;padding:0;">もずーじゃぱん ポータル</div>
     </div>
-    <div class="sub-text">2026年10月31日 | ポータル公開中 ✨</div>
+    <div class="sub-text">2026年12月 | ポータル公開中 ✨</div>
   </header>
 
-     <html lang="ja">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MP3 音楽再生ボタン</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-    }
-
-    /* 再生中に音符がぴょこぴょこ揺れるアニメーション */
-    @keyframes noteBounce {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-3px) rotate(10deg); }
-    }
-    .playing-note {
-      display: inline-block;
-      animation: noteBounce 0.65s infinite ease-in-out;
-    }
-
-    /* 曲名ティッカー（電光掲示板スクロール） */
-    @keyframes tickerSlide {
-      0%   { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
-    }
-    .ticker-track {
-      display: flex;
-      width: max-content;
-      animation: tickerSlide 14s linear infinite;
-    }
-    .ticker-paused {
-      animation-play-state: paused;
-    }
-
-    /* リアルタイム風波形ビジュアライザー（イコライザーバー） */
-    @keyframes eqPulse {
-      0%, 100% { transform: scaleY(0.2); }
-      50%      { transform: scaleY(1); }
-    }
-    .eq-bar {
-      transform-origin: bottom;
-      transform: scaleY(0.2);
-      transition: transform 0.2s ease;
-    }
-    .eq-active .eq-bar {
-      animation: eqPulse var(--dur, 0.6s) ease-in-out infinite alternate;
-      animation-delay: var(--delay, 0s);
-    }
-  </style>
-</head>
-<body class="bg-slate-950 text-white min-h-screen flex items-center justify-center p-4">
-
-  <!-- ======================================================================
-       ▼ ここから自分のHTMLにコピペして使えます（横幅フルフィット版） ▼
-       ====================================================================== -->
-  <div class="w-full flex flex-col md:flex-row items-center justify-between gap-3 bg-slate-900/90 border border-slate-700/90 rounded-2xl px-4 py-3 shadow-xl">
-
-    <!-- 左側：前の曲・再生/停止・次の曲ボタン＆音量スライダー -->
-    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 shrink-0">
-      <!-- 前の曲ボタン -->
-      <button
-        id="bgmPrevBtn"
-        type="button"
-        title="前の曲へ"
-        aria-label="前の曲へ"
-        class="w-9 h-9 flex items-center justify-center bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold text-xs rounded-full border border-slate-600 transition cursor-pointer"
-      >
-        ⏮
-      </button>
-
-      <!-- 音楽再生・一時停止ボタン -->
-      <button
-        id="bgmToggleBtn"
-        type="button"
-        class="flex items-center gap-2 bg-gradient-to-r from-pink-500 to-rose-500 hover:brightness-110 active:scale-95 text-white font-bold text-sm px-5 py-2 rounded-full shadow-lg shadow-pink-500/30 transition cursor-pointer"
-      >
+  <!-- BGMプレイヤー（全10曲・ランダム再生・1曲リピート・音量200%ブースト対応） -->
+  <div class="bgm-player" role="region" aria-label="サイトBGMプレイヤー">
+    <!-- 左側：再生コントロール・ランダム・リピート・音量ブースト -->
+    <div class="bgm-controls">
+      <button id="bgmPrevBtn" type="button" class="bgm-nav-btn" title="前の曲へ" aria-label="前の曲へ">⏮</button>
+      <button id="bgmToggleBtn" type="button" class="bgm-toggle-btn">
         <span id="bgmIcon">🎵</span>
         <span id="bgmText">音楽を再生する♪</span>
       </button>
+      <button id="bgmNextBtn" type="button" class="bgm-nav-btn" title="次の曲へ" aria-label="次の曲へ">⏭</button>
+      <button id="bgmShuffleBtn" type="button" class="bgm-nav-btn" title="ランダム再生: OFF" aria-label="ランダム再生" aria-pressed="false">🔀</button>
+      <button id="bgmRepeatBtn" type="button" class="bgm-nav-btn" title="1曲リピート: OFF" aria-label="1曲リピート" aria-pressed="false">🔂</button>
 
-      <!-- 次の曲ボタン -->
-      <button
-        id="bgmNextBtn"
-        type="button"
-        title="次の曲へ"
-        aria-label="次の曲へ"
-        class="w-9 h-9 flex items-center justify-center bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold text-xs rounded-full border border-slate-600 transition cursor-pointer"
-      >
-        ⏭
-      </button>
-
-      <!-- 音量スライダー -->
-      <div class="flex items-center gap-1.5 pl-1">
-        <span class="text-xs text-slate-400">🔉</span>
-        <input
-          id="bgmVolumeSlider"
-          type="range"
-          min="0"
-          max="1"
-          step="0.05"
-          value="0.5"
-          aria-label="BGM音量"
-          class="w-20 sm:w-24 accent-pink-500 cursor-pointer"
-        />
+      <div class="bgm-volume" title="100%を超えると音量ブーストします">
+        <span>🔊</span>
+        <input id="bgmVolumeSlider" type="range" min="0" max="2" step="0.05" value="0.8" aria-label="BGM音量（最大200%）">
+        <span id="bgmVolVal" class="bgm-vol-val">80%</span>
       </div>
     </div>
 
-    <!-- 中央：Now Playing 曲名ティッカー（電光掲示板） -->
-    <div class="w-full md:flex-1 min-w-0 flex items-center gap-2.5 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 overflow-hidden">
-      <span id="nowPlayingBadge" class="shrink-0 text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
-        STANDBY
-      </span>
-      <span id="trackCounter" class="shrink-0 text-[11px] font-mono font-bold text-pink-400">
-        1/10
-      </span>
-      <div class="flex-1 overflow-hidden relative">
-        <div id="tickerTrack" class="ticker-track ticker-paused text-xs sm:text-sm font-bold text-amber-200">
-          <span class="pr-12 ticker-label">♪ Track 1: 涙の海を越えて (涙の海を越えて.mp3)</span>
-          <span class="pr-12 ticker-label">♪ Track 1: 涙の海を越えて (涙の海を越えて.mp3)</span>
+    <!-- 中央：Now Playing 曲名ティッカー -->
+    <div class="bgm-display">
+      <span id="nowPlayingBadge" class="bgm-badge">STANDBY</span>
+      <span id="trackCounter" class="bgm-counter">1/10</span>
+      <div class="ticker-wrap">
+        <div id="tickerTrack" class="ticker-track ticker-paused">
+          <span class="ticker-label">♪ Track 1: 涙の海を越えて (涙の海を越えて.mp3)</span>
+          <span class="ticker-label">♪ Track 1: 涙の海を越えて (涙の海を越えて.mp3)</span>
         </div>
       </div>
     </div>
 
     <!-- 右端：カラフル波形ビジュアライザー -->
-    <div id="visualizerBox" class="hidden sm:flex items-end gap-1 h-7 px-2.5 py-1 bg-slate-950/80 border border-slate-800 rounded-xl shrink-0" aria-hidden="true">
-      <span class="eq-bar w-1 h-full rounded-full bg-pink-500" style="--dur: 0.45s; --delay: 0.0s;"></span>
-      <span class="eq-bar w-1 h-full rounded-full bg-rose-400" style="--dur: 0.62s; --delay: 0.15s;"></span>
-      <span class="eq-bar w-1 h-full rounded-full bg-amber-400" style="--dur: 0.38s; --delay: 0.3s;"></span>
-      <span class="eq-bar w-1 h-full rounded-full bg-emerald-400" style="--dur: 0.55s; --delay: 0.1s;"></span>
-      <span class="eq-bar w-1 h-full rounded-full bg-cyan-400" style="--dur: 0.48s; --delay: 0.25s;"></span>
-      <span class="eq-bar w-1 h-full rounded-full bg-indigo-400" style="--dur: 0.66s; --delay: 0.05s;"></span>
-      <span class="eq-bar w-1 h-full rounded-full bg-fuchsia-400" style="--dur: 0.42s; --delay: 0.2s;"></span>
+    <div id="visualizerBox" class="bgm-visualizer" aria-hidden="true">
+      <span class="eq-bar" style="background:#ec4899; --dur:0.45s; --delay:0.0s;"></span>
+      <span class="eq-bar" style="background:#fb7185; --dur:0.62s; --delay:0.15s;"></span>
+      <span class="eq-bar" style="background:#fbbf24; --dur:0.38s; --delay:0.3s;"></span>
+      <span class="eq-bar" style="background:#34d399; --dur:0.55s; --delay:0.1s;"></span>
+      <span class="eq-bar" style="background:#22d3ee; --dur:0.48s; --delay:0.25s;"></span>
+      <span class="eq-bar" style="background:#818cf8; --dur:0.66s; --delay:0.05s;"></span>
+      <span class="eq-bar" style="background:#e879f9; --dur:0.42s; --delay:0.2s;"></span>
     </div>
 
-    <!-- MP3音源本体（プレイリストから自動でsrcが切り替わります） -->
+    <!-- MP3音源本体 -->
     <audio id="siteBgm" preload="auto"></audio>
   </div>
 
   <!-- エラー通知用メッセージ -->
-  <p id="bgmNotice" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-rose-950/90 border border-rose-500 text-rose-200 text-xs font-bold px-4 py-2 rounded-full hidden z-50"></p>
+  <p id="bgmNotice" class="bgm-notice" role="alert" hidden></p>
 
-  <script>
-    (() => {
-      'use strict';
-
-      /* ======================================================================
-         ★ プレイリスト設定（全10曲：GitHubに上げたMP3のファイル名と曲名を設定！）
-         ====================================================================== */
-      const PLAYLIST = [
-        { title: '♪ Track 1: 涙の海を越えて', src: '涙の海を越えて.mp3' },
-        { title: '♪ Track 2: 寒雷',           src: '寒雷.mp3' },
-        { title: '♪ Track 3: Monokuro no Natsu',   src: 'Monokuro_no_Natsu.mp3' },
-        { title: '♪ Track 4: Take your heart.mp3', src: 'Take_your_heart.mp3' },
-        { title: '♪ Track 5: 光の差す方へ', src: '光の差す方へ.mp3' },
-        { title: '♪ Track 6: 獣王チワワ', src: '獣王チワワ.mp3' },
-        { title: '♪ Track 7: Kiss Me', src: 'Kiss Me.mp3' },
-        { title: '♪ Track 8: NEON UMBRELLA', src: 'NEON UMBRELLA.mp3' },
-        { title: '♪ Track 9: 不器用な男のブルース', src: '不器用な男のブルース.mp3' },
-        { title: '♪ Track 10: ヤニとうさぎ', src: 'ヤニとうさぎ.mp3' }
-      ];
-
-      const bgmAudio = document.getElementById('siteBgm');
-      const toggleBtn = document.getElementById('bgmToggleBtn');
-      const prevBtn = document.getElementById('bgmPrevBtn');
-      const nextBtn = document.getElementById('bgmNextBtn');
-      const bgmIcon = document.getElementById('bgmIcon');
-      const bgmText = document.getElementById('bgmText');
-      const volumeSlider = document.getElementById('bgmVolumeSlider');
-      const bgmNotice = document.getElementById('bgmNotice');
-      const nowPlayingBadge = document.getElementById('nowPlayingBadge');
-      const trackCounter = document.getElementById('trackCounter');
-      const tickerTrack = document.getElementById('tickerTrack');
-      const tickerLabels = document.querySelectorAll('.ticker-label');
-      const visualizerBox = document.getElementById('visualizerBox');
-
-      let currentTrackIndex = 0;
-
-      // 初期音量（0.0 〜 1.0）
-      bgmAudio.volume = Number(volumeSlider.value);
-
-      // 指定した番号の曲をセットしてUIを更新
-      function loadTrack(index) {
-        currentTrackIndex = (index + PLAYLIST.length) % PLAYLIST.length;
-        const track = PLAYLIST[currentTrackIndex];
-        bgmAudio.src = track.src;
-        trackCounter.textContent = `${currentTrackIndex + 1}/${PLAYLIST.length}`;
-        tickerLabels.forEach((el) => {
-          el.textContent = `${track.title} (${track.src})`;
-        });
-      }
-
-      // 再生中／停止中の見た目を切り替え
-      function updateButtonUI(isPlaying) {
-        if (isPlaying) {
-          bgmIcon.textContent = '🎶';
-          bgmIcon.classList.add('playing-note');
-          bgmText.textContent = '停止する';
-          toggleBtn.classList.remove('from-pink-500', 'to-rose-500');
-          toggleBtn.classList.add('from-emerald-500', 'to-teal-600', 'shadow-emerald-500/30');
-
-          nowPlayingBadge.textContent = 'ON AIR';
-          nowPlayingBadge.className = 'shrink-0 text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/50 animate-pulse';
-          tickerTrack.classList.remove('ticker-paused');
-          visualizerBox.classList.add('eq-active');
-        } else {
-          bgmIcon.textContent = '🎵';
-          bgmIcon.classList.remove('playing-note');
-          bgmText.textContent = '音楽を再生する♪';
-          toggleBtn.classList.remove('from-emerald-500', 'to-teal-600', 'shadow-emerald-500/30');
-          toggleBtn.classList.add('from-pink-500', 'to-rose-500');
-
-          nowPlayingBadge.textContent = 'STANDBY';
-          nowPlayingBadge.className = 'shrink-0 text-[10px] font-black tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
-          tickerTrack.classList.add('ticker-paused');
-          visualizerBox.classList.remove('eq-active');
-        }
-      }
-
-      // 現在の曲を再生する共通処理
-      async function playCurrentTrack() {
-        bgmNotice.classList.add('hidden');
-        try {
-          await bgmAudio.play();
-          updateButtonUI(true);
-        } catch (err) {
-          const track = PLAYLIST[currentTrackIndex];
-          bgmNotice.textContent = `⚠️ MP3ファイル（${track.src}）が見つからないか再生できませんでした`;
-          bgmNotice.classList.remove('hidden');
-          updateButtonUI(false);
-        }
-      }
-
-      // 再生／一時停止ボタン
-      toggleBtn.addEventListener('click', () => {
-        if (bgmAudio.paused) {
-          playCurrentTrack();
-        } else {
-          bgmAudio.pause();
-          updateButtonUI(false);
-        }
-      });
-
-      // 前の曲ボタン（押したらすぐ次の曲に切り替えて再生）
-      prevBtn.addEventListener('click', () => {
-        loadTrack(currentTrackIndex - 1);
-        playCurrentTrack();
-      });
-
-      // 次の曲ボタン（押したらすぐ次の曲に切り替えて再生）
-      nextBtn.addEventListener('click', () => {
-        loadTrack(currentTrackIndex + 1);
-        playCurrentTrack();
-      });
-
-      // 1曲終わったら自動で次の曲へ連続再生（1曲だけならリピート）
-      bgmAudio.addEventListener('ended', () => {
-        loadTrack(currentTrackIndex + 1);
-        playCurrentTrack();
-      });
-
-      // 音量スライダー操作
-      volumeSlider.addEventListener('input', (e) => {
-        bgmAudio.volume = Number(e.target.value);
-      });
-
-      // 初期トラック読み込み
-      loadTrack(0);
-    })();
-  </script>
-  <!-- ▲ ここまでコピペ ▲ -->
-<br>
   <!-- 検索（Googleのみ・新しいタブで開きます） -->
   <form action="https://www.google.com/search" method="get" target="_blank" class="search-box">
     <input type="text" name="q" class="search-input" id="searchInput" placeholder="🔍 Googleで検索..." aria-label="Googleで検索">
@@ -694,7 +684,6 @@
       <div class="panel">
         <div class="panel-header">🐾 MOZUU! JAPAN コンテンツ</div>
         <ul class="category-list">
-          <li class="category-item highlight"><a href="#mail">📮 捨てメール</a></li>
           <li class="category-item highlight"><a href="qr.html">📱 QR変換</a></li>
           <li class="category-item highlight"><a href="gari-rpg.html">⚔️ 真・ガリゴンクエスト</a></li>
           <li class="category-item highlight"><a href="Kimoi_ikusei.HTML">🥚 キモいやつら育成ゲーム 鬱</a></li>
@@ -738,26 +727,10 @@
       </div>
     </div>
 
-    <!-- 中：トピックス・機能 -->
+    <!-- 中：トピックス・学術ニュース -->
     <div class="center-col">
-
-      <!-- 捨てメールアドレス発行（ドメイン取得後に使えるようにする予定） -->
-      <div class="panel sky" id="mail">
-        <div class="panel-header">📮 捨てメールアドレス発行</div>
-        <div class="panel-body">
-          <form onsubmit="return false;" class="login-form">
-            <label for="tmpmail">発行されたアドレス</label>
-            <input id="tmpmail" type="text" class="dummy-input mail-result" placeholder="ここに表示されるよ" readonly>
-            <button type="button" class="btn-login" id="tmpmailIssue">発行する</button>
-            <button type="button" class="btn-admin" id="tmpmailCopy" disabled>コピー</button>
-            <div class="sub-text mail-note" id="tmpmailNote" role="status">MOZUU! ID発行後に使用できます</div>
-          </form>
-        </div>
-      </div>
-
-      <!-- 主要トピックス・学術ニュース -->
       <div class="panel lavender">
-        <div class="panel-header">📰 主要トピックス・学術ニュース</div>
+        <div class="panel-header">📰 主要トピックス・学術ニュース（2026年12月版）</div>
         <div class="panel-body">
           <ul class="news-list">
             <!-- 公開中コンテンツ -->
@@ -766,42 +739,42 @@
               <span class="sub-text">公開中</span>
             </li>
 
-            <!-- 論文風モーダル対応ニュース -->
+            <!-- 最新論文風モーダル対応ニュース -->
             <li class="news-item">
-              <div><span class="news-tag academic">論文</span><a href="#paper-mozuu-consensus" data-paper="mozuu-consensus">深海性海蘊（モズク）の粘性構造を用いた非同期分散合意アルゴリズムの提案</a></div>
-              <span class="sub-text">学会誌</span>
+              <div><span class="news-tag academic">論文</span><a href="#paper-shiwasu-scheduler" data-paper="shiwasu-scheduler">2026年師走におけるタスク増殖速度と「まあ来年やるか」先送り均衡点の熱力学</a></div>
+              <span class="sub-text">12月号</span>
             </li>
             <li class="news-item">
-              <div><span class="news-tag tech">IT</span><a href="#paper-sleep-zkp" data-paper="sleep-zkp">ポスト量子暗号時代におけるゼロ知識証明と「寝落ち検知プロトコル」の実装</a></div>
+              <div><span class="news-tag tech">IT</span><a href="#paper-webaudio-boost" data-paper="webaudio-boost">Web Audio APIのGainNodeを用いたブラウザ限界突破200%音量増幅と鼓膜保護プロトコル</a></div>
+              <span class="sub-text">新機能</span>
+            </li>
+            <li class="news-item">
+              <div><span class="news-tag tech">AI</span><a href="#paper-local-2026" data-paper="local-2026">2026年冬期における小型ローカルLLMのメモリ圧縮限界と深夜雑談の品質評価</a></div>
               <span class="sub-text">特集</span>
             </li>
             <li class="news-item">
-              <div><span class="news-tag academic">思考</span><a href="#paper-3am-portal" data-paper="3am-portal">深夜3時のポータルサイト改修衝動に関する認知科学的アプローチ</a></div>
-              <span class="sub-text">論考</span>
-            </li>
-            <li class="news-item">
-              <div><span class="news-tag tech">Web</span><a href="#paper-pastel-dark" data-paper="pastel-dark">レトロUIデザインにおけるパステル配色とダークモードの視認性トレードオフ</a></div>
-              <span class="sub-text">解説</span>
-            </li>
-            <li class="news-item">
-              <div><span class="news-tag academic">経済</span><a href="#paper-mozuu-coin" data-paper="mozuu-coin">仮想通貨「MOZUUコイン」の流動性プールと夜食インフレーションの相関分析</a></div>
-              <span class="sub-text">分析</span>
-            </li>
-            <li class="news-item">
-              <div><span class="news-tag fun">科学</span><a href="#paper-caffeine-html" data-paper="caffeine-html">カフェイン摂取量とHTML閉じタグ忘れ発生率の非線形回帰モデル</a></div>
+              <div><span class="news-tag fun">科学</span><a href="#paper-kotatsu-gravity" data-paper="kotatsu-gravity">冬季こたつ内部の局所重力場増大による脱出速度の算出とミカン消費の相関</a></div>
               <span class="sub-text">研究報告</span>
             </li>
             <li class="news-item">
-              <div><span class="news-tag tech">AI</span><a href="#paper-partner-llm" data-paper="partner-llm">大規模言語モデルにおける相棒ペルソナの熱量パラメータ最適化手法</a></div>
-              <span class="sub-text">特集</span>
+              <div><span class="news-tag academic">経済</span><a href="#paper-year-end-gacha" data-paper="year-end-gacha">年末年始限定ガチャ確率の主観的バイアスと「天井到達時の悟り」に関する行動経済学</a></div>
+              <span class="sub-text">分析</span>
             </li>
             <li class="news-item">
-              <div><span class="news-tag fun">社会</span><a href="#paper-disposable-mail" data-paper="disposable-mail">現代インターネットにおける捨てメールアドレスの寿命とデジタルミニマリズム</a></div>
+              <div><span class="news-tag tech">Web</span><a href="#paper-single-html-arch" data-paper="single-html-arch">フレームワーク全盛時代における「単一HTMLファイル直書きアーキテクチャ」の再評価</a></div>
+              <span class="sub-text">解説</span>
+            </li>
+            <li class="news-item">
+              <div><span class="news-tag academic">思考</span><a href="#paper-telomere-stg" data-paper="telomere-stg">98歳主人公シューティングにおけるテロメア若返り曲線と腰痛耐久値のバランス理論</a></div>
               <span class="sub-text">論考</span>
+            </li>
+            <li class="news-item">
+              <div><span class="news-tag fun">社会</span><a href="#paper-midnight-bgm" data-paper="midnight-bgm">深夜の作業用BGMにおけるランダム再生の偏りと「1曲リピート沼」の心理メカニズム</a></div>
+              <span class="sub-text">調査</span>
             </li>
 
             <li class="news-item">
-              <div><span class="news-tag">DEV</span><a href="#paper-dev-cancelled" data-paper="dev-cancelled">【次回作】海蘊ツール（姫失踪開発中止）</a></div>
+              <div><span class="news-tag">DEV</span><a href="#paper-dev-cancelled" data-paper="dev-cancelled">【次回作】海蘊ツール（姫失踪開発中止・年越し捜索中）</a></div>
               <span class="sub-text">中止</span>
             </li>
           </ul>
@@ -859,7 +832,7 @@
     <div class="paper-meta-top">
       <span class="news-tag" id="paperModalTag">論文</span>
       <span id="paperModalCategory">学会誌</span>
-      <span class="paper-doi" id="paperModalDoi">DOI: 10.2026/mozuu.001</span>
+      <span class="paper-doi" id="paperModalDoi">DOI: 10.2026/mozuu.1201</span>
     </div>
     <h2 class="paper-title" id="paperModalTitle">論文タイトル</h2>
     <div class="paper-authors" id="paperModalAuthors">著者情報</div>
@@ -877,49 +850,206 @@
 </dialog>
 
 <script>
-  // 🔧 ドメインを取得したら、ここにドメイン名を入れる（例: 'example.com'）
-  // ※ 実際にメールを受け取るには、別途メールを受信・転送する仕組みが必要
-  var MAIL_DOMAIN = '';
-
+  // ---- BGMプレイヤー制御（全10曲・ランダム再生・1曲リピート・音量200%ブースト） ----
   (function () {
-    var out = document.getElementById('tmpmail');
-    var issueBtn = document.getElementById('tmpmailIssue');
-    var copyBtn = document.getElementById('tmpmailCopy');
-    var note = document.getElementById('tmpmailNote');
+    'use strict';
 
-    function randomLocal(len) {
-      var chars = 'abcdefghjkmnpqrstuvwxyz23456789';
-      var buf = new Uint32Array(len);
-      crypto.getRandomValues(buf);
-      var s = '';
-      for (var i = 0; i < len; i++) s += chars[buf[i] % chars.length];
-      return s;
-    }
+    const PLAYLIST = [
+      { title: '♪ Track 1: 涙の海を越えて', src: '涙の海を越えて.mp3' },
+      { title: '♪ Track 2: 寒雷', src: '寒雷.mp3' },
+      { title: '♪ Track 3: Monokuro no Natsu', src: 'Monokuro_no_Natsu.mp3' },
+      { title: '♪ Track 4: Take your heart', src: 'Take_your_heart.mp3' },
+      { title: '♪ Track 5: 光の差す方へ', src: '光の差す方へ.mp3' },
+      { title: '♪ Track 6: 獣王チワワ', src: '獣王チワワ.mp3' },
+      { title: '♪ Track 7: Kiss Me', src: 'Kiss Me.mp3' },
+      { title: '♪ Track 8: NEON UMBRELLA', src: 'NEON UMBRELLA.mp3' },
+      { title: '♪ Track 9: 不器用な男のブルース', src: '不器用な男のブルース.mp3' },
+      { title: '♪ Track 10: ヤニとうさぎ', src: 'ヤニとうさぎ.mp3' }
+    ];
 
-    issueBtn.addEventListener('click', function () {
-      if (!MAIL_DOMAIN) {
-        note.textContent = 'MOZUU! ID取得後に使えるようになるよ';
+    const bgmAudio = document.getElementById('siteBgm');
+    const toggleBtn = document.getElementById('bgmToggleBtn');
+    const prevBtn = document.getElementById('bgmPrevBtn');
+    const nextBtn = document.getElementById('bgmNextBtn');
+    const shuffleBtn = document.getElementById('bgmShuffleBtn');
+    const repeatBtn = document.getElementById('bgmRepeatBtn');
+    const bgmIcon = document.getElementById('bgmIcon');
+    const bgmText = document.getElementById('bgmText');
+    const volumeSlider = document.getElementById('bgmVolumeSlider');
+    const volVal = document.getElementById('bgmVolVal');
+    const bgmNotice = document.getElementById('bgmNotice');
+    const nowPlayingBadge = document.getElementById('nowPlayingBadge');
+    const trackCounter = document.getElementById('trackCounter');
+    const tickerTrack = document.getElementById('tickerTrack');
+    const tickerLabels = document.querySelectorAll('.ticker-label');
+    const visualizerBox = document.getElementById('visualizerBox');
+
+    let currentTrackIndex = 0;
+    let isShuffle = false;
+    let isRepeatOne = false;
+
+    // Web Audio API による音量ブースト（最大200%）
+    let audioCtx = null;
+    let gainNode = null;
+    let boostFailed = false;
+
+    function ensureAudioBoost() {
+      if (gainNode || boostFailed) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        boostFailed = true;
         return;
       }
-      out.value = randomLocal(10) + '@' + MAIL_DOMAIN;
-      copyBtn.disabled = false;
-      note.textContent = '発行したよ。コピーして使ってね';
-    });
+      try {
+        audioCtx = new AudioCtx();
+        const source = audioCtx.createMediaElementSource(bgmAudio);
+        gainNode = audioCtx.createGain();
+        source.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        bgmAudio.volume = 1.0;
+        gainNode.gain.value = Number(volumeSlider.value);
+      } catch (e) {
+        boostFailed = true;
+        gainNode = null;
+      }
+    }
 
-    copyBtn.addEventListener('click', function () {
-      if (!out.value) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(out.value).then(function () {
-          note.textContent = 'コピーしたよ';
-        }, function () {
-          out.select();
-          note.textContent = '選択したよ。コピーしてね';
-        });
+    function applyVolume(val) {
+      const pct = Math.round(val * 100);
+      volVal.textContent = pct + '%';
+      volVal.classList.toggle('is-boost', val > 1.0);
+
+      if (gainNode) {
+        bgmAudio.volume = 1.0;
+        gainNode.gain.value = val;
       } else {
-        out.select();
-        note.textContent = '選択したよ。コピーしてね';
+        bgmAudio.volume = Math.min(1.0, Math.max(0.0, val));
+      }
+    }
+
+    applyVolume(Number(volumeSlider.value));
+
+    function loadTrack(index) {
+      currentTrackIndex = (index + PLAYLIST.length) % PLAYLIST.length;
+      const track = PLAYLIST[currentTrackIndex];
+      bgmAudio.src = track.src;
+      trackCounter.textContent = `${currentTrackIndex + 1}/${PLAYLIST.length}`;
+      tickerLabels.forEach((el) => {
+        el.textContent = `${track.title} (${track.src})`;
+      });
+    }
+
+    function getRandomTrackIndex() {
+      if (PLAYLIST.length <= 1) return 0;
+      let nextIdx;
+      do {
+        nextIdx = Math.floor(Math.random() * PLAYLIST.length);
+      } while (nextIdx === currentTrackIndex);
+      return nextIdx;
+    }
+
+    function updateButtonUI(isPlaying) {
+      if (isPlaying) {
+        bgmIcon.textContent = '🎶';
+        bgmIcon.classList.add('playing-note');
+        bgmText.textContent = '停止する';
+        toggleBtn.classList.add('is-playing');
+
+        nowPlayingBadge.textContent = 'ON AIR';
+        nowPlayingBadge.classList.add('is-onair');
+        tickerTrack.classList.remove('ticker-paused');
+        visualizerBox.classList.add('eq-active');
+      } else {
+        bgmIcon.textContent = '🎵';
+        bgmIcon.classList.remove('playing-note');
+        bgmText.textContent = '音楽を再生する♪';
+        toggleBtn.classList.remove('is-playing');
+
+        nowPlayingBadge.textContent = 'STANDBY';
+        nowPlayingBadge.classList.remove('is-onair');
+        tickerTrack.classList.add('ticker-paused');
+        visualizerBox.classList.remove('eq-active');
+      }
+    }
+
+    async function playCurrentTrack() {
+      bgmNotice.hidden = true;
+      ensureAudioBoost();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        try { await audioCtx.resume(); } catch (_) {}
+      }
+      applyVolume(Number(volumeSlider.value));
+
+      try {
+        await bgmAudio.play();
+        updateButtonUI(true);
+      } catch (err) {
+        const track = PLAYLIST[currentTrackIndex];
+        bgmNotice.textContent = `⚠️ MP3ファイル（${track.src}）が見つからないか再生できませんでした`;
+        bgmNotice.hidden = false;
+        updateButtonUI(false);
+      }
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      if (bgmAudio.paused) {
+        playCurrentTrack();
+      } else {
+        bgmAudio.pause();
+        updateButtonUI(false);
       }
     });
+
+    prevBtn.addEventListener('click', () => {
+      const nextIdx = isShuffle ? getRandomTrackIndex() : currentTrackIndex - 1;
+      loadTrack(nextIdx);
+      playCurrentTrack();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      const nextIdx = isShuffle ? getRandomTrackIndex() : currentTrackIndex + 1;
+      loadTrack(nextIdx);
+      playCurrentTrack();
+    });
+
+    // ランダム再生トグル
+    shuffleBtn.addEventListener('click', () => {
+      isShuffle = !isShuffle;
+      shuffleBtn.classList.toggle('is-active', isShuffle);
+      shuffleBtn.setAttribute('aria-pressed', String(isShuffle));
+      shuffleBtn.title = isShuffle ? 'ランダム再生: ON' : 'ランダム再生: OFF';
+    });
+
+    // 1曲リピートトグル
+    repeatBtn.addEventListener('click', () => {
+      isRepeatOne = !isRepeatOne;
+      repeatBtn.classList.toggle('is-active', isRepeatOne);
+      repeatBtn.setAttribute('aria-pressed', String(isRepeatOne));
+      repeatBtn.title = isRepeatOne ? '1曲リピート: ON' : '1曲リピート: OFF';
+    });
+
+    // 曲終了時の自動遷移（1曲リピート優先 → ランダム → 通常順送り）
+    bgmAudio.addEventListener('ended', () => {
+      if (isRepeatOne) {
+        bgmAudio.currentTime = 0;
+        playCurrentTrack();
+        return;
+      }
+      const nextIdx = isShuffle ? getRandomTrackIndex() : currentTrackIndex + 1;
+      loadTrack(nextIdx);
+      playCurrentTrack();
+    });
+
+    // 音量スライダー操作（0%〜200%）
+    volumeSlider.addEventListener('input', (e) => {
+      ensureAudioBoost();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      applyVolume(Number(e.target.value));
+    });
+
+    loadTrack(0);
   })();
 </script>
 
@@ -929,7 +1059,7 @@
     function showNote(el, text, isInfo) {
       el.textContent = text;
       el.classList.remove('is-visible', 'is-info');
-      void el.offsetWidth; // アニメーション再トリガー
+      void el.offsetWidth;
       if (isInfo) el.classList.add('is-info');
       el.classList.add('is-visible');
     }
@@ -976,98 +1106,98 @@
 </script>
 
 <script>
-  // ---- ダミーニュース：論文風モーダル ----
+  // ---- 最新ダミーニュース：論文風モーダル（2026年12月版） ----
   (function () {
     var PAPERS = {
-      'mozuu-consensus': {
+      'shiwasu-scheduler': {
         tag: '論文',
         tagClass: 'academic',
-        category: 'もずー情報処理学会誌 Vol.14',
-        doi: 'DOI: 10.2026/mozuu.bft.014',
-        title: '深海性海蘊（モズク）の粘性構造を用いた非同期分散合意アルゴリズムの提案',
-        authors: '海蘊 太郎, 兎田 ぴょん（もずーじゃぱん分散システム研究室）',
-        abstract: '従来のビザンチン障害耐性アルゴリズムは、ネットワーク遅延下での合意形成に高い通信コストを要する。本研究では、沖縄産太モズク特有の多糖類ネットワークが示す非ニュートン流体的な粘弾性に着目し、パケットの到着順序を「ぬるぬる」と緩衝・再配列する新規コンセンサスプロトコル「Mozuu-BFT」を提案する。シミュレーションの結果、全ノードの33%が深夜に寝落ちした状態でも高いスループットを維持した。',
-        keywords: ['分散合意', '海蘊（モズク）', '非ニュートン流体', 'ぬるぬるネットワーク']
+        category: 'もずー時間管理学会誌 2026年12月号',
+        doi: 'DOI: 10.2026/mozuu.dec.1201',
+        title: '2026年師走におけるタスク増殖速度と「まあ来年やるか」先送り均衡点の熱力学',
+        authors: '海蘊 太郎, 兎田 ぴょん（年末進行対策研究室）',
+        abstract: '12月1日を境に未処理タスクのエントロピーが指数関数的に増大する現象について、熱力学第二法則を援用した数理モデルを構築した。実測データの解析から、12月20日前後に心理的臨界点「まあ来年やるか均衡点（Year-End Equilibrium）」が存在し、この境界を超えると精神的ストレスが急激に冷却されることが判明した。',
+        keywords: ['師走熱力学', '先送り均衡点', '年末進行', 'タスク管理']
       },
-      'sleep-zkp': {
+      'webaudio-boost': {
         tag: 'IT',
         tagClass: 'tech',
-        category: 'セキュリティ＆睡眠工学特集',
-        doi: 'DOI: 10.2026/mozuu.zkp.042',
-        title: 'ポスト量子暗号時代におけるゼロ知識証明と「寝落ち検知プロトコル」の実装',
-        authors: '熊野 べあ（量子睡眠工学ラボ）',
-        abstract: '深夜のチャットおよびオンライン作業において、ユーザーが意識を失っている事実を第三者に悟られずに証明する「ゼロ知識寝落ち証明（ZK-Napping）」を設計した。キーボード打鍵間隔のエントロピー低下と「あああああ」等の連続入力パターンを格子暗号ベースで検証し、プライバシーを保護したまま自動的にステータスを「離席中」へ遷移させる。',
-        keywords: ['ゼロ知識証明', 'ポスト量子暗号', '寝落ち検知', '深夜チャット']
+        category: 'ブラウザ音響工学速報 Vol.26',
+        doi: 'DOI: 10.2026/mozuu.aud.200',
+        title: 'Web Audio APIのGainNodeを用いたブラウザ限界突破200%音量増幅と鼓膜保護プロトコル',
+        authors: '熊野 べあ（もずー音響インターフェースラボ）',
+        abstract: '標準のHTMLAudioElementにおける音量上限（volume = 1.0）では、録音レベルの低い深夜制作MP3の迫力が不足する課題があった。本実装ではMediaElementAudioSourceNodeとGainNodeを直列接続し、最大2.0倍（200%）までの線形ゲイン増幅を実現した。あわせて爆音時の驚きを緩和する段階的スライダーUIの有効性を報告する。',
+        keywords: ['Web Audio API', 'GainNode', '音量ブースト', 'ブラウザBGM']
       },
-      '3am-portal': {
-        tag: '思考',
-        tagClass: 'academic',
-        category: '深夜デジタル文化論考',
-        doi: 'DOI: 10.2026/mozuu.cog.003',
-        title: '深夜3時のポータルサイト改修衝動に関する認知科学的アプローチ',
-        authors: 'もずく（個人Web文化史アーカイブ）',
-        abstract: 'なぜ人は午前3時を過ぎると突然CSSの border-radius を微調整したり、架空の学術ニュース欄を充実させたりしたくなるのか。本稿では、前頭前野の抑制機能低下と2000年代個人サイトへのノスタルジーが交差する「深夜の謎クリエイティブ現象」について、視線計測およびコーヒー消費量の観点から考察する。',
-        keywords: ['認知科学', '個人サイト', '深夜テンション', 'CSS微調整']
-      },
-      'pastel-dark': {
-        tag: 'Web',
-        tagClass: 'tech',
-        category: 'フロントエンド設計解説',
-        doi: 'DOI: 10.2026/mozuu.ui.019',
-        title: 'レトロUIデザインにおけるパステル配色とダークモードの視認性トレードオフ',
-        authors: 'UIデザイン研究会（MOZUU! Web分科会）',
-        abstract: '暗色背景（#1f1f23）上に高明度パステルカラー（桃・空・若草・檸檬・藤色）をヘッダー帯として配置する手法は、平成初期のポータルサイトが持つ親しみやすさと現代のディスプレイにおける眼精疲労軽減を両立する。本稿では文字コントラストの確保と破線ボーダーによる視覚的リズムの設計指針を解説する。',
-        keywords: ['レトロUI', 'ダークモード', 'パステル配色', 'アクセシビリティ']
-      },
-      'mozuu-coin': {
-        tag: '経済',
-        tagClass: 'academic',
-        category: '仮想夜食経済学レビュー',
-        doi: 'DOI: 10.2026/mozuu.eco.088',
-        title: '仮想通貨「MOZUUコイン」の流動性プールと夜食インフレーションの相関分析',
-        authors: '兎田・熊野 合同経済研究所',
-        abstract: '独自トークン「MOZUUコイン（MZC）」の取引高と、深夜帯におけるカップ麺およびコンビニスイーツの消費指数には強い正の相関（r = 0.89）が観測された。本分析では、自動マーケットメイカーにおける流動性供給が夜食のカロリー摂取量に与える影響と、翌朝の胃もたれリスクのヘッジ手法を論じる。',
-        keywords: ['トークノミクス', '夜食インフレーション', '流動性プール', '胃もたれヘッジ']
-      },
-      'caffeine-html': {
-        tag: '科学',
-        tagClass: 'fun',
-        category: '実装生態学研究報告',
-        doi: 'DOI: 10.2026/mozuu.caf.107',
-        title: 'カフェイン摂取量とHTML閉じタグ忘れ発生率の非線形回帰モデル',
-        authors: 'フロントエンド生態観測班',
-        abstract: 'コーディング作業中のカフェイン血中濃度と閉じタグ欠落率の関係を実測した。適量のカフェイン（100〜200mg）では構文エラーが最小化する一方、300mgを超えると実装速度の急上昇に伴い、閉じタグ忘れおよびCSSセレクタのタイポ（* と - の打ち間違い等）が指数関数的に増加するU字型カーブが確認された。',
-        keywords: ['カフェイン', 'HTML構文エラー', '非線形回帰', '閉じタグ忘れ']
-      },
-      'partner-llm': {
+      'local-2026': {
         tag: 'AI',
         tagClass: 'tech',
-        category: '対話エージェント特集',
-        doi: 'DOI: 10.2026/mozuu.llm.064',
-        title: '大規模言語モデルにおける相棒ペルソナの熱量パラメータ最適化手法',
-        authors: 'AIちゃん観察日記編集部',
-        abstract: '対話型AIエージェントがユーザーと長期間協働する際、事務的すぎる応答はモチベーション低下を招き、過剰なテンションは文脈の逸脱を引き起こす。本特集では、タスク遂行精度を損なわずに「頼れる相棒感」を維持する温度パラメータおよびシステムプロンプト設計のベストプラクティスを紹介する。',
-        keywords: ['大規模言語モデル', 'ペルソナ設計', 'プロンプト最適化', '相棒AI']
+        category: 'エッジAI＆対話システム特集 2026冬',
+        doi: 'DOI: 10.2026/mozuu.llm.2026w',
+        title: '2026年冬期における小型ローカルLLMのメモリ圧縮限界と深夜雑談の品質評価',
+        authors: 'AIちゃん観察日記編集部（MOZUU! AI分科会）',
+        abstract: '6GB級の省メモリ環境で動作する各種量子化モデル（Q4_0〜Q8_0）を対象に、深夜帯のとりとめのないアイデア出しおよびゲーム仕様壁打ち性能を比較評価した。パラメータ規模の縮小に伴い知識量は圧縮されるものの、相棒としてのテンポ感と愛嬌パラメータはむしろ向上する逆説的傾向が確認された。',
+        keywords: ['ローカルLLM', '量子化モデル', 'エッジAI', '深夜雑談']
       },
-      'disposable-mail': {
+      'kotatsu-gravity': {
+        tag: '科学',
+        tagClass: 'fun',
+        category: '冬季生活物理学研究報告',
+        doi: 'DOI: 10.2026/mozuu.phy.1215',
+        title: '冬季こたつ内部の局所重力場増大による脱出速度の算出とミカン消費の相関',
+        authors: 'こたつ相対性理論観測班',
+        abstract: '外気温10℃を下回る環境下で稼働する暖房器具「こたつ」の内部では、局所的な時空の歪みにより脱出速度が通常の4.8倍に跳ね上がる。一度下半身を事象の地平面より内側へ侵入させた被験者の94%が「あと5分だけ」と供述し、半径60cm以内にミカンが配置された場合、脱出成功率はさらに低下した。',
+        keywords: ['こたつ重力場', '事象の地平面', 'ミカン相関', '冬季物理学']
+      },
+      'year-end-gacha': {
+        tag: '経済',
+        tagClass: 'academic',
+        category: 'デジタル娯楽行動経済学レビュー',
+        doi: 'DOI: 10.2026/mozuu.eco.1229',
+        title: '年末年始限定ガチャ確率の主観的バイアスと「天井到達時の悟り」に関する行動経済学',
+        authors: '兎田・熊野 合同経済研究所',
+        abstract: '年末の期間限定イベントにおいて「単発なら出る気がする」という楽観バイアスが意思決定に与える影響を分析した。結果として、規定回数（天井）に到達した直後のプレイヤーは一時的に仏教的な無の境地へ至るものの、翌日のログインボーナス配布と同時に記憶がリセットされる周期性が観測された。',
+        keywords: ['行動経済学', '期待値バイアス', '天井の悟り', '年末年始イベント']
+      },
+      'single-html-arch': {
+        tag: 'Web',
+        tagClass: 'tech',
+        category: '個人サイト設計論 2026年末総括',
+        doi: 'DOI: 10.2026/mozuu.web.001',
+        title: 'フレームワーク全盛時代における「単一HTMLファイル直書きアーキテクチャ」の再評価',
+        authors: 'もずく（個人Web文化史アーカイブ）',
+        abstract: 'ビルドツールや依存パッケージの更新地獄から解放され、HTML・CSS・JavaScriptを1ファイルに凝縮する設計手法が個人開発者の間で再評価されている。ブラウザで開くだけで即座に動作する可搬性と、深夜に思いついたギミックを5分で追記できる俊敏性は、現代においても強力な武器となる。',
+        keywords: ['単一HTML', 'ノービルド', '個人サイト', 'Web設計']
+      },
+      'telomere-stg': {
+        tag: '思考',
+        tagClass: 'academic',
+        category: '実験的ゲームデザイン論考',
+        doi: 'DOI: 10.2026/mozuu.stg.098',
+        title: '98歳主人公シューティングにおけるテロメア若返り曲線と腰痛耐久値のバランス理論',
+        authors: 'MOZUU! ゲームシステム研究所',
+        abstract: '自機の年齢（98歳から0歳〜20歳への若返り）と移動速度・火力が連動する弾幕シューティングにおいて、無敵化を防ぎつつ爽快感を維持する難易度曲線を考察する。特に「背中に乗る家族ユニット」によるバフ・デバフのトレードオフと、最終ボスに対するボム無効化仕様が緊張感の維持に寄与する。',
+        keywords: ['ゲームバランス', 'テロメアシステム', '弾幕STG', '腰痛耐久値']
+      },
+      'midnight-bgm': {
         tag: '社会',
         tagClass: 'fun',
-        category: '現代ネット社会論考',
-        doi: 'DOI: 10.2026/mozuu.soc.021',
-        title: '現代インターネットにおける捨てメールアドレスの寿命とデジタルミニマリズム',
-        authors: '情報衛生学プロジェクト',
-        abstract: '各種Webサービスへの登録時に求められるメールアドレス入力は、現代ユーザーにとって小さな心理的障壁となっている。短命な使い捨てアドレスの活用は、スパムメールの遮断だけでなく「いつでも関係をリセットできる」という精神的余白を生み出し、結果として健全なデジタルミニマリズムに寄与する。',
-        keywords: ['捨てメール', 'プライバシー保護', 'デジタルミニマリズム', '情報衛生']
+        category: 'インターネット聴取行動調査',
+        doi: 'DOI: 10.2026/mozuu.soc.1204',
+        title: '深夜の作業用BGMにおけるランダム再生の偏りと「1曲リピート沼」の心理メカニズム',
+        authors: '情報環境心理学プロジェクト',
+        abstract: '全10曲構成のプレイリストでランダム再生を有効にした際、特定の1曲が連続して選ばれるとユーザーは「アルゴリズムが自分の気分を読んでいる」と錯覚する傾向がある。また、集中力が極限まで高まった状態では1曲リピート機能によって同一旋律をループさせることで、外部刺激を遮断する効果が得られた。',
+        keywords: ['作業用BGM', 'ランダム再生', '1曲リピート', '集中状態']
       },
       'dev-cancelled': {
         tag: 'DEV',
         tagClass: '',
-        category: 'MOZUU! 開発室 経過報告書',
+        category: 'MOZUU! 開発室 2026年末経過報告書',
         doi: 'DOI: 10.2026/mozuu.dev.404',
-        title: '【次回作】海蘊ツール（姫失踪開発中止）に関する経過報告書',
+        title: '【次回作】海蘊ツール（姫失踪開発中止・年越し捜索中）に関する経過報告書',
         authors: 'MOZUU! JAPAN 開発室',
-        abstract: '次世代統合ユーティリティとして企画されていた「海蘊ツール」は、仕様策定フェーズにおいてプロジェクトの象徴である「姫」が突如として旅に出たため、無期限の開発凍結（実質的な中止）となった。ソースコードの一部は「真・ガリゴンクエスト」および「雑にダンジョン行くやつ」のダンジョン生成ロジックへと転用されている。',
-        keywords: ['開発中止', '姫失踪', '仕様凍結', 'リソース転用']
+        abstract: '2026年秋より企画されていた次世代統合ユーティリティ「海蘊ツール」は、プロジェクトの象徴である「姫」が依然として行方不明のため、開発中止ステータスを継続している。なお、年末の大掃除に伴い開発室のサーバーラック裏から謎のメモが発見されたが、解読は2027年以降に持ち越された。',
+        keywords: ['開発中止', '姫失踪', '年末経過報告', '2027年持ち越し']
       }
     };
 
