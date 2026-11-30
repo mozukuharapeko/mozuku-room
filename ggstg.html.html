@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+html_code = r'''<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ジジイシューティング ～テロメア強奪若返り大作戦～</title>
+  <title>ジジイシューティング ～テロメア強奪若返り大作戦～ 完全版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -35,42 +35,50 @@
       0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.5); }
       50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.95); }
     }
+    @keyframes babaaGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(217, 70, 239, 0.6); }
+      50% { box-shadow: 0 0 26px rgba(244, 63, 94, 0.95); }
+    }
     .rejuvenate-glow {
       animation: pulseGlow 1.5s infinite;
     }
+    .babaa-glow {
+      animation: babaaGlow 1.3s infinite;
+    }
   </style>
 </head>
-<body class="text-slate-100 flex items-center justify-center p-1.5 sm:p-3">
+<body class="text-slate-100 flex items-center justify-center p-1 sm:p-2.5">
 
   <!-- メイン筐体（1画面完全フィット設計） -->
-  <div class="w-full max-w-md h-full max-h-[780px] bg-slate-950 border-2 border-cyan-500/70 rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
+  <div id="cabinetFrame" class="w-full max-w-md h-full max-h-[820px] bg-slate-950 border-2 border-cyan-500/70 rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
 
-    <!-- 1. トップステータスHUD（年齢・テロメアゲージ・HP・サウンド） -->
-    <header class="shrink-0 bg-slate-900/95 border-b border-slate-800 px-3 py-2 flex flex-col gap-1.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span id="ageBadge" class="bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-lg shadow">
-            👴 98歳 (ヨボヨボ期)
+    <!-- 1. トップステータスHUD -->
+    <header class="shrink-0 bg-slate-900/95 border-b border-slate-800 px-2.5 py-1.5 flex flex-col gap-1">
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="ageBadge" class="bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-[11px] sm:text-xs px-2 py-0.5 rounded-lg shadow truncate">
+            👴 98歳 (ヨボヨボ)
           </span>
-          <span id="stageBadge" class="text-xs font-extrabold text-cyan-300 bg-cyan-950/80 border border-cyan-700/70 px-2 py-0.5 rounded">
-            WAVE 1
+          <span id="stageBadge" class="text-[11px] font-extrabold text-cyan-300 bg-cyan-950/80 border border-cyan-700/70 px-1.5 py-0.5 rounded shrink-0">
+            ST 1/12
           </span>
         </div>
 
-        <div class="flex items-center gap-2 text-xs font-black">
-          <span id="scoreText" class="text-amber-300">0 pt</span>
+        <div class="flex items-center gap-1.5 text-[11px] font-black shrink-0">
+          <span id="livesText" title="残機（命）" class="tracking-tighter">❤️❤️❤️</span>
+          <span id="scoreText" class="text-amber-300">0</span>
           <button id="soundBtn" type="button"
-            class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2 py-0.5 rounded text-slate-200 cursor-pointer">
+            class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-1.5 py-0.5 rounded text-slate-200 cursor-pointer">
             🔊
           </button>
         </div>
       </div>
 
       <!-- ライフ(腰の限界) & テロメア経験値バー -->
-      <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
+      <div class="grid grid-cols-2 gap-2 text-[10px] sm:text-[11px] font-bold">
         <div>
           <div class="flex justify-between text-rose-300 mb-0.5">
-            <span>❤️ 腰の耐久値</span>
+            <span>🦴 腰の耐久値</span>
             <span id="hpText">50 / 50</span>
           </div>
           <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -80,8 +88,8 @@
 
         <div>
           <div class="flex justify-between text-cyan-300 mb-0.5">
-            <span>🧬 テロメア (次で若返り)</span>
-            <span id="expText">0 / 25</span>
+            <span id="expLabel">🧬 テロメア(若返り)</span>
+            <span id="expText">0 / 20</span>
           </div>
           <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
             <div id="expBar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all" style="width:0%"></div>
@@ -89,12 +97,11 @@
         </div>
       </div>
 
-      <!-- 現在の射程・ステータス表示バー -->
-      <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-extrabold text-slate-300 bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1">
-        <span id="rangeStatText" class="text-amber-300">📏 射程：超短 (115px)</span>
-        <span id="fireRateStatText">⚡ 連射：Lv.1</span>
-        <span id="spreadStatText">🔱 拡散：1方向</span>
-        <span id="speedStatText">👟 足腰：Lv.1</span>
+      <!-- 雷電式武装＆射程ステータス表示バー -->
+      <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-300 bg-slate-950/90 border border-slate-800 rounded-lg px-2 py-0.5 gap-1">
+        <span id="mainWeaponText" class="text-rose-300 truncate">🔴ワイド Lv1</span>
+        <span id="subWeaponText" class="text-amber-300 truncate">🟡ミサイル Lv1</span>
+        <span id="rangeStatText" class="text-cyan-300 shrink-0">📏92px</span>
       </div>
     </header>
 
@@ -102,71 +109,93 @@
     <main id="canvasContainer" class="flex-1 min-h-0 relative bg-slate-950 overflow-hidden">
       <canvas id="gameCanvas"></canvas>
 
-      <!-- 若返り進化ポップアップ通知 -->
+      <!-- 状態バナー（孫パワー・息子脛齧り・タイムセール・ボス台詞など） -->
       <div id="rejuvBanner"
-        class="pointer-events-none opacity-0 transition-all duration-300 absolute top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-black text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-lg whitespace-nowrap z-20">
-        🧬 テロメア吸収！3歳若返って射程が伸びた！
+        class="pointer-events-none opacity-0 transition-all duration-300 absolute top-2.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-black text-[11px] sm:text-xs px-3.5 py-1 rounded-full shadow-lg max-w-[94%] text-center z-20">
+        🧬 テロメア吸収！
+      </div>
+
+      <!-- 常時状態異常アラート（孫おんぶ / 息子脛齧り / 転生無敵 / タイムセール） -->
+      <div id="statusPill"
+        class="hidden pointer-events-none absolute top-11 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black shadow-md whitespace-nowrap z-20 border">
       </div>
 
       <!-- タイトル / スタート画面オーバーレイ -->
-      <div id="startOverlay" class="absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-5 text-center gap-4">
-        <div class="text-5xl sm:text-6xl animate-bounce">👴🧬🔫</div>
+      <div id="startOverlay" class="absolute inset-0 bg-slate-950/92 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-4 text-center gap-3 overflow-y-auto">
+        <div class="text-4xl sm:text-5xl animate-bounce">👴🧬🔫</div>
         <div>
-          <div class="text-xs font-black text-cyan-400 tracking-widest mb-1">REJUVENATION SHOOTING RPG</div>
-          <h1 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-200 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">
+          <div class="text-[10px] font-black text-cyan-400 tracking-widest mb-0.5">RAIDEN-STYLE REJUVENATION STG</div>
+          <h1 class="text-xl sm:text-2xl font-black bg-gradient-to-r from-amber-200 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">
             ジジイシューティング
           </h1>
-          <p class="text-xs sm:text-sm font-bold text-slate-300 mt-1">
-            ～ テロメア強奪若返り大作戦 ～
+          <p class="text-xs font-bold text-slate-300 mt-0.5">
+            ～ テロメア強奪若返り大作戦 全12面 ～
           </p>
         </div>
 
-        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 text-left text-xs text-slate-300 leading-relaxed max-w-xs flex flex-col gap-1.5">
-          <div>👴 最初は<b class="text-amber-300">98歳の超ヨボヨボ</b>！弾（入れ歯）が目の前数センチでポトッと落ちる超短射程！</div>
-          <div>🧬 敵を倒して落ちる<b class="text-cyan-300">「テロメア」</b>を奪うと年齢が若返り、<b class="text-emerald-300">射程がグングン伸びる</b>ぞ！</div>
-          <div>💪 20歳の全盛期（最強ビーム無双）を目指して若返れ！</div>
+        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 text-left text-[11px] text-slate-300 leading-relaxed max-w-xs flex flex-col gap-1">
+          <div>👴 <b>98歳超短射程</b>から出撃！🧬テロメアを奪って20歳へ若返れ！</div>
+          <div>🔫 <b>雷電式武装</b>：メイン(🔴ワイド/🔵レーザー)＋別枠ミサイル(🟡直進/🟢追尾)を強化！</div>
+          <div>👧 <b>孫</b>が乗ると強制98歳に戻るが<b>被弾まで射程・威力・連射MAX</b>！</div>
+          <div>👨 <b>息子</b>に乗られると移動激減＆HP減少(HP1から死亡)！<b>敵弾に当たって振り落とせ</b>！</div>
+          <div>💣 <b>命がけボム</b>は残機1消費で1〜11面ボス即死(12面嫁ババアは自爆無効)！</div>
         </div>
 
-        <button id="startBtn" type="button"
-          class="bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-base px-8 py-3.5 rounded-full shadow-xl rejuvenate-glow cursor-pointer">
-          ▶ 98歳から出撃する！
-        </button>
+        <div class="flex flex-col gap-2 w-full max-w-xs">
+          <button id="startBtn" type="button"
+            class="w-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-sm sm:text-base py-3 rounded-full shadow-xl rejuvenate-glow cursor-pointer">
+            ▶ 1週目：98歳ジジイで出撃！
+          </button>
+
+          <!-- True End達成後に解放される2週目ババア編ボタン -->
+          <button id="startBabaaBtn" type="button"
+            class="hidden w-full bg-gradient-to-r from-fuchsia-500 via-purple-500 to-rose-500 hover:brightness-110 active:scale-95 text-white font-black text-sm sm:text-base py-3 rounded-full shadow-xl babaa-glow cursor-pointer border border-pink-300">
+            👵 2週目：嫁ババア編で出撃！(理不尽無双)
+          </button>
+          <div id="lockHintText" class="text-[10px] text-slate-400 font-bold">
+            🔒 転生救済を使わず12面True End達成で「2週目・ババア編」解放
+          </div>
+        </div>
       </div>
 
-      <!-- 若返りRPGスキル選択モーダル（レベルアップ時） -->
+      <!-- 若返り / 成長 RPGスキル選択モーダル -->
       <div id="levelUpOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-4 text-center gap-3">
         <div class="bg-slate-900 border-2 border-cyan-400 rounded-2xl p-4 w-full max-w-xs flex flex-col gap-2.5 shadow-2xl">
-          <div class="text-xs font-black text-cyan-400">🧬 TELOMERE EVOLUTION!</div>
-          <h2 id="lvlUpTitle" class="text-lg font-black text-white">95歳に若返った！</h2>
-          <p class="text-[11px] text-amber-300 font-bold">基礎射程が自動で伸びた！さらに強化項目を選べ！</p>
+          <div id="lvlUpSub" class="text-xs font-black text-cyan-400">🧬 TELOMERE EVOLUTION!</div>
+          <h2 id="lvlUpTitle" class="text-lg font-black text-white">93歳に若返った！</h2>
+          <p id="lvlUpDesc" class="text-[11px] text-amber-300 font-bold">基礎射程が伸びた！さらに強化項目を選べ！</p>
           <div id="skillChoices" class="flex flex-col gap-2 mt-1"></div>
         </div>
       </div>
 
-      <!-- ゲームオーバー / 20歳全盛期クリアオーバーレイ -->
-      <div id="endOverlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-5 text-center gap-4">
+      <!-- ゲームオーバー / エンディングオーバーレイ -->
+      <div id="endOverlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-4 text-center gap-3 overflow-y-auto">
         <div id="endIcon" class="text-5xl">🏥</div>
         <div>
-          <h2 id="endTitle" class="text-2xl font-black text-rose-400">ぎっくり腰でリタイア…</h2>
-          <p id="endDesc" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed"></p>
+          <div id="endBadge" class="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full bg-slate-800 text-cyan-300 mb-1">RESULT</div>
+          <h2 id="endTitle" class="text-xl sm:text-2xl font-black text-rose-400">ぎっくり腰でリタイア…</h2>
+          <p id="endDesc" class="text-xs text-slate-300 mt-1.5 leading-relaxed max-w-xs mx-auto"></p>
         </div>
-        <div class="bg-slate-900 border border-slate-700 rounded-xl px-5 py-3 text-xs font-bold flex flex-col gap-1">
-          <div id="endFinalAge" class="text-cyan-300 text-sm font-black">到達年齢：74歳</div>
-          <div id="endFinalScore" class="text-amber-300">最終スコア：1,250 pt</div>
+        <div class="bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs font-bold flex flex-col gap-1 w-full max-w-xs">
+          <div id="endFinalStage" class="text-emerald-300 font-black">到達ステージ：STAGE 1 / 12</div>
+          <div id="endFinalAge" class="text-cyan-300 font-black">最終年齢：98歳 (Lv.1)</div>
+          <div id="endFinalScore" class="text-amber-300">最終スコア：0 pt</div>
         </div>
-        <button id="retryBtn" type="button"
-          class="bg-gradient-to-r from-amber-400 to-cyan-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-sm px-7 py-3 rounded-full shadow-lg cursor-pointer">
-          🔄 もう一度98歳から若返る
-        </button>
+        <div class="flex flex-col gap-2 w-full max-w-xs">
+          <button id="retryBtn" type="button"
+            class="w-full bg-gradient-to-r from-amber-400 to-cyan-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-sm py-3 rounded-full shadow-lg cursor-pointer">
+            🔄 タイトルへ戻る
+          </button>
+        </div>
       </div>
     </main>
 
-    <!-- 3. 下部操作ガイド＆バーチャル操作バー（スマホ・PC両対応） -->
-    <footer class="shrink-0 bg-slate-900 border-t border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-[11px] text-slate-400 font-bold">
-      <span>🕹️ 画面ドラッグ / 矢印キー移動（自動射撃）</span>
+    <!-- 3. 下部操作ガイド＆命がけボムバー -->
+    <footer class="shrink-0 bg-slate-900 border-t border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-400 font-bold">
+      <span class="truncate">🕹️ ドラッグ / 矢印キー移動（オート射撃）</span>
       <button id="bombBtn" type="button"
-        class="bg-gradient-to-r from-purple-600 to-pink-600 disabled:opacity-40 hover:brightness-110 active:scale-95 text-white font-black text-xs px-3 py-1 rounded-lg border border-pink-300/60 cursor-pointer shrink-0">
-        💊 秘薬ボム (残2)
+        class="bg-gradient-to-r from-rose-600 to-purple-700 disabled:opacity-40 hover:brightness-110 active:scale-95 text-white font-black text-[11px] px-2.5 py-1 rounded-lg border border-rose-300/60 cursor-pointer shrink-0">
+        💣 命がけ自爆ボム (命-1)
       </button>
     </footer>
   </div>
@@ -174,12 +203,16 @@
   <script>
     /**
      * ==========================================================================
-     * ジジイシューティング ～テロメア強奪若返り大作戦～
+     * ジジイシューティング ～テロメア強奪若返り大作戦～ 完全版
      * --------------------------------------------------------------------------
-     * ・最初は98歳の超ヨボヨボ状態（射程が極端に短く、弾が目の前で力尽きる）
-     * ・敵を倒すと「🧬テロメア」がドロップし、吸引回収すると年齢が若返る
-     * ・若返るたびにキャラクター見た目（👴→🧔‍♂️→🧑→🦸‍♂️）と射程が大幅進化
-     * ・RPGレベルアップ選択で「射程特化」「連射速度」「拡散ショット」「足腰強化」を育成
+     * ・全12ステージ（ご近所の日常雑魚＆12体の日常ボス＋ラスボス嫁ババア）
+     * ・雷電式武器システム（メイン2種切り替え＆強化 ＋ 別枠ミサイル2種同時発射）
+     * ・孫パワー（強制98歳＋敵弾被弾まで射程最長・威力最大・連射MAX）
+     * ・息子襲来（脛齧り：移動最低＆HPジワ減、HP1から死亡、敵弾被弾で離脱）
+     * ・命3つ＋腰の耐久値＋稀に1UP＋命がけボム（1〜11面ボス即死、12面無効）
+     * ・1面限定・残機1死亡で「0歳児転生救済」→20歳で孫超えほぼ無敵（Normal End）
+     * ・転生なしで12面クリアで「True End」→ 2週目「ババア編」解放！
+     *   （へそくりホーミングレーザー＆6連装威光メガ粒子砲＆逆脛齧り＆タイムセール）
      * ==========================================================================
      */
     (() => {
@@ -208,7 +241,7 @@
           if (this.enabled) this.init();
           return this.enabled;
         }
-        tone(freq, dur, type = 'triangle', vol = 0.05, delay = 0, slideTo = null) {
+        tone(freq, dur, type = 'triangle', vol = 0.045, delay = 0, slideTo = null) {
           if (!this.enabled) return;
           this.init();
           if (!this.ctx) return;
@@ -217,7 +250,7 @@
           const gain = this.ctx.createGain();
           osc.type = type;
           osc.frequency.setValueAtTime(freq, t);
-          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
           gain.gain.setValueAtTime(vol, t);
           gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
           osc.connect(gain);
@@ -225,106 +258,201 @@
           osc.start(t);
           osc.stop(t + dur + 0.01);
         }
-        playShoot(age) {
+        playShoot(age, isBabaa, isMago) {
           if (!this.enabled || !this.ctx) return;
           const now = this.ctx.currentTime;
-          if (now - this.lastShot < 0.06) return;
+          if (now - this.lastShot < 0.055) return;
           this.lastShot = now;
-          // 年齢が若いほど鋭く力強いビーム音になる
-          if (age > 75) {
-            this.tone(260, 0.05, 'triangle', 0.04, 0, 140); // ポトッという弱々しい音
+          if (isBabaa) {
+            this.tone(760, 0.06, 'sawtooth', 0.035, 0, 1240);
+          } else if (isMago) {
+            this.tone(1100, 0.05, 'square', 0.04, 0, 520);
+          } else if (age > 75) {
+            this.tone(250, 0.05, 'triangle', 0.038, 0, 130);
           } else if (age > 45) {
-            this.tone(520, 0.06, 'square', 0.035, 0, 260);
+            this.tone(540, 0.06, 'square', 0.032, 0, 260);
           } else {
-            this.tone(980, 0.07, 'sawtooth', 0.04, 0, 380);
+            this.tone(960, 0.07, 'sawtooth', 0.038, 0, 380);
           }
         }
         playHit() {
-          this.tone(190, 0.05, 'square', 0.04, 0, 90);
+          this.tone(190, 0.04, 'square', 0.03, 0, 90);
         }
         playKill() {
-          this.tone(320, 0.08, 'sawtooth', 0.06, 0, 80);
-          this.tone(640, 0.09, 'triangle', 0.05, 0.03, 960);
+          this.tone(320, 0.07, 'sawtooth', 0.05, 0, 80);
+          this.tone(640, 0.08, 'triangle', 0.04, 0.03, 960);
         }
         playTelomere() {
-          this.tone(880, 0.07, 'sine', 0.07, 0, 1320);
-          this.tone(1320, 0.1, 'sine', 0.06, 0.05, 1760);
+          this.tone(880, 0.06, 'sine', 0.06, 0, 1320);
+          this.tone(1320, 0.09, 'sine', 0.05, 0.04, 1760);
+        }
+        playWeaponUp() {
+          this.tone(587.33, 0.08, 'square', 0.06, 0);
+          this.tone(880, 0.12, 'square', 0.06, 0.06);
+        }
+        play1Up() {
+          [523, 659, 784, 1046, 784, 1046].forEach((f, i) => {
+            this.tone(f, 0.09, 'triangle', 0.07, i * 0.065);
+          });
         }
         playLevelUp() {
           [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-            this.tone(f, 0.14, 'square', 0.06, i * 0.065);
+            this.tone(f, 0.12, 'square', 0.055, i * 0.06);
+          });
+        }
+        playMago() {
+          [659, 784, 987, 1318, 1567].forEach((f, i) => {
+            this.tone(f, 0.11, 'sine', 0.07, i * 0.05);
+          });
+        }
+        playMusuko() {
+          this.tone(240, 0.18, 'sawtooth', 0.08, 0, 110);
+          this.tone(180, 0.25, 'sawtooth', 0.08, 0.15, 85);
+        }
+        playReincarnate() {
+          [392, 523, 659, 784, 1046, 1318, 1568].forEach((f, i) => {
+            this.tone(f, 0.16, 'triangle', 0.08, i * 0.07);
           });
         }
         playDamage() {
-          this.tone(150, 0.18, 'sawtooth', 0.1, 0, 55);
+          this.tone(150, 0.18, 'sawtooth', 0.09, 0, 55);
         }
         playBomb() {
-          this.tone(120, 0.45, 'sawtooth', 0.12, 0, 40);
-          [440, 660, 880, 1320].forEach((f, i) => this.tone(f, 0.25, 'triangle', 0.07, i * 0.05));
+          this.tone(110, 0.55, 'sawtooth', 0.13, 0, 35);
+          [330, 440, 660, 880, 1320].forEach((f, i) => this.tone(f, 0.28, 'square', 0.06, i * 0.05));
         }
       }
 
       const sound = new RetroStgAudio();
 
       /* ------------------------------------------------------------------------
-         2. DOM要素・ゲーム状態管理
+         2. 全12ステージ・ご近所ボス＆雑魚データ定義
          ------------------------------------------------------------------------ */
+      const STAGE_BOSSES = [
+        { stage: 1,  name: '放し飼いの野良犬',         emoji: '🐕', hp: 240,  pattern: 'dog',     line1: '「ワン！グルルル…！（ジジイの匂いだ！）」', line2: '「ヒィン！あのババアには逆らえねぇワン！」' },
+        { stage: 2,  name: '井戸端会議のボスババア',   emoji: '👵', hp: 360,  pattern: 'spread',  line1: '「あら〇〇さん、また腰曲がったわねぇ！」', line2: '「ヒッ！町内最強の嫁ババア様のお通りよ！」' },
+        { stage: 3,  name: 'ゲートボールの宿敵ジジイ', emoji: '👴', hp: 480,  pattern: 'aimed',   line1: '「ワシのゲートボール場を荒らす気か！」', line2: '「うわっ、あんたの奥さんには敵わんわ！」' },
+        { stage: 4,  name: '歩道爆走チャリンコ学生',   emoji: '🚲', hp: 600,  pattern: 'dash',    line1: '「チリンチリン！ジジイどけよ邪魔だ！」', line2: '「ヤベッ！このオバサン目つきがガチだ！」' },
+        { stage: 5,  name: 'ジジイ狩りのヤンキー若者', emoji: '🧢', hp: 750,  pattern: 'yankee',  line1: '「オラァ！年金全部置いてけやジジイ！」', line2: '「す、すいません！オバチャン勘弁して！」' },
+        { stage: 6,  name: '町内会の回覧板ババア',     emoji: '📋', hp: 920,  pattern: 'wall',    line1: '「回覧板のハンコ、まだ押してないでしょ！」', line2: '「お、お疲れ様です！回覧板は結構です！」' },
+        { stage: 7,  name: '振り込め詐欺の受け子',     emoji: '📞', hp: 1100, pattern: 'trick',   line1: '「もしもし俺だよ！今すぐ100万振り込んで！」', line2: '「通話終了！このババアから金は騙し取れねぇ！」' },
+        { stage: 8,  name: 'ヤブ医者＆鬼看護師',       emoji: '🏥', hp: 1320, pattern: 'doctor',  line1: '「はい、お薬10年分増やしておきますね〜！」', line2: '「異常なし！健康そのものなのでお帰り下さい！」' },
+        { stage: 9,  name: '資産自慢の嫌味な金持ち老人', emoji: '🎩', hp: 1560, pattern: 'rich',  line1: '「ワシのマンション3棟！お前は借家だろ？」', line2: '「へそくりの桁が違う…！参りました！」' },
+        { stage: 10, name: '深夜のスケボーリーダー',   emoji: '🛹', hp: 1850, pattern: 'skater',  line1: '「深夜3時の爆音トリック見せてやるぜ！」', line2: '「警察より怖いババアが来た！撤収ー！」' },
+        { stage: 11, name: '最強の民生委員ババア',     emoji: '👩‍💼', hp: 2200, pattern: 'warden',  line1: '「老老介護の現実を思い知りなさい！」', line2: '「もはや指導不要の怪物主婦だわ…！」' },
+        { stage: 12, name: 'ラスボス：自身の嫁ババア', emoji: '👹', hp: 3400, pattern: 'yome',    line1: '「あんた！勝手に若返って浮気する気かい！！」', line2: '「誰が勝手に若返っていいって言った！！」', babaaBossName: 'ラスボス：調子に乗った20代夫', babaaBossEmoji: '🦸‍♂️' }
+      ];
+
+      const NEIGHBOR_ENEMIES = [
+        { name: 'ゴミ捨て場のカラス',     emoji: '🐦‍⬛', hp: 18, speed: 78,  score: 100, telo: 6,  r: 15, shootRate: 0,   moveType: 'diag' },
+        { name: 'ベル鳴らし自転車おばさん', emoji: '🚲', hp: 26, speed: 95,  score: 140, telo: 8,  r: 17, shootRate: 0,   moveType: 'straight' },
+        { name: '歩きスマホの若者',       emoji: '📱', hp: 22, speed: 62,  score: 130, telo: 7,  r: 15, shootRate: 0,   moveType: 'homing' },
+        { name: '深夜の爆音原付小僧',     emoji: '🛵', hp: 28, speed: 115, score: 190, telo: 10, r: 16, shootRate: 2.5, moveType: 'zigzag' },
+        { name: 'しつこい勧誘員',         emoji: '📰', hp: 58, speed: 42,  score: 280, telo: 15, r: 21, shootRate: 2.1, moveType: 'straight' },
+        { name: 'ゴミ出し厳しい管理人',   emoji: '🚮', hp: 46, speed: 50,  score: 250, telo: 13, r: 19, shootRate: 1.7, moveType: 'zigzag' }
+      ];
+
+      /* ------------------------------------------------------------------------
+         3. DOM参照・セーブデータ（2週目解放フラグ）
+         ------------------------------------------------------------------------ */
+      const STORAGE_KEY_BABAA = 'ggstg_babaa_unlocked_v1';
+      let babaaUnlocked = localStorage.getItem(STORAGE_KEY_BABAA) === '1';
+
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const container = document.getElementById('canvasContainer');
+      const cabinetFrame = document.getElementById('cabinetFrame');
 
       const ageBadge = document.getElementById('ageBadge');
       const stageBadge = document.getElementById('stageBadge');
+      const livesText = document.getElementById('livesText');
       const scoreText = document.getElementById('scoreText');
       const hpText = document.getElementById('hpText');
       const hpBar = document.getElementById('hpBar');
+      const expLabel = document.getElementById('expLabel');
       const expText = document.getElementById('expText');
       const expBar = document.getElementById('expBar');
+      const mainWeaponText = document.getElementById('mainWeaponText');
+      const subWeaponText = document.getElementById('subWeaponText');
       const rangeStatText = document.getElementById('rangeStatText');
-      const fireRateStatText = document.getElementById('fireRateStatText');
-      const spreadStatText = document.getElementById('spreadStatText');
-      const speedStatText = document.getElementById('speedStatText');
       const rejuvBanner = document.getElementById('rejuvBanner');
+      const statusPill = document.getElementById('statusPill');
       const bombBtn = document.getElementById('bombBtn');
 
       const startOverlay = document.getElementById('startOverlay');
+      const startBabaaBtn = document.getElementById('startBabaaBtn');
+      const lockHintText = document.getElementById('lockHintText');
       const levelUpOverlay = document.getElementById('levelUpOverlay');
       const endOverlay = document.getElementById('endOverlay');
 
+      function refreshTitleUnlockUI() {
+        if (babaaUnlocked) {
+          startBabaaBtn.classList.remove('hidden');
+          lockHintText.textContent = '✨ True End達成済み！2週目「嫁ババア編」解放中！';
+          lockHintText.classList.remove('text-slate-400');
+          lockHintText.classList.add('text-fuchsia-300');
+        } else {
+          startBabaaBtn.classList.add('hidden');
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         4. ゲーム状態オブジェクト
+         ------------------------------------------------------------------------ */
       const state = {
         running: false,
         paused: false,
+        mode: 'jijii', // 'jijii' (1週目) or 'babaa' (2週目)
         width: 360,
-        height: 540,
+        height: 560,
         score: 0,
-        wave: 1,
-        waveTimer: 0,
+        stage: 1,
+        maxStage: 12,
+        stageTimer: 0,
         spawnTimer: 0,
-        bossSpawnedForWave: false,
-        bombs: 2,
+        bossSpawned: false,
         screenShake: 0,
-        // プレイヤー（98歳のジジイからスタート）
+        // 2週目専用：タイムセール状態
+        timeSaleTimer: 0,
+        timeSaleCooldown: 16,
+        // プレイヤー状態
         player: {
           x: 180,
-          y: 450,
-          age: 98,            // 98歳 → 若返って20歳を目指す！
+          y: 470,
+          lives: 3,
+          maxLives: 3,
+          age: 98,
           level: 1,
           telomere: 0,
-          nextTelomere: 22,
+          nextTelomere: 20,
           hp: 50,
           maxHp: 50,
-          baseRange: 92,      // 初期射程はたった92px（画面の1/6ほど！）
+          baseRange: 95,
           bonusRange: 0,
-          fireInterval: 0.42, // 初期連射間隔（遅い）
+          fireInterval: 0.36,
           fireTimer: 0,
-          spread: 1,          // 弾の方向数 (1, 3, 5)
-          moveSpeed: 165,     // 初期移動速度（足腰が重い）
-          invuln: 0
+          missileTimer: 0,
+          moveSpeed: 175,
+          invuln: 0,
+          // 雷電式武器
+          mainType: 'wide',     // 'wide' | 'laser' | 'hesokuri' (ババア専用プラズマ)
+          mainLevel: 1,
+          subType: 'straight',  // 'straight' | 'homing' | 'ikoh' (ババア専用6連装メガ粒子砲)
+          subLevel: 1,
+          // 背負い状態 ('none' | 'mago' | 'musuko')
+          piggyback: 'none',
+          musukoTickTimer: 0,
+          // 1面限定・転生ルート状態
+          reincarnated: false,  // trueなら0歳児転生ルート
+          awakened20: false     // 転生ルートで20歳到達（孫パワー超えほぼ無敵）
         },
         bullets: [],
+        missiles: [],
+        lasers: [], // レーザー＆プラズマレーザー＆メガ粒子砲ビーム描画・判定用
         enemies: [],
         enemyBullets: [],
         telomeres: [],
+        items: [],      // 武器カプセル・1UP・孫・息子NPC
         particles: [],
         popups: [],
         stars: [],
@@ -332,122 +460,226 @@
         pointer: { active: false, x: 0, y: 0 }
       };
 
-      // 年齢に応じた見た目・称号・射程計算
-      function getAgeStageInfo(age) {
-        if (age >= 85) return { emoji: '👴', label: '超ヨボヨボ期', bulletEmoji: '🦷', bulletColor: '#fde047' };
-        if (age >= 68) return { emoji: '🧓', label: 'シニア現役期', bulletEmoji: '🦯', bulletColor: '#fb923c' };
-        if (age >= 50) return { emoji: '🧔‍♂️', label: 'ナイスミドル期', bulletEmoji: '⚡', bulletColor: '#38bdf8' };
-        if (age >= 32) return { emoji: '🧑', label: '若返り青年期', bulletEmoji: '💠', bulletColor: '#34d399' };
-        return { emoji: '🦸‍♂️', label: '20代全盛期覚醒', bulletEmoji: '🔥', bulletColor: '#f43f5e' };
+      /* ------------------------------------------------------------------------
+         5. 年齢・射程・武装スペック計算ヘルパー
+         ------------------------------------------------------------------------ */
+      function getPlayerVisualInfo() {
+        const p = state.player;
+        if (state.mode === 'babaa') {
+          if (p.age >= 80) return { emoji: '👵', label: '鬼嫁ババア', bulletEmoji: '🩴' };
+          if (p.age >= 55) return { emoji: '👩‍🦳', label: '高級マダム', bulletEmoji: '👜' };
+          if (p.age >= 32) return { emoji: '👩', label: 'キャリア全盛', bulletEmoji: '💎' };
+          return { emoji: '💃', label: '20代絶世美女', bulletEmoji: '💋' };
+        }
+        if (p.reincarnated) {
+          if (p.awakened20 || p.age >= 20) return { emoji: '🦸‍♂️', label: '転生20歳覚醒', bulletEmoji: '🌟' };
+          if (p.age >= 13) return { emoji: '🧑', label: '転生青春期', bulletEmoji: '⚡' };
+          if (p.age >= 6)  return { emoji: '🧒', label: '転生悪ガキ期', bulletEmoji: '🪀' };
+          return { emoji: '👶', label: '転生赤ちゃん', bulletEmoji: '🍼' };
+        }
+        if (p.age >= 85) return { emoji: '👴', label: '超ヨボヨボ', bulletEmoji: '🦷' };
+        if (p.age >= 68) return { emoji: '🧓', label: 'シニア現役', bulletEmoji: '🦯' };
+        if (p.age >= 50) return { emoji: '🧔‍♂️', label: 'ナイスミドル', bulletEmoji: '⚡' };
+        if (p.age >= 32) return { emoji: '🧑', label: '若返り青年', bulletEmoji: '💠' };
+        return { emoji: '🦸‍♂️', label: '20代全盛期', bulletEmoji: '🔥' };
       }
 
       function getCurrentRange() {
         const p = state.player;
-        // 年齢が若いほど射程が劇的に伸びる + スキル強化分
-        const ageBonus = (98 - p.age) * 6.5;
+        // 孫パワー中 or 転生20歳覚醒 or ババア編は超長射程
+        if (p.piggyback === 'mago' || p.awakened20) {
+          return Math.max(state.height + 120, 720);
+        }
+        if (state.mode === 'babaa') {
+          return Math.round(380 + (98 - p.age) * 4.5 + p.bonusRange);
+        }
+        if (p.reincarnated) {
+          // 0歳〜19歳は成長するほど伸びる（最初からそこそこ長い）
+          return Math.round(240 + p.age * 16 + p.bonusRange);
+        }
+        const ageBonus = (98 - p.age) * 6.4;
         return Math.round(p.baseRange + ageBonus + p.bonusRange);
       }
 
-      function getShotDamage() {
+      function getBaseDamage() {
         const p = state.player;
-        return 10 + Math.floor((98 - p.age) * 0.65) + p.level * 2;
+        let dmg = 11 + p.level * 2.5;
+        if (state.mode === 'babaa') {
+          dmg = 22 + (98 - p.age) * 0.6 + p.level * 3.5;
+        } else if (p.reincarnated) {
+          dmg = 16 + p.age * 1.1 + p.level * 3;
+        } else {
+          dmg += (98 - p.age) * 0.6;
+        }
+        if (p.piggyback === 'mago') dmg *= 1.85;
+        if (p.awakened20) dmg *= 2.2;
+        return Math.round(dmg);
+      }
+
+      function getEffectiveFireInterval() {
+        const p = state.player;
+        if (p.awakened20) return 0.085;
+        if (p.piggyback === 'mago') return 0.10;
+        if (state.mode === 'babaa') return Math.max(0.11, p.fireInterval * 0.72);
+        return p.fireInterval;
+      }
+
+      function getEffectiveMoveSpeed() {
+        const p = state.player;
+        if (p.piggyback === 'musuko') return 62; // 息子に脛齧られ中は移動速度最低！
+        if (p.piggyback === 'mago' || p.awakened20) return Math.max(320, p.moveSpeed * 1.25);
+        return p.moveSpeed;
       }
 
       function updateHUD() {
         const p = state.player;
-        const stageInfo = getAgeStageInfo(p.age);
+        const vis = getPlayerVisualInfo();
         const curRange = getCurrentRange();
 
-        ageBadge.textContent = `${stageInfo.emoji} ${p.age}歳 (${stageInfo.label})`;
-        stageBadge.textContent = `WAVE ${state.wave}`;
-        scoreText.textContent = `${state.score.toLocaleString()} pt`;
+        ageBadge.textContent = `${vis.emoji} ${p.age}歳 (${vis.label})`;
+        stageBadge.textContent = `ST ${state.stage}/12`;
+        livesText.textContent = '❤️'.repeat(Math.max(0, p.lives)) + '🖤'.repeat(Math.max(0, p.maxLives - p.lives));
+        scoreText.textContent = `${state.score.toLocaleString()}pt`;
 
         hpText.textContent = `${Math.max(0, Math.ceil(p.hp))} / ${p.maxHp}`;
         hpBar.style.width = `${Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100))}%`;
 
+        expLabel.textContent = p.reincarnated ? '🧬 テロメア(成長)' : '🧬 テロメア(若返り)';
         expText.textContent = `${p.telomere} / ${p.nextTelomere}`;
         expBar.style.width = `${Math.max(0, Math.min(100, (p.telomere / p.nextTelomere) * 100))}%`;
 
-        let rangeLabel = '超短';
-        if (curRange >= 420) rangeLabel = '画面端MAX';
-        else if (curRange >= 300) rangeLabel = '長距離';
-        else if (curRange >= 200) rangeLabel = '中距離';
-        else if (curRange >= 140) rangeLabel = 'やや短';
+        // 武器表示
+        if (p.mainType === 'hesokuri') {
+          mainWeaponText.textContent = `🟣へそくり電撃 Lv${p.mainLevel}`;
+          mainWeaponText.className = 'text-fuchsia-300 truncate';
+        } else if (p.mainType === 'laser') {
+          mainWeaponText.textContent = `🔵レーザー Lv${p.mainLevel}`;
+          mainWeaponText.className = 'text-cyan-300 truncate';
+        } else {
+          mainWeaponText.textContent = `🔴ワイド Lv${p.mainLevel}`;
+          mainWeaponText.className = 'text-rose-300 truncate';
+        }
 
-        rangeStatText.textContent = `📏 射程：${rangeLabel} (${curRange}px)`;
-        fireRateStatText.textContent = `⚡ 連射：${(1 / p.fireInterval).toFixed(1)}発/s`;
-        spreadStatText.textContent = `🔱 拡散：${p.spread}方向`;
-        speedStatText.textContent = `👟 足腰：${Math.round(p.moveSpeed)}`;
+        if (p.subType === 'ikoh') {
+          subWeaponText.textContent = `🌈6連メガ粒子 Lv${p.subLevel}`;
+          subWeaponText.className = 'text-amber-300 truncate';
+        } else if (p.subType === 'homing') {
+          subWeaponText.textContent = `🟢追尾弾 Lv${p.subLevel}`;
+          subWeaponText.className = 'text-emerald-300 truncate';
+        } else {
+          subWeaponText.textContent = `🟡直進弾 Lv${p.subLevel}`;
+          subWeaponText.className = 'text-amber-300 truncate';
+        }
 
-        bombBtn.textContent = `💊 秘薬ボム (残${state.bombs})`;
-        bombBtn.disabled = state.bombs <= 0 || !state.running || state.paused;
+        rangeStatText.textContent = curRange >= 650 ? '📏MAX' : `📏${curRange}px`;
+
+        // 状態ピル表示
+        if (p.awakened20) {
+          statusPill.textContent = '🌟 転生20歳・完全無敵覚醒中！';
+          statusPill.className = 'pointer-events-none absolute top-11 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-black shadow-md whitespace-nowrap z-20 border bg-amber-400/95 text-slate-950 border-white';
+          statusPill.classList.remove('hidden');
+        } else if (p.piggyback === 'mago') {
+          statusPill.textContent = '👧 孫パワー無双中！(被弾まで射程・威力・連射MAX)';
+          statusPill.className = 'pointer-events-none absolute top-11 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-black shadow-md whitespace-nowrap z-20 border bg-emerald-400/95 text-slate-950 border-emerald-100';
+          statusPill.classList.remove('hidden');
+        } else if (p.piggyback === 'musuko') {
+          statusPill.textContent = '👨 息子に脛齧られ中！(移動激減＆HP減少 → 敵弾に当たれ！)';
+          statusPill.className = 'pointer-events-none absolute top-11 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-black shadow-md whitespace-nowrap z-20 border bg-rose-600/95 text-white border-rose-200 animate-pulse';
+          statusPill.classList.remove('hidden');
+        } else if (state.timeSaleTimer > 0) {
+          statusPill.textContent = `🛒 スーパー特売タイムセール中！(${state.timeSaleTimer.toFixed(1)}s)`;
+          statusPill.className = 'pointer-events-none absolute top-11 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-black shadow-md whitespace-nowrap z-20 border bg-fuchsia-500/95 text-white border-pink-200';
+          statusPill.classList.remove('hidden');
+        } else {
+          statusPill.classList.add('hidden');
+        }
+
+        bombBtn.disabled = p.lives <= 0 || !state.running || state.paused;
       }
 
       let bannerTimer = null;
-      function showRejuvToast(text) {
+      function showToast(text, colorClass = 'from-emerald-500 to-cyan-500 text-slate-950') {
         rejuvBanner.textContent = text;
-        rejuvBanner.classList.remove('opacity-0');
-        rejuvBanner.classList.add('opacity-100');
+        rejuvBanner.className = `pointer-events-none opacity-100 transition-all duration-300 absolute top-2.5 left-1/2 -translate-x-1/2 bg-gradient-to-r ${colorClass} font-black text-[11px] sm:text-xs px-3.5 py-1 rounded-full shadow-lg max-w-[94%] text-center z-20`;
         clearTimeout(bannerTimer);
         bannerTimer = setTimeout(() => {
           rejuvBanner.classList.remove('opacity-100');
           rejuvBanner.classList.add('opacity-0');
-        }, 2200);
+        }, 2600);
       }
 
       /* ------------------------------------------------------------------------
-         3. ゲーム開始・リセット・レベルアップ（若返りRPG選択）
+         6. ゲーム初期化＆スタート
          ------------------------------------------------------------------------ */
       function initStars() {
         state.stars = [];
-        for (let i = 0; i < 42; i++) {
+        for (let i = 0; i < 40; i++) {
           state.stars.push({
             x: Math.random() * state.width,
             y: Math.random() * state.height,
-            speed: 25 + Math.random() * 75,
+            speed: 28 + Math.random() * 75,
             size: 1 + Math.random() * 2,
             alpha: 0.25 + Math.random() * 0.65
           });
         }
       }
 
-      function startNewGame() {
+      function startNewGame(mode = 'jijii') {
         sound.init();
         resizeCanvas();
         initStars();
 
         state.running = true;
         state.paused = false;
+        state.mode = mode;
         state.score = 0;
-        state.wave = 1;
-        state.waveTimer = 0;
-        state.spawnTimer = 0.5;
-        state.bossSpawnedForWave = false;
-        state.bombs = 2;
+        state.stage = 1;
+        state.stageTimer = 0;
+        state.spawnTimer = 0.4;
+        state.bossSpawned = false;
         state.screenShake = 0;
+        state.timeSaleTimer = 0;
+        state.timeSaleCooldown = 14;
+
+        const isBabaa = mode === 'babaa';
+        cabinetFrame.classList.toggle('border-fuchsia-500/80', isBabaa);
+        cabinetFrame.classList.toggle('border-cyan-500/70', !isBabaa);
 
         state.player = {
           x: state.width * 0.5,
-          y: state.height - 75,
+          y: state.height - 72,
+          lives: 3,
+          maxLives: 3,
           age: 98,
           level: 1,
           telomere: 0,
-          nextTelomere: 20,
-          hp: 50,
-          maxHp: 50,
-          baseRange: 92,
+          nextTelomere: 18,
+          hp: isBabaa ? 70 : 50,
+          maxHp: isBabaa ? 70 : 50,
+          baseRange: isBabaa ? 380 : 95,
           bonusRange: 0,
-          fireInterval: 0.42,
+          fireInterval: isBabaa ? 0.24 : 0.36,
           fireTimer: 0,
-          spread: 1,
-          moveSpeed: 165,
-          invuln: 1.0
+          missileTimer: 0,
+          moveSpeed: isBabaa ? 235 : 175,
+          invuln: 1.2,
+          mainType: isBabaa ? 'hesokuri' : 'wide',
+          mainLevel: 1,
+          subType: isBabaa ? 'ikoh' : 'straight',
+          subLevel: 1,
+          piggyback: 'none',
+          musukoTickTimer: 0,
+          reincarnated: false,
+          awakened20: false
         };
 
         state.bullets = [];
+        state.missiles = [];
+        state.lasers = [];
         state.enemies = [];
         state.enemyBullets = [];
         state.telomeres = [];
+        state.items = [];
         state.particles = [];
         state.popups = [];
 
@@ -456,65 +688,90 @@
         endOverlay.classList.add('hidden');
 
         updateHUD();
-        showRejuvToast('👴 98歳出撃！敵に近づいてテロメアを奪え！');
+        if (isBabaa) {
+          showToast('👵 2週目ババア編！へそくり電撃＆6連メガ粒子砲で夫を成敗！', 'from-fuchsia-500 to-rose-500 text-white');
+        } else {
+          showToast('👴 98歳出撃！1面で残機1から死ぬと0歳転生救済あり！');
+        }
       }
 
-      function triggerRejuvenationLevelUp() {
+      /* ------------------------------------------------------------------------
+         7. レベルアップ（若返り / 転生成長 RPG選択）
+         ------------------------------------------------------------------------ */
+      function triggerTelomereLevelUp() {
         const p = state.player;
         p.level += 1;
         p.telomere -= p.nextTelomere;
-        p.nextTelomere = Math.round(p.nextTelomere * 1.32) + 8;
+        p.nextTelomere = Math.round(p.nextTelomere * 1.28) + 7;
 
-        // 年齢が3〜5歳若返る（最低20歳まで）
+        sound.playLevelUp();
+
+        // 転生ルート（0歳→20歳へ成長）
+        if (p.reincarnated) {
+          const oldAge = p.age;
+          p.age = Math.min(20, p.age + 4);
+          p.maxHp += 8;
+          p.hp = Math.min(p.maxHp, p.hp + 20);
+
+          if (p.age >= 20 && !p.awakened20) {
+            p.awakened20 = true;
+            sound.playReincarnate();
+            updateHUD();
+            showToast('🌟 転生20歳到達！孫パワー超えの【完全無敵覚醒】発動！', 'from-amber-400 via-yellow-300 to-rose-400 text-slate-950');
+            return;
+          }
+          updateHUD();
+          if (oldAge < p.age) {
+            showToast(`👶 転生成長！${p.age}歳になった！あと${20 - p.age}歳で無敵覚醒！`, 'from-amber-400 to-emerald-400 text-slate-950');
+          }
+          return;
+        }
+
+        // 通常ルート（98歳→20歳へ若返り）
         const ageDrop = p.age > 60 ? 5 : 4;
         const oldAge = p.age;
         p.age = Math.max(20, p.age - ageDrop);
-        p.maxHp += 8;
-        p.hp = Math.min(p.maxHp, p.hp + 18);
-
-        sound.playLevelUp();
+        p.maxHp += 7;
+        p.hp = Math.min(p.maxHp, p.hp + 16);
         updateHUD();
 
-        // 20歳（完全若返り）到達チェック
         if (p.age === 20 && oldAge > 20) {
-          showRejuvToast('🦸‍♂️ 祝・20歳到達！最強の若返りビーム覚醒！');
+          showToast('🦸‍♂️ 祝・20歳全盛期到達！最強の若返り無双モード！');
         }
 
-        // RPGスキル選択モーダルを表示
+        // RPGスキル3択モーダル
         state.paused = true;
-        document.getElementById('lvlUpTitle').textContent = `✨ ${p.age}歳に若返った！（射程UP!）`;
+        document.getElementById('lvlUpSub').textContent = state.mode === 'babaa' ? '👵 MADAM REJUVENATION!' : '🧬 TELOMERE EVOLUTION!';
+        document.getElementById('lvlUpTitle').textContent = `✨ ${p.age}歳に若返った！`;
+        document.getElementById('lvlUpDesc').textContent = '基礎射程＆攻撃力が上昇！さらに強化を選べ！';
 
-        const allOptions = [
+        const pool = [
           {
-            id: 'range',
-            title: '🔭 超ロング射程化 (+65px)',
-            desc: '弾が飛ぶ距離が一気に伸びて安全圏から狙撃可能に！',
-            apply: () => { p.bonusRange += 65; }
+            title: '🔭 超ロング射程化 (+75px)',
+            desc: '攻撃が届く距離が一気に伸びて安全圏から狙撃！',
+            apply: () => { p.bonusRange += 75; }
           },
           {
-            id: 'firerate',
-            title: '⚡ 入れ歯マシンガン連射',
-            desc: '攻撃間隔が短縮され、弾幕の密度がアップ！',
+            title: '⚡ 超連射トレーニング',
+            desc: 'メイン＆ミサイルの発射間隔が大幅に短縮！',
             apply: () => { p.fireInterval = Math.max(0.11, p.fireInterval * 0.80); }
           },
           {
-            id: 'spread',
-            title: '🔱 ワイド拡散ショット (+2方向)',
-            desc: '同時に発射する弾数が増えて広範囲の敵を一掃！',
-            apply: () => { p.spread = Math.min(7, p.spread + 2); }
+            title: '🔫 メイン＆ミサイル同時LvUP',
+            desc: '現在装備中のメイン武器とミサイルを両方+1強化！',
+            apply: () => {
+              p.mainLevel = Math.min(5, p.mainLevel + 1);
+              p.subLevel = Math.min(5, p.subLevel + 1);
+            }
           },
           {
-            id: 'agility',
-            title: '👟 グルコサミン全開（移動＆回復）',
-            desc: '移動スピード大幅UP＋腰の耐久値(HP)を全回復！',
-            apply: () => { p.moveSpeed = Math.min(380, p.moveSpeed + 42); p.hp = p.maxHp; }
+            title: '👟 グルコサミン全開（移動＆全回復）',
+            desc: '移動スピードUP＋腰の耐久値(HP)を完全回復！',
+            apply: () => { p.moveSpeed = Math.min(390, p.moveSpeed + 38); p.hp = p.maxHp; }
           }
         ];
 
-        // ランダムに3択を提示（spreadが最大7なら除外）
-        const filtered = allOptions.filter(o => !(o.id === 'spread' && p.spread >= 7));
-        const choices = filtered.sort(() => Math.random() - 0.5).slice(0, 3);
-
+        const choices = pool.sort(() => Math.random() - 0.5).slice(0, 3);
         const choicesEl = document.getElementById('skillChoices');
         choicesEl.innerHTML = choices.map((c, idx) => `
           <button type="button" data-idx="${idx}"
@@ -526,119 +783,506 @@
 
         choicesEl.querySelectorAll('.skill-choice-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            const chosen = choices[Number(btn.dataset.idx)];
-            chosen.apply();
+            choices[Number(btn.dataset.idx)].apply();
             levelUpOverlay.classList.add('hidden');
             state.paused = false;
             updateHUD();
-            showRejuvToast(`🧬 ${p.age}歳進化！射程 ${getCurrentRange()}px に到達！`);
+            showToast(`🧬 ${p.age}歳進化！射程 ${getCurrentRange()}px！`);
           });
         });
 
         levelUpOverlay.classList.remove('hidden');
       }
 
-      function useMedicineBomb() {
-        if (!state.running || state.paused || state.bombs <= 0) return;
-        state.bombs -= 1;
+      /* ------------------------------------------------------------------------
+         8. 命がけ自爆ボム（残機1消費：1〜11面ボス即死 / 12面ラスボス無効）
+         ------------------------------------------------------------------------ */
+      function useSuicideBomb() {
+        const p = state.player;
+        if (!state.running || state.paused || p.lives <= 0) return;
+
         sound.playBomb();
-        state.screenShake = 0.45;
+        state.screenShake = 0.65;
         state.enemyBullets = [];
 
-        // 画面内の全敵に大ダメージ＆テロメアドロップ
-        state.enemies.forEach(e => {
-          e.hp -= 120;
-          spawnExplosion(e.x, e.y, '#c084fc', 10);
-        });
+        // 自分の命（残機）を1つ消費する
+        p.lives -= 1;
+        p.invuln = 2.0;
+        p.piggyback = 'none';
+        spawnExplosion(p.x, p.y, '#f43f5e', 32);
+
+        // 12面ラスボスがいるかチェック
+        const finalBoss = state.enemies.find(e => e.isBoss && state.stage === 12);
+        if (finalBoss) {
+          // ラスボスは自爆完全無効！！
+          const rejectLine = state.mode === 'babaa'
+            ? '😎 夫「夫婦喧嘩から自爆で逃げるな！」（自爆無効！）'
+            : '👹 嫁「死んで逃げる気かい！年金どうすんの！」（自爆無効！）';
+          showToast(rejectLine, 'from-rose-600 to-amber-500 text-white');
+          addPopup(finalBoss.x, finalBoss.y, '自爆完全無効!!', '#f43f5e');
+        } else {
+          // 1〜11面の雑魚＆ボスをすべて一撃で葬る！
+          let killedBoss = false;
+          state.enemies.forEach(e => {
+            if (e.isBoss) killedBoss = true;
+            e.hp = 0;
+            spawnExplosion(e.x, e.y, '#fbbf24', e.isBoss ? 36 : 12);
+          });
+          if (killedBoss) {
+            showToast('💣 命がけ自爆炸裂！ステージボスを一撃で葬った！', 'from-amber-500 to-rose-600 text-white');
+          } else {
+            showToast('💣 命がけ自爆炸裂！画面内の敵を全滅させた！', 'from-amber-500 to-rose-600 text-white');
+          }
+        }
+
         updateHUD();
-        showRejuvToast('💊 秘薬ボム炸裂！敵弾消去＆全体大ダメージ！');
+
+        // 残機が0になった場合の処理（1面なら救済転生チェック）
+        if (p.lives <= 0) {
+          handleLifeDepleted(true);
+        } else {
+          p.hp = p.maxHp;
+          updateHUD();
+        }
       }
 
       /* ------------------------------------------------------------------------
-         4. 敵スポーン・弾発射・テロメア吸引物理更新
+         9. 敵スポーン・雷電式武器＆NPCアイテムドロップ
          ------------------------------------------------------------------------ */
-      const ENEMY_TYPES = [
-        { name: '老化ウイルス', emoji: '🦠', hp: 18, speed: 68,  score: 100, telo: 6,  r: 16, shootRate: 0 },
-        { name: '白髪鬼',       emoji: '👹', hp: 34, speed: 52,  score: 220, telo: 11, r: 19, shootRate: 2.4 },
-        { name: '時間泥棒コウモリ', emoji: '🦇', hp: 24, speed: 105, score: 180, telo: 9, r: 16, shootRate: 0, zigzag: true },
-        { name: '活性酸素ゴーレム', emoji: '🗿', hp: 75, speed: 36,  score: 450, telo: 20, r: 24, shootRate: 2.0 }
-      ];
-
-      function spawnEnemy() {
+      function spawnNeighborEnemy() {
         const w = state.width;
-        // WAVE進行に応じて出現テーブルを拡張
-        const maxPool = Math.min(ENEMY_TYPES.length, 1 + Math.floor((state.wave + 1) / 2));
-        const template = ENEMY_TYPES[Math.floor(Math.random() * maxPool)];
-        const hpScale = 1 + (state.wave - 1) * 0.22;
+        const maxPool = Math.min(NEIGHBOR_ENEMIES.length, 2 + Math.floor(state.stage / 2));
+        const tpl = NEIGHBOR_ENEMIES[Math.floor(Math.random() * maxPool)];
+        const modeScale = state.mode === 'babaa' ? 1.45 : 1.0;
+        const hpScale = (1 + (state.stage - 1) * 0.24) * modeScale;
+
+        let vx = 0;
+        if (tpl.moveType === 'zigzag') vx = Math.random() < 0.5 ? -80 : 80;
+        if (tpl.moveType === 'diag') vx = (Math.random() - 0.5) * 90;
 
         state.enemies.push({
-          x: 28 + Math.random() * (w - 56),
+          x: 26 + Math.random() * (w - 52),
           y: -24,
-          vx: template.zigzag ? (Math.random() < 0.5 ? -75 : 75) : 0,
-          vy: template.speed + Math.random() * 14,
-          hp: Math.round(template.hp * hpScale),
-          maxHp: Math.round(template.hp * hpScale),
-          score: template.score,
-          telo: template.telo,
-          r: template.r,
-          emoji: template.emoji,
+          vx,
+          vy: tpl.speed * (state.mode === 'babaa' ? 1.15 : 1.0) + Math.random() * 14,
+          hp: Math.round(tpl.hp * hpScale),
+          maxHp: Math.round(tpl.hp * hpScale),
+          score: tpl.score,
+          telo: tpl.telo,
+          r: tpl.r,
+          emoji: tpl.emoji,
+          moveType: tpl.moveType,
           isBoss: false,
-          shootTimer: 1.0 + Math.random() * 1.5,
-          shootRate: template.shootRate
+          pattern: 'normal',
+          shootTimer: 0.9 + Math.random() * 1.3,
+          shootRate: tpl.shootRate,
+          phaseTimer: 0
         });
       }
 
-      function spawnWaveBoss() {
-        state.bossSpawnedForWave = true;
-        const bossHp = 260 + state.wave * 140;
+      function spawnStageBoss() {
+        state.bossSpawned = true;
+        const info = STAGE_BOSSES[state.stage - 1];
+        const isBabaaMode = state.mode === 'babaa';
+        const isFinal = state.stage === 12;
+
+        const bossName = (isFinal && isBabaaMode) ? info.babaaBossName : info.name;
+        const bossEmoji = (isFinal && isBabaaMode) ? info.babaaBossEmoji : info.emoji;
+        const hpMult = isBabaaMode ? 1.75 : 1.0;
+        const bossHp = Math.round(info.hp * hpMult);
+
         state.enemies.push({
           x: state.width * 0.5,
-          y: -40,
-          vx: 55,
-          vy: 28,
+          y: -48,
+          vx: 62,
+          vy: 34,
           hp: bossHp,
           maxHp: bossHp,
-          score: 1500 * state.wave,
-          telo: 45 + state.wave * 10,
-          r: 34,
-          emoji: state.wave % 2 === 1 ? '🧛‍♂️' : '🐉',
+          score: 1200 * state.stage,
+          telo: 32 + state.stage * 5,
+          r: isFinal ? 38 : 32,
+          emoji: bossEmoji,
+          name: bossName,
           isBoss: true,
-          shootTimer: 1.2,
-          shootRate: 1.45
+          pattern: (isFinal && isBabaaMode) ? 'ikemen_otto' : info.pattern,
+          shootTimer: 1.1,
+          shootRate: isFinal ? 0.85 : Math.max(0.95, 1.65 - state.stage * 0.05),
+          phaseTimer: 0,
+          enraged: false
         });
-        showRejuvToast(`⚠️ WAVE ${state.wave} ボス出現！大量テロメア奪取のチャンス！`);
+
+        const line = isBabaaMode ? info.line2 : info.line1;
+        showToast(`⚠️ ST${state.stage} ${bossName}！${line}`, isFinal ? 'from-rose-600 to-fuchsia-600 text-white' : 'from-amber-400 to-orange-500 text-slate-950');
       }
 
-      function firePlayerShots() {
+      function maybeDropLoot(x, y, isBoss) {
         const p = state.player;
-        const stageInfo = getAgeStageInfo(p.age);
-        const maxRange = getCurrentRange();
-        const dmg = getShotDamage();
+        const isSale = state.timeSaleTimer > 0;
 
-        // 若返るほど弾速も速くなる
-        const bulletSpeed = 320 + (98 - p.age) * 3.8;
-        const count = p.spread;
-        const angleStep = 0.14;
+        // 1) 稀に出る 1UPアイテム（約2.8%、タイムセール中は2倍）
+        if (!isBoss && Math.random() < (isSale ? 0.055 : 0.028)) {
+          state.items.push({ x, y, vy: 58, kind: '1up', switchTimer: 0 });
+          return;
+        }
+
+        // 2) 孫（天国）または 息子（地獄）NPCドロップ
+        if (!isBoss && p.piggyback === 'none' && Math.random() < 0.055) {
+          // 若返っている時（78歳以下）は孫が出やすい、それ以外は息子が襲来しやすい
+          const canMago = (p.age <= 78 && !p.reincarnated) || p.reincarnated || state.mode === 'babaa';
+          const isMago = canMago && Math.random() < 0.55;
+          state.items.push({
+            x, y,
+            vy: isMago ? 52 : 68,
+            kind: isMago ? 'mago' : 'musuko',
+            switchTimer: 0
+          });
+          return;
+        }
+
+        // 3) 雷電式武器アイテム（結構頻繁に出る：約28%、セール中50%、ボスは確定2個）
+        const dropChance = isBoss ? 1.0 : (isSale ? 0.50 : 0.28);
+        if (Math.random() < dropChance) {
+          const isSub = Math.random() < 0.48;
+          let subtype;
+          if (state.mode === 'babaa') {
+            subtype = isSub ? 'ikoh' : 'hesokuri';
+          } else {
+            subtype = isSub
+              ? (Math.random() < 0.5 ? 'straight' : 'homing')
+              : (Math.random() < 0.5 ? 'wide' : 'laser');
+          }
+          state.items.push({
+            x, y,
+            vy: 64,
+            kind: isSub ? 'sub_weapon' : 'main_weapon',
+            weaponType: subtype,
+            switchTimer: 0
+          });
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         10. プレイヤー発射ロジック（雷電式メイン＋別枠ミサイル＋ババア理不尽兵器）
+         ------------------------------------------------------------------------ */
+      function fireMainWeapon() {
+        const p = state.player;
+        const vis = getPlayerVisualInfo();
+        const maxRange = getCurrentRange();
+        const baseDmg = getBaseDamage();
+        const isSuper = p.piggyback === 'mago' || p.awakened20;
+        const effLv = isSuper ? 5 : p.mainLevel;
+
+        sound.playShoot(p.age, state.mode === 'babaa', isSuper);
+
+        // 【ババア専用】🟣 へそくりホーミングレーザー（雷電IIプラズマレーザー風・理不尽に強い）
+        if (p.mainType === 'hesokuri') {
+          const beamCount = Math.min(4, 1 + Math.floor(effLv / 2));
+          for (let b = 0; b < beamCount; b++) {
+            // 画面内の敵をロックオン（複数本なら別々の敵も狙う）
+            let target = null;
+            if (state.enemies.length > 0) {
+              target = state.enemies[b % state.enemies.length];
+            }
+            const endX = target ? target.x : p.x + (b - (beamCount - 1) / 2) * 35;
+            const endY = target ? target.y : Math.max(0, p.y - maxRange);
+            const dpsDmg = Math.round(baseDmg * (0.85 + effLv * 0.25));
+
+            if (target) {
+              target.hp -= dpsDmg;
+              if (Math.random() < 0.4) spawnExplosion(target.x, target.y, '#e879f9', 3);
+            }
+
+            state.lasers.push({
+              kind: 'hesokuri',
+              x1: p.x + (b - (beamCount - 1) / 2) * 8,
+              y1: p.y - 16,
+              x2: endX,
+              y2: endY,
+              width: 4 + effLv * 1.5,
+              life: 0.14,
+              maxLife: 0.14,
+              seed: Math.random() * 100
+            });
+          }
+          return;
+        }
+
+        // 【雷電式メイン②】🔵 貫通レーザー
+        if (p.mainType === 'laser') {
+          const beamWidth = 6 + effLv * 4;
+          const beamTopY = Math.max(-20, p.y - maxRange);
+          const laserDmg = Math.round(baseDmg * (0.95 + effLv * 0.28));
+
+          // 射程内の直線上の敵すべてに貫通ヒット！
+          state.enemies.forEach(e => {
+            if (e.y <= p.y && e.y >= beamTopY - e.r && Math.abs(e.x - p.x) <= e.r + beamWidth * 0.65) {
+              e.hp -= laserDmg;
+              if (Math.random() < 0.35) spawnExplosion(e.x, e.y + e.r * 0.5, '#38bdf8', 3);
+            }
+          });
+
+          state.lasers.push({
+            kind: 'laser',
+            x1: p.x,
+            y1: p.y - 16,
+            x2: p.x,
+            y2: beamTopY,
+            width: beamWidth,
+            life: 0.12,
+            maxLife: 0.12
+          });
+          return;
+        }
+
+        // 【雷電式メイン①】🔴 ワイドショット（1〜7方向拡散）
+        const count = effLv === 1 ? 1 : (effLv === 2 ? 3 : (effLv === 3 ? 5 : 7));
+        const speed = 340 + (98 - p.age) * 3.6 + (isSuper ? 260 : 0);
+        const angleStep = 0.12;
+        const shotDmg = Math.round(baseDmg * (0.72 + effLv * 0.14));
 
         for (let i = 0; i < count; i++) {
           const offset = i - (count - 1) / 2;
           const angle = -Math.PI / 2 + offset * angleStep;
           state.bullets.push({
-            x: p.x + offset * 6,
+            x: p.x + offset * 5,
             y: p.y - 16,
-            vx: Math.cos(angle) * bulletSpeed,
-            vy: Math.sin(angle) * bulletSpeed,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
             traveled: 0,
             maxRange,
-            dmg,
-            emoji: stageInfo.bulletEmoji,
-            color: stageInfo.bulletColor,
-            size: p.age <= 35 ? 16 : 13
+            dmg: shotDmg,
+            emoji: isSuper ? '💖' : vis.bulletEmoji,
+            size: isSuper ? 17 : (12 + effLv)
           });
         }
-        sound.playShoot(p.age);
       }
 
+      function fireSubMissiles() {
+        const p = state.player;
+        const maxRange = getCurrentRange();
+        const baseDmg = getBaseDamage();
+        const isSuper = p.piggyback === 'mago' || p.awakened20;
+        const effLv = isSuper ? 5 : p.subLevel;
+
+        // 【ババア専用】🌈 ババアの威光ミサイル（6連装拡散メガ粒子砲オマージュ・理不尽に強い）
+        if (p.subType === 'ikoh') {
+          const beamCount = 6;
+          const spreadAngle = 0.52;
+          const beamLen = Math.max(state.height, maxRange);
+          const megaDmg = Math.round(baseDmg * (0.85 + effLv * 0.25));
+
+          for (let i = 0; i < beamCount; i++) {
+            const t = (i / (beamCount - 1)) - 0.5;
+            const ang = -Math.PI / 2 + t * spreadAngle;
+            const ex = p.x + Math.cos(ang) * beamLen;
+            const ey = p.y + Math.sin(ang) * beamLen;
+
+            // 線分と敵の当たり判定（貫通薙ぎ払い！）
+            state.enemies.forEach(e => {
+              const dist = pointToSegmentDist(e.x, e.y, p.x, p.y - 12, ex, ey);
+              if (dist <= e.r + 12) {
+                e.hp -= megaDmg;
+                if (Math.random() < 0.3) spawnExplosion(e.x, e.y, '#fbbf24', 3);
+              }
+            });
+
+            state.lasers.push({
+              kind: 'ikoh',
+              x1: p.x + t * 18,
+              y1: p.y - 12,
+              x2: ex,
+              y2: ey,
+              width: 7 + effLv * 1.8,
+              life: 0.22,
+              maxLife: 0.22,
+              hue: i * 55
+            });
+          }
+          return;
+        }
+
+        // 【雷電式サブ①＆②】🟡 ストレート爆風ミサイル / 🟢 ホーミングミサイル
+        const pairs = effLv >= 4 ? 2 : 1; // 左右1対 or 2対発射
+        const mDmg = Math.round(baseDmg * (0.65 + effLv * 0.22));
+        const mSpeed = 290 + (98 - p.age) * 2.5 + (isSuper ? 220 : 0);
+
+        for (let pair = 0; pair < pairs; pair++) {
+          [-1, 1].forEach(side => {
+            const offsetX = side * (16 + pair * 10);
+            state.missiles.push({
+              x: p.x + offsetX,
+              y: p.y - 8,
+              vx: p.subType === 'homing' ? side * 65 : 0,
+              vy: -mSpeed,
+              traveled: 0,
+              maxRange,
+              dmg: mDmg,
+              type: p.subType,
+              splashRadius: p.subType === 'straight' ? (42 + effLv * 10) : 22
+            });
+          });
+        }
+      }
+
+      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+        const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+        if (l2 === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+      }
+
+      /* ------------------------------------------------------------------------
+         11. 被弾・死亡・1面限定「0歳児転生救済」処理
+         ------------------------------------------------------------------------ */
+      function handlePlayerHit(dmg, isContactEnemy = false) {
+        const p = state.player;
+        if (p.invuln > 0) return;
+
+        // 転生20歳覚醒中はほぼ無敵バリアで完全無効化！
+        if (p.awakened20) {
+          spawnExplosion(p.x, p.y, '#fde047', 8);
+          addPopup(p.x, p.y - 20, '無敵バリア!', '#fde047');
+          return;
+        }
+
+        // 1) 孫を背負っている場合 → 敵の弾に当たると孫が離脱して無双終了（身代わりノーダメージ）
+        if (p.piggyback === 'mago') {
+          p.piggyback = 'none';
+          p.invuln = 1.5;
+          state.screenShake = 0.3;
+          sound.playDamage();
+          spawnExplosion(p.x, p.y, '#34d399', 16);
+          showToast('👧 孫「わっ、危ない！バイバーイ！」孫パワー終了（98歳に戻った！）', 'from-amber-400 to-orange-500 text-slate-950');
+          updateHUD();
+          return;
+        }
+
+        // 2) 息子に脛を齧られている場合 → 敵の弾に当たると息子が痛がって離脱！
+        if (p.piggyback === 'musuko') {
+          p.piggyback = 'none';
+          p.invuln = 1.5;
+          state.screenShake = 0.25;
+          sound.playDamage();
+          spawnExplosion(p.x, p.y, '#60a5fa', 16);
+          showToast('👨 息子「うわっ痛っ！無理！」脛齧り息子が逃げ出した！', 'from-cyan-400 to-emerald-400 text-slate-950');
+          updateHUD();
+          return;
+        }
+
+        // 3) 通常ダメージ処理
+        p.hp = Math.max(0, p.hp - dmg);
+        p.invuln = 1.15;
+        state.screenShake = 0.35;
+        sound.playDamage();
+        spawnExplosion(p.x, p.y, '#f43f5e', 14);
+        addPopup(p.x, p.y - 18, `-${dmg} 痛っ!`, '#fb7185');
+        updateHUD();
+
+        if (p.hp <= 0) {
+          p.lives -= 1;
+          handleLifeDepleted(false);
+        }
+      }
+
+      function handleLifeDepleted(fromBomb) {
+        const p = state.player;
+        state.enemyBullets = [];
+
+        // ★ 1面限定・残機0になった瞬間の「0歳児転生救済システム」（1週目ジジイ編のみ）
+        if (state.mode === 'jijii' && state.stage === 1 && !p.reincarnated && p.lives <= 0) {
+          p.reincarnated = true;
+          p.lives = 2;
+          p.age = 0; // 0歳児スタート！
+          p.level = 1;
+          p.telomere = 0;
+          p.nextTelomere = 16;
+          p.maxHp = 65;
+          p.hp = 65;
+          p.moveSpeed = 245;
+          p.fireInterval = 0.25;
+          p.invuln = 2.6;
+          p.piggyback = 'none';
+
+          sound.playReincarnate();
+          spawnExplosion(p.x, p.y, '#fde047', 35);
+          updateHUD();
+          showToast('👶 奇跡の転生発動！0歳児から成長して20歳無敵覚醒を目指せ！', 'from-amber-300 via-pink-400 to-cyan-400 text-slate-950');
+          return;
+        }
+
+        // まだ残機がある場合はその場復活
+        if (p.lives > 0) {
+          p.hp = p.maxHp;
+          p.invuln = 2.2;
+          p.piggyback = 'none';
+          if (!fromBomb) {
+            showToast(`💔 腰が砕けた！残り命 ${p.lives}つ！`, 'from-rose-600 to-orange-500 text-white');
+          }
+          updateHUD();
+          return;
+        }
+
+        // 残機0 → ゲームオーバー
+        state.running = false;
+        const bossInfo = STAGE_BOSSES[state.stage - 1];
+        document.getElementById('endIcon').textContent = '🏥';
+        document.getElementById('endBadge').textContent = state.mode === 'babaa' ? '2週目・ババア編 敗北' : 'GAME OVER';
+        document.getElementById('endTitle').textContent = state.mode === 'babaa'
+          ? 'ババア、ついに腰を痛める…'
+          : 'ぎっくり腰でリタイア…';
+        document.getElementById('endTitle').className = 'text-xl sm:text-2xl font-black text-rose-400';
+        document.getElementById('endDesc').textContent = `STAGE ${state.stage}（${bossInfo.name}）にて力尽きた…！（到達年齢：${p.age}歳）`;
+        document.getElementById('endFinalStage').textContent = `到達ステージ：STAGE ${state.stage} / 12`;
+        document.getElementById('endFinalAge').textContent = `最終年齢：${p.age}歳 (Lv.${p.level})`;
+        document.getElementById('endFinalScore').textContent = `最終スコア：${state.score.toLocaleString()} pt`;
+        endOverlay.classList.remove('hidden');
+      }
+
+      /* ------------------------------------------------------------------------
+         12. 12面クリア時のエンディング分岐（Normal / True End → 2週目解放）
+         ------------------------------------------------------------------------ */
+      function triggerGameClear() {
+        state.running = false;
+        const p = state.player;
+        sound.playReincarnate();
+
+        if (state.mode === 'babaa') {
+          // 2週目ババア編クリア！
+          document.getElementById('endIcon').textContent = '👑👵';
+          document.getElementById('endBadge').textContent = '2ND LOOP COMPLETE!!';
+          document.getElementById('endTitle').textContent = '完全制覇：宇宙最強の鬼嫁ババア！';
+          document.getElementById('endTitle').className = 'text-xl sm:text-2xl font-black text-fuchsia-300';
+          document.getElementById('endDesc').textContent = '若返って浮かれていた夫をへそくり電撃と6連メガ粒子砲で完全にシメ上げた！この町内にババアに逆らえる者はもういない！';
+        } else if (p.reincarnated) {
+          // 転生救済ルートクリア → Normal End
+          document.getElementById('endIcon').textContent = '👶🏠';
+          document.getElementById('endBadge').textContent = 'NORMAL END（転生救済クリア）';
+          document.getElementById('endTitle').textContent = '別人すぎて家に入れずエンド！';
+          document.getElementById('endTitle').className = 'text-xl sm:text-2xl font-black text-amber-300';
+          document.getElementById('endDesc').textContent = '転生20歳のイケメンになりすぎて嫁ババアに「不審者！」と締め出された！次は【転生救済なし】で12面を自力クリアしてTrue End＆2週目を解放しよう！';
+        } else {
+          // 転生なしで自力クリア → True End ＆ 2週目ババア編解放！
+          babaaUnlocked = true;
+          localStorage.setItem(STORAGE_KEY_BABAA, '1');
+          refreshTitleUnlockUI();
+
+          document.getElementById('endIcon').textContent = '🏆💑';
+          document.getElementById('endBadge').textContent = 'TRUE END!! 2週目「ババア編」解放！';
+          document.getElementById('endTitle').textContent = '真・夫婦円満＆全盛期帰還！';
+          document.getElementById('endTitle').className = 'text-xl sm:text-2xl font-black text-emerald-300';
+          document.getElementById('endDesc').textContent = '転生に頼らず98歳から自力で若返り、最凶の嫁ババアとの夫婦喧嘩に勝利！タイトル画面に【2週目：嫁ババア編】が解放されたぞ！';
+        }
+
+        document.getElementById('endFinalStage').textContent = '全12ステージ完全制覇！';
+        document.getElementById('endFinalAge').textContent = `クリア時年齢：${p.age}歳 (Lv.${p.level})`;
+        document.getElementById('endFinalScore').textContent = `最終スコア：${state.score.toLocaleString()} pt`;
+        endOverlay.classList.remove('hidden');
+      }
+
+      /* ------------------------------------------------------------------------
+         13. メイン物理・ロジック更新ループ
+         ------------------------------------------------------------------------ */
       function updateGame(dt) {
         const p = state.player;
         const w = state.width;
@@ -647,7 +1291,42 @@
         if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt);
         if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
 
-        // 背景の星スクロール
+        // 2週目専用：スーパー特売タイムセール管理
+        if (state.mode === 'babaa') {
+          if (state.timeSaleTimer > 0) {
+            state.timeSaleTimer = Math.max(0, state.timeSaleTimer - dt);
+            if (state.timeSaleTimer === 0) updateHUD();
+          } else {
+            state.timeSaleCooldown -= dt;
+            if (state.timeSaleCooldown <= 0) {
+              state.timeSaleTimer = 10.0;
+              state.timeSaleCooldown = 24.0;
+              sound.playMago();
+              showToast('🛒 スーパー特売タイムセール突入！10秒間テロメア2倍＆アイテム祭り！', 'from-fuchsia-500 to-amber-400 text-white');
+              updateHUD();
+            }
+          }
+        }
+
+        // 息子に脛を齧られている間のスリップダメージ（HP1から削られると死亡！）
+        if (p.piggyback === 'musuko') {
+          p.musukoTickTimer += dt;
+          if (p.musukoTickTimer >= 0.45) {
+            p.musukoTickTimer = 0;
+            p.hp -= 2;
+            addPopup(p.x, p.y - 22, '💸脛齧り-2', '#f43f5e');
+            updateHUD();
+            if (p.hp <= 0) {
+              p.hp = 0;
+              p.lives -= 1;
+              showToast('💸 息子に脛を齧り尽くされて力尽きた…！', 'from-rose-600 to-purple-700 text-white');
+              handleLifeDepleted(false);
+              return;
+            }
+          }
+        }
+
+        // 背景星スクロール
         state.stars.forEach(s => {
           s.y += s.speed * dt;
           if (s.y > h) {
@@ -656,7 +1335,8 @@
           }
         });
 
-        // 1) プレイヤー移動（キーボード＆タッチ/ドラッグ追従）
+        // 1) プレイヤー移動
+        const spd = getEffectiveMoveSpeed();
         let moveX = 0;
         let moveY = 0;
         if (state.keys.left) moveX -= 1;
@@ -666,87 +1346,138 @@
 
         if (moveX !== 0 || moveY !== 0) {
           const len = Math.hypot(moveX, moveY);
-          p.x += (moveX / len) * p.moveSpeed * dt;
-          p.y += (moveY / len) * p.moveSpeed * dt;
+          p.x += (moveX / len) * spd * dt;
+          p.y += (moveY / len) * spd * dt;
         } else if (state.pointer.active) {
           const dx = state.pointer.x - p.x;
           const dy = state.pointer.y - p.y;
           const dist = Math.hypot(dx, dy);
           if (dist > 3) {
-            const step = Math.min(dist, p.moveSpeed * 1.45 * dt);
+            const step = Math.min(dist, spd * 1.45 * dt);
             p.x += (dx / dist) * step;
             p.y += (dy / dist) * step;
           }
         }
-
         p.x = Math.max(20, Math.min(w - 20, p.x));
         p.y = Math.max(40, Math.min(h - 24, p.y));
 
-        // 2) オート射撃
+        // 2) オート射撃（メイン ＋ 別枠ミサイル）
         p.fireTimer -= dt;
         if (p.fireTimer <= 0) {
-          p.fireTimer = p.fireInterval;
-          firePlayerShots();
+          p.fireTimer = getEffectiveFireInterval();
+          fireMainWeapon();
         }
 
-        // 3) プレイヤー弾の移動＆射程限界消滅（短射程表現！）
+        p.missileTimer -= dt;
+        if (p.missileTimer <= 0) {
+          const mBase = p.subType === 'ikoh' ? 0.65 : 0.52;
+          p.missileTimer = Math.max(0.22, mBase - (p.piggyback === 'mago' || p.awakened20 ? 0.24 : 0));
+          fireSubMissiles();
+        }
+
+        // 3) プレイヤー弾更新
         for (let i = state.bullets.length - 1; i >= 0; i--) {
           const b = state.bullets[i];
-          const stepX = b.vx * dt;
-          const stepY = b.vy * dt;
-          b.x += stepX;
-          b.y += stepY;
-          b.traveled += Math.hypot(stepX, stepY);
-
-          // 射程限界に達すると力尽きてポトッと消える
-          if (b.traveled >= b.maxRange || b.y < -20) {
-            spawnExplosion(b.x, b.y, b.color, 3);
+          const sx = b.vx * dt;
+          const sy = b.vy * dt;
+          b.x += sx;
+          b.y += sy;
+          b.traveled += Math.hypot(sx, sy);
+          if (b.traveled >= b.maxRange || b.y < -20 || b.x < -20 || b.x > w + 20) {
             state.bullets.splice(i, 1);
           }
         }
 
-        // 4) WAVE進行＆敵スポーン
-        state.waveTimer += dt;
-        if (!state.bossSpawnedForWave && state.waveTimer >= 22) {
-          spawnWaveBoss();
+        // 4) 別枠ミサイル更新（直進＆ホーミング）
+        for (let i = state.missiles.length - 1; i >= 0; i--) {
+          const m = state.missiles[i];
+          if (m.type === 'homing' && state.enemies.length > 0) {
+            // 一番近い敵を追尾
+            let nearest = state.enemies[0];
+            let minD = Math.hypot(nearest.x - m.x, nearest.y - m.y);
+            for (let k = 1; k < state.enemies.length; k++) {
+              const d = Math.hypot(state.enemies[k].x - m.x, state.enemies[k].y - m.y);
+              if (d < minD) { minD = d; nearest = state.enemies[k]; }
+            }
+            const curSpd = Math.hypot(m.vx, m.vy);
+            const targetAng = Math.atan2(nearest.y - m.y, nearest.x - m.x);
+            const curAng = Math.atan2(m.vy, m.vx);
+            let diff = targetAng - curAng;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            const newAng = curAng + Math.max(-7.5 * dt, Math.min(7.5 * dt, diff));
+            m.vx = Math.cos(newAng) * curSpd;
+            m.vy = Math.sin(newAng) * curSpd;
+          }
+
+          const sx = m.vx * dt;
+          const sy = m.vy * dt;
+          m.x += sx;
+          m.y += sy;
+          m.traveled += Math.hypot(sx, sy);
+
+          if (m.traveled >= m.maxRange || m.y < -25 || m.x < -25 || m.x > w + 25) {
+            spawnExplosion(m.x, m.y, '#fbbf24', 4);
+            state.missiles.splice(i, 1);
+          }
+        }
+
+        // レーザー演出ライフ減衰
+        for (let i = state.lasers.length - 1; i >= 0; i--) {
+          state.lasers[i].life -= dt;
+          if (state.lasers[i].life <= 0) state.lasers.splice(i, 1);
+        }
+
+        // 5) ステージ進行＆敵スポーン
+        state.stageTimer += dt;
+        if (!state.bossSpawned && state.stageTimer >= 15) {
+          spawnStageBoss();
         }
 
         state.spawnTimer -= dt;
         if (state.spawnTimer <= 0) {
-          spawnEnemy();
-          state.spawnTimer = Math.max(0.48, 1.35 - state.wave * 0.1);
+          spawnNeighborEnemy();
+          const baseSpawn = state.bossSpawned ? 1.55 : Math.max(0.45, 1.25 - state.stage * 0.055);
+          state.spawnTimer = baseSpawn;
         }
 
-        // 5) 敵の移動・射撃・当たり判定
+        // 6) 敵更新・ボス攻撃・当たり判定
         for (let i = state.enemies.length - 1; i >= 0; i--) {
           const e = state.enemies[i];
+          e.phaseTimer += dt;
 
           if (e.isBoss) {
-            if (e.y < 85) e.y += e.vy * dt;
-            else {
-              e.x += e.vx * dt;
-              if (e.x < 45 || e.x > w - 45) e.vx *= -1;
+            if (e.y < 82) {
+              e.y += e.vy * dt;
+            } else {
+              const speedMult = (e.hp < e.maxHp * 0.5) ? 1.45 : 1.0;
+              e.x += e.vx * speedMult * dt;
+              if (e.x < 46 || e.x > w - 46) e.vx *= -1;
+            }
+
+            // ボス弾幕パターン
+            e.shootTimer -= dt;
+            if (e.shootTimer <= 0 && e.y >= 60) {
+              e.shootTimer = e.shootRate;
+              fireBossPattern(e);
             }
           } else {
+            if (e.moveType === 'homing') {
+              const ang = Math.atan2(p.y - e.y, p.x - e.x);
+              e.vx = Math.cos(ang) * 42;
+            }
             e.x += e.vx * dt;
             e.y += e.vy * dt;
-            if (e.x < 22 || e.x > w - 22) e.vx *= -1;
-          }
+            if (e.x < 20 || e.x > w - 20) e.vx *= -1;
 
-          // 敵の攻撃弾
-          if (e.shootRate > 0 && e.y > 20 && e.y < h * 0.72) {
-            e.shootTimer -= dt;
-            if (e.shootTimer <= 0) {
-              e.shootTimer = e.shootRate;
-              const ang = Math.atan2(p.y - e.y, p.x - e.x);
-              const spd = 145 + state.wave * 12;
-              state.enemyBullets.push({
-                x: e.x,
-                y: e.y + e.r * 0.6,
-                vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd,
-                r: 5
-              });
+            if (e.shootRate > 0 && e.y > 20 && e.y < h * 0.72) {
+              e.shootTimer -= dt;
+              if (e.shootTimer <= 0) {
+                e.shootTimer = e.shootRate;
+                const ang = Math.atan2(p.y - e.y, p.x - e.x);
+                const bSpd = 145 + state.stage * 10;
+                state.enemyBullets.push({ x: e.x, y: e.y + e.r * 0.5, vx: Math.cos(ang) * bSpd, vy: Math.sin(ang) * bSpd, r: 5, kind: 'normal' });
+              }
             }
           }
 
@@ -756,79 +1487,147 @@
             if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 8) {
               e.hp -= b.dmg;
               sound.playHit();
-              spawnExplosion(b.x, b.y, b.color, 4);
+              spawnExplosion(b.x, b.y, '#fde047', 3);
               state.bullets.splice(j, 1);
-
               if (e.hp <= 0) break;
             }
           }
 
-          // 敵撃破 → 「🧬テロメア」ドロップ！
+          // 別枠ミサイルとの衝突（着弾爆風ダメージ！）
+          if (e.hp > 0) {
+            for (let j = state.missiles.length - 1; j >= 0; j--) {
+              const m = state.missiles[j];
+              if (Math.hypot(m.x - e.x, m.y - e.y) < e.r + 10) {
+                sound.playHit();
+                spawnExplosion(m.x, m.y, m.type === 'straight' ? '#fb923c' : '#34d399', 8);
+                // 爆風範囲内の敵にダメージ
+                state.enemies.forEach(other => {
+                  if (Math.hypot(other.x - m.x, other.y - m.y) <= m.splashRadius + other.r) {
+                    other.hp -= m.dmg;
+                  }
+                });
+                state.missiles.splice(j, 1);
+                if (e.hp <= 0) break;
+              }
+            }
+          }
+
+          // 敵撃破処理
           if (e.hp <= 0) {
             sound.playKill();
             state.score += e.score;
-            spawnExplosion(e.x, e.y, '#34d399', e.isBoss ? 26 : 12);
+            spawnExplosion(e.x, e.y, '#34d399', e.isBoss ? 30 : 12);
             addPopup(e.x, e.y, `+${e.score}`, '#fde047');
 
-            const dropCount = e.isBoss ? 8 : Math.max(1, Math.round(e.telo / 5));
-            const valPerOrb = Math.ceil(e.telo / dropCount);
+            const saleMult = state.timeSaleTimer > 0 ? 2 : 1;
+            const dropCount = (e.isBoss ? 10 : Math.max(1, Math.round(e.telo / 5))) * saleMult;
+            const valPerOrb = Math.ceil(e.telo / (e.isBoss ? 10 : Math.max(1, Math.round(e.telo / 5))));
+
             for (let k = 0; k < dropCount; k++) {
               const ang = Math.random() * Math.PI * 2;
-              const spd = 35 + Math.random() * 65;
+              const spd = 35 + Math.random() * 75;
               state.telomeres.push({
-                x: e.x,
-                y: e.y,
+                x: e.x, y: e.y,
                 vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd - 30,
+                vy: Math.sin(ang) * spd - 25,
                 value: valPerOrb
               });
             }
 
-            if (e.isBoss) {
-              state.wave += 1;
-              state.waveTimer = 0;
-              state.bossSpawnedForWave = false;
-              showRejuvToast(`🎉 ボス撃破！WAVE ${state.wave} へ突入！`);
+            maybeDropLoot(e.x, e.y, e.isBoss);
+            if (e.isBoss) maybeDropLoot(e.x + 20, e.y, false);
+
+            const wasBoss = e.isBoss;
+            state.enemies.splice(i, 1);
+
+            if (wasBoss) {
+              if (state.stage >= state.maxStage) {
+                updateHUD();
+                triggerGameClear();
+                return;
+              } else {
+                state.stage += 1;
+                state.stageTimer = 0;
+                state.bossSpawned = false;
+                showToast(`🎉 ボス撃破！STAGE ${state.stage} / 12 へ突入！`);
+              }
             }
 
-            state.enemies.splice(i, 1);
             updateHUD();
             continue;
           }
 
-          // プレイヤー本体との接触判定
-          if (p.invuln <= 0 && Math.hypot(p.x - e.x, p.y - e.y) < e.r + 13) {
-            damagePlayer(14);
-            if (!e.isBoss) state.enemies.splice(i, 1);
+          // プレイヤー本体との接触（転生20歳無敵中なら体当たりでダメージ！）
+          if (Math.hypot(p.x - e.x, p.y - e.y) < e.r + 13) {
+            if (p.awakened20) {
+              e.hp -= 45;
+              spawnExplosion(e.x, e.y, '#fde047', 6);
+            } else {
+              handlePlayerHit(14, true);
+              if (!e.isBoss) state.enemies.splice(i, 1);
+            }
             continue;
           }
 
-          if (e.y > h + 40) {
-            state.enemies.splice(i, 1);
-          }
+          if (e.y > h + 45) state.enemies.splice(i, 1);
         }
 
-        // 6) 敵弾の更新＆被弾判定
+        // 7) 敵弾の移動＆特殊効果（老化弾・フェイク孫弾など）
         for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
           const eb = state.enemyBullets[i];
+          if (eb.kind === 'homing_slow') {
+            const ang = Math.atan2(p.y - eb.y, p.x - eb.x);
+            eb.vx += Math.cos(ang) * 90 * dt;
+            eb.vy += Math.sin(ang) * 90 * dt;
+          }
           eb.x += eb.vx * dt;
           eb.y += eb.vy * dt;
 
-          if (p.invuln <= 0 && Math.hypot(eb.x - p.x, eb.y - p.y) < eb.r + 11) {
-            damagePlayer(10);
+          if (Math.hypot(eb.x - p.x, eb.y - p.y) < eb.r + 10) {
+            if (eb.kind === 'aging' && !p.awakened20 && p.piggyback !== 'mago') {
+              // 嫁ババアの呪いの老化弾！年齢が+8歳老ける！
+              if (p.reincarnated) p.age = Math.max(0, p.age - 4);
+              else p.age = Math.min(98, p.age + 8);
+              showToast('👹 嫁の呪い弾！「まだ生きてたの！？」8歳老けた！', 'from-purple-700 to-rose-600 text-white');
+            }
+            handlePlayerHit(eb.dmg || 10, false);
             state.enemyBullets.splice(i, 1);
             continue;
           }
-          if (eb.x < -20 || eb.x > w + 20 || eb.y < -20 || eb.y > h + 20) {
+          if (eb.x < -30 || eb.x > w + 30 || eb.y < -30 || eb.y > h + 30) {
             state.enemyBullets.splice(i, 1);
           }
         }
 
-        // 7) 🧬テロメアアイテムの漂い＆磁力吸引回収
+        // 8) アイテム＆NPC（武器カプセル・1UP・孫・息子）の移動と取得判定
+        for (let i = state.items.length - 1; i >= 0; i--) {
+          const it = state.items[i];
+          it.y += it.vy * dt;
+          it.switchTimer += dt;
+
+          // 雷電式：一定時間ごとに武器カプセルの色（種類）が切り替わる！
+          if (it.switchTimer >= 2.6) {
+            it.switchTimer = 0;
+            if (it.kind === 'main_weapon' && state.mode === 'jijii') {
+              it.weaponType = it.weaponType === 'wide' ? 'laser' : 'wide';
+            } else if (it.kind === 'sub_weapon' && state.mode === 'jijii') {
+              it.weaponType = it.weaponType === 'straight' ? 'homing' : 'straight';
+            }
+          }
+
+          if (Math.hypot(it.x - p.x, it.y - p.y) < 26) {
+            collectItem(it);
+            state.items.splice(i, 1);
+            continue;
+          }
+          if (it.y > h + 30) state.items.splice(i, 1);
+        }
+
+        // 9) 🧬テロメア吸引回収
         for (let i = state.telomeres.length - 1; i >= 0; i--) {
           const t = state.telomeres[i];
           t.vx *= Math.pow(0.08, dt);
-          t.vy += 65 * dt; // ゆっくり落下
+          t.vy += 65 * dt;
           t.x += t.vx * dt;
           t.y += t.vy * dt;
 
@@ -836,9 +1635,8 @@
           const dy = p.y - t.y;
           const dist = Math.hypot(dx, dy);
 
-          // プレイヤーに近づくとギュインと吸い込まれる
-          if (dist < 135) {
-            const pull = 360 * dt;
+          if (dist < 145) {
+            const pull = 390 * dt;
             t.x += (dx / Math.max(1, dist)) * pull;
             t.y += (dy / Math.max(1, dist)) * pull;
           }
@@ -851,19 +1649,16 @@
             state.telomeres.splice(i, 1);
 
             if (p.telomere >= p.nextTelomere) {
-              triggerRejuvenationLevelUp();
+              triggerTelomereLevelUp();
               return;
             }
             updateHUD();
             continue;
           }
-
-          if (t.y > h + 30) {
-            state.telomeres.splice(i, 1);
-          }
+          if (t.y > h + 30) state.telomeres.splice(i, 1);
         }
 
-        // 8) パーティクル＆ポップアップ更新
+        // 10) パーティクル＆ポップアップ更新
         for (let i = state.particles.length - 1; i >= 0; i--) {
           const pt = state.particles[i];
           pt.x += pt.vx * dt;
@@ -871,7 +1666,6 @@
           pt.life -= dt;
           if (pt.life <= 0) state.particles.splice(i, 1);
         }
-
         for (let i = state.popups.length - 1; i >= 0; i--) {
           const pop = state.popups[i];
           pop.y -= 34 * dt;
@@ -880,41 +1674,176 @@
         }
       }
 
-      function damagePlayer(amount) {
+      /* ------------------------------------------------------------------------
+         14. ボス弾幕パターン（1〜11面 ＋ 12面ラスボス嫁ババア＆2週目イケメン夫）
+         ------------------------------------------------------------------------ */
+      function fireBossPattern(e) {
         const p = state.player;
-        p.hp = Math.max(0, p.hp - amount);
-        p.invuln = 1.1;
-        state.screenShake = 0.35;
-        sound.playDamage();
-        spawnExplosion(p.x, p.y, '#f43f5e', 14);
-        addPopup(p.x, p.y - 18, `-${amount} 痛っ!`, '#fb7185');
-        updateHUD();
+        const baseSpd = 155 + state.stage * 10;
+        const angToPlayer = Math.atan2(p.y - e.y, p.x - e.x);
 
-        if (p.hp <= 0) {
-          state.running = false;
-          document.getElementById('endIcon').textContent = p.age <= 25 ? '🏆' : '🏥';
-          document.getElementById('endTitle').textContent = p.age <= 25
-            ? '全盛期のまま伝説へ！'
-            : 'ぎっくり腰でリタイア…';
-          document.getElementById('endDesc').textContent = `98歳からスタートし、テロメアを奪い取って「${p.age}歳」まで若返った！（最大射程 ${getCurrentRange()}px）`;
-          document.getElementById('endFinalAge').textContent = `到達年齢：${p.age}歳 (Lv.${p.level})`;
-          document.getElementById('endFinalScore').textContent = `最終スコア：${state.score.toLocaleString()} pt`;
-          endOverlay.classList.remove('hidden');
+        if (e.pattern === 'yome') {
+          // ★ 12面ラスボス「自身の嫁ババア」エグい攻撃集！
+          const enraged = e.hp < e.maxHp * 0.5;
+          const r = Math.random();
+          if (r < 0.34) {
+            // 1) 「あんた年金どうしたの！」扇状超密度説教弾幕
+            const ways = enraged ? 13 : 9;
+            for (let i = 0; i < ways; i++) {
+              const a = angToPlayer + (i - (ways - 1) / 2) * 0.14;
+              state.enemyBullets.push({ x: e.x, y: e.y + 20, vx: Math.cos(a) * (baseSpd + 35), vy: Math.sin(a) * (baseSpd + 35), r: 6, kind: 'normal', dmg: 14 });
+            }
+          } else if (r < 0.67) {
+            // 2) 「まだ生きてたの！？」呪いの老化弾（当たると+8歳老化！）
+            for (let i = -1; i <= 1; i++) {
+              const a = angToPlayer + i * 0.22;
+              state.enemyBullets.push({ x: e.x, y: e.y + 20, vx: Math.cos(a) * baseSpd, vy: Math.sin(a) * baseSpd, r: 9, kind: 'aging', dmg: 12 });
+            }
+          } else {
+            // 3) 「ほら孫が泣いてるよ！」フェイク孫トラップ追尾弾
+            for (let i = -1; i <= 1; i += 2) {
+              state.enemyBullets.push({ x: e.x + i * 35, y: e.y + 15, vx: i * 60, vy: 120, r: 10, kind: 'fake_mago', dmg: 15 });
+            }
+          }
+          return;
+        }
+
+        if (e.pattern === 'ikemen_otto') {
+          // ★ 2週目12面ラスボス「調子に乗った20代イケメン夫」
+          const ways = 12;
+          for (let i = 0; i < ways; i++) {
+            const a = e.phaseTimer * 2 + (i * Math.PI * 2) / ways;
+            state.enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * (baseSpd + 20), vy: Math.sin(a) * (baseSpd + 20), r: 6, kind: 'ikemen', dmg: 15 });
+          }
+          return;
+        }
+
+        // 1〜11面ボスの共通＋個性弾幕
+        const ways = Math.min(7, 3 + Math.floor(state.stage / 3));
+        for (let i = 0; i < ways; i++) {
+          const a = angToPlayer + (i - (ways - 1) / 2) * 0.19;
+          state.enemyBullets.push({
+            x: e.x, y: e.y + 18,
+            vx: Math.cos(a) * baseSpd,
+            vy: Math.sin(a) * baseSpd,
+            r: 5.5,
+            kind: 'normal',
+            dmg: 11
+          });
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         15. アイテム取得処理（雷電式武装・1UP・孫・息子）
+         ------------------------------------------------------------------------ */
+      function collectItem(it) {
+        const p = state.player;
+
+        if (it.kind === '1up') {
+          sound.play1Up();
+          if (p.lives < p.maxLives) {
+            p.lives += 1;
+            showToast('🍵 奇跡の高級玉露！残機（命）が1つ増えた！', 'from-amber-400 to-emerald-400 text-slate-950');
+          } else {
+            p.hp = p.maxHp;
+            state.score += 3000;
+            showToast('🍵 残機MAX！腰の耐久値全回復＆+3000pt！', 'from-amber-400 to-emerald-400 text-slate-950');
+          }
+          updateHUD();
+          return;
+        }
+
+        if (it.kind === 'mago') {
+          // 転生ルート中なら専用リアクション！
+          if (p.reincarnated) {
+            sound.playTelomere();
+            p.hp = Math.min(p.maxHp, p.hp + 20);
+            p.telomere += 12;
+            showToast('👧 孫「えっ、誰この赤ちゃん！？」困惑してお菓子を置いて去った！', 'from-pink-400 to-amber-300 text-slate-950');
+            if (p.telomere >= p.nextTelomere) triggerTelomereLevelUp();
+            updateHUD();
+            return;
+          }
+          // 孫パワー発動！強制98歳リセット＋被弾まで射程最長・威力最大・連射MAX！
+          sound.playMago();
+          p.age = 98;
+          p.piggyback = 'mago';
+          p.hp = Math.min(p.maxHp, p.hp + 25);
+          updateHUD();
+          showToast('👧 孫「おじいちゃん！」現実に引き戻され98歳！だが孫パワーで射程・威力・連射MAX！', 'from-emerald-400 via-yellow-300 to-cyan-400 text-slate-950');
+          return;
+        }
+
+        if (it.kind === 'musuko') {
+          // 転生ルート中なら専用リアクション！
+          if (p.reincarnated) {
+            sound.playTelomere();
+            p.telomere += 10;
+            showToast('👨 息子「うわっ赤ちゃん！？人違いだ！」慌てて逃げ去った！', 'from-cyan-400 to-blue-400 text-slate-950');
+            if (p.telomere >= p.nextTelomere) triggerTelomereLevelUp();
+            updateHUD();
+            return;
+          }
+          // 2週目ババア編なら「逆・脛齧り（お小遣い徴収）」に反転！
+          if (state.mode === 'babaa') {
+            sound.playMago();
+            p.hp = Math.min(p.maxHp, p.hp + 30);
+            p.telomere += 18;
+            state.score += 1500;
+            showToast('👵 ババア「あんたボーナス出たでしょ！」逆に息子から体力と年金を吸い取った！', 'from-fuchsia-500 to-amber-400 text-white');
+            if (p.telomere >= p.nextTelomere) triggerTelomereLevelUp();
+            updateHUD();
+            return;
+          }
+          // 1週目ジジイ編：息子に背中に乗られて「脛齧り状態」に！
+          sound.playMusuko();
+          p.piggyback = 'musuko';
+          p.musukoTickTimer = 0;
+          updateHUD();
+          showToast('👨 息子「親父、金貸して〜」脛齧り開始！移動激減＆HP減少！敵弾に当たって振り落とせ！', 'from-rose-600 to-purple-700 text-white');
+          return;
+        }
+
+        if (it.kind === 'main_weapon') {
+          sound.playWeaponUp();
+          if (p.mainType === it.weaponType) {
+            p.mainLevel = Math.min(5, p.mainLevel + 1);
+            addPopup(p.x, p.y - 22, `MAIN Lv.${p.mainLevel}!`, '#38bdf8');
+          } else {
+            p.mainType = it.weaponType;
+            addPopup(p.x, p.y - 22, it.weaponType === 'laser' ? '🔵レーザー装備!' : '🔴ワイド装備!', '#38bdf8');
+          }
+          state.score += 300;
+          updateHUD();
+          return;
+        }
+
+        if (it.kind === 'sub_weapon') {
+          sound.playWeaponUp();
+          if (p.subType === it.weaponType) {
+            p.subLevel = Math.min(5, p.subLevel + 1);
+            addPopup(p.x, p.y - 22, `MISSILE Lv.${p.subLevel}!`, '#fbbf24');
+          } else {
+            p.subType = it.weaponType;
+            addPopup(p.x, p.y - 22, it.weaponType === 'homing' ? '🟢追尾ミサイル!' : '🟡直進ミサイル!', '#fbbf24');
+          }
+          state.score += 300;
+          updateHUD();
         }
       }
 
       function spawnExplosion(x, y, color, count) {
         for (let i = 0; i < count; i++) {
           const ang = Math.random() * Math.PI * 2;
-          const spd = 30 + Math.random() * 110;
+          const spd = 30 + Math.random() * 115;
           state.particles.push({
             x, y,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd,
             color,
             size: 2 + Math.random() * 3,
-            life: 0.35 + Math.random() * 0.25,
-            maxLife: 0.6
+            life: 0.32 + Math.random() * 0.25,
+            maxLife: 0.57
           });
         }
       }
@@ -924,7 +1853,7 @@
       }
 
       /* ------------------------------------------------------------------------
-         5. Canvas描画（射程サークル可視化＆ジジイ→若者進化表現）
+         16. Canvas描画（射程アーク・プラズマ電撃・6連メガ粒子砲・背負い表現）
          ------------------------------------------------------------------------ */
       function render() {
         const dpr = window.devicePixelRatio || 1;
@@ -939,14 +1868,19 @@
           ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
         }
 
-        // 宇宙・細胞空間風グラデーション背景
+        // 背景グラデーション（2週目ババア編は妖艶なパープルナイト）
         const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-        bgGrad.addColorStop(0, '#070b19');
-        bgGrad.addColorStop(1, '#111936');
+        if (state.mode === 'babaa') {
+          bgGrad.addColorStop(0, '#18071f');
+          bgGrad.addColorStop(1, '#2b0d38');
+        } else {
+          bgGrad.addColorStop(0, '#070b19');
+          bgGrad.addColorStop(1, '#111936');
+        }
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // 背景の星・細胞パーティクル
+        // 星スクロール
         state.stars.forEach(s => {
           ctx.fillStyle = `rgba(148, 163, 184, ${s.alpha})`;
           ctx.beginPath();
@@ -956,41 +1890,149 @@
 
         const p = state.player;
         const curRange = getCurrentRange();
-        const stageInfo = getAgeStageInfo(p.age);
+        const vis = getPlayerVisualInfo();
 
-        // ★ 現在の射程限界ラインを半透明の扇形＆点線アークで分かりやすく可視化！
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.arc(p.x, p.y, curRange, -Math.PI * 0.85, -Math.PI * 0.15);
-        ctx.closePath();
-        ctx.fillStyle = p.age > 70 ? 'rgba(251, 191, 36, 0.06)' : 'rgba(56, 189, 248, 0.08)';
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, curRange, -Math.PI * 0.85, -Math.PI * 0.15);
-        ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = p.age > 70 ? 'rgba(251, 191, 36, 0.45)' : 'rgba(56, 189, 248, 0.55)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.restore();
-
-        // 🧬 テロメアアイテム描画
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        state.telomeres.forEach(t => {
+        // 射程限界可視化サークル（画面内に収まる射程の時は扇形を表示）
+        if (curRange < h * 0.95) {
+          ctx.save();
           ctx.beginPath();
-          ctx.arc(t.x, t.y, 11, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(34, 211, 238, 0.25)';
+          ctx.moveTo(p.x, p.y);
+          ctx.arc(p.x, p.y, curRange, -Math.PI * 0.85, -Math.PI * 0.15);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.06)';
           ctx.fill();
 
-          ctx.font = '16px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, curRange, -Math.PI * 0.85, -Math.PI * 0.15);
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.48)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // レーザー・へそくりプラズマ電撃・6連メガ粒子砲描画
+        state.lasers.forEach(ls => {
+          const alpha = Math.max(0, ls.life / ls.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+
+          if (ls.kind === 'hesokuri') {
+            // 🟣 雷電IIプラズマレーザー風ウネウネ電撃曲線
+            ctx.strokeStyle = '#d946ef';
+            ctx.lineWidth = ls.width + 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(ls.x1, ls.y1);
+            const steps = 7;
+            for (let s = 1; s < steps; s++) {
+              const t = s / steps;
+              const bx = ls.x1 + (ls.x2 - ls.x1) * t + Math.sin(ls.seed + s * 2.4 + performance.now() * 0.03) * 18;
+              const by = ls.y1 + (ls.y2 - ls.y1) * t;
+              ctx.lineTo(bx, by);
+            }
+            ctx.lineTo(ls.x2, ls.y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fdf4ff';
+            ctx.lineWidth = Math.max(2, ls.width * 0.45);
+            ctx.stroke();
+          } else if (ls.kind === 'ikoh') {
+            // 🌈 6連装拡散メガ粒子砲
+            ctx.strokeStyle = `hsla(${ls.hue}, 95%, 60%, 0.85)`;
+            ctx.lineWidth = ls.width + 4;
+            ctx.beginPath();
+            ctx.moveTo(ls.x1, ls.y1);
+            ctx.lineTo(ls.x2, ls.y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(2, ls.width * 0.42);
+            ctx.stroke();
+          } else {
+            // 🔵 通常貫通レーザー
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+            ctx.lineWidth = ls.width + 4;
+            ctx.beginPath();
+            ctx.moveTo(ls.x1, ls.y1);
+            ctx.lineTo(ls.x2, ls.y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = Math.max(2, ls.width * 0.45);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // 🧬 テロメア描画
+        state.telomeres.forEach(t => {
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, 10, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.25)';
+          ctx.fill();
+          ctx.font = '15px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
           ctx.fillText('🧬', t.x, t.y);
+        });
+
+        // 雷電式武器カプセル・1UP・孫・息子アイテム描画
+        state.items.forEach(it => {
+          ctx.save();
+          if (it.kind === '1up') {
+            ctx.beginPath();
+            ctx.arc(it.x, it.y, 15, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+            ctx.fill();
+            ctx.font = '18px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+            ctx.fillText('🍵', it.x, it.y - 2);
+            ctx.font = '900 9px sans-serif';
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText('1UP', it.x, it.y + 11);
+          } else if (it.kind === 'mago') {
+            ctx.beginPath();
+            ctx.arc(it.x, it.y, 16, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+            ctx.fill();
+            ctx.font = '21px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+            ctx.fillText('👧', it.x, it.y);
+          } else if (it.kind === 'musuko') {
+            ctx.beginPath();
+            ctx.arc(it.x, it.y, 16, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
+            ctx.fill();
+            ctx.font = '21px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+            ctx.fillText('👨', it.x, it.y);
+          } else {
+            // 武器カプセル [W] [L] [M] [H] [へ] [威]
+            const map = {
+              wide:     { bg: '#e11d48', label: 'W' },
+              laser:    { bg: '#0284c7', label: 'L' },
+              straight: { bg: '#d97706', label: 'M' },
+              homing:   { bg: '#059669', label: 'H' },
+              hesokuri: { bg: '#c026d3', label: 'へ' },
+              ikoh:     { bg: '#db2777', label: '威' }
+            };
+            const info = map[it.weaponType] || { bg: '#6366f1', label: 'P' };
+            ctx.fillStyle = info.bg;
+            ctx.beginPath();
+            ctx.roundRect(it.x - 13, it.y - 10, 26, 20, 6);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            ctx.font = '900 12px sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(info.label, it.x, it.y + 1);
+          }
+          ctx.restore();
         });
 
         // プレイヤー弾描画
         state.bullets.forEach(b => {
-          const fade = Math.max(0.25, 1 - (b.traveled / b.maxRange) * 0.65);
+          const fade = Math.max(0.3, 1 - (b.traveled / b.maxRange) * 0.6);
           ctx.save();
           ctx.globalAlpha = fade;
           ctx.font = `${b.size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
@@ -998,14 +2040,21 @@
           ctx.restore();
         });
 
+        // 別枠ミサイル描画
+        state.missiles.forEach(m => {
+          ctx.save();
+          ctx.font = '14px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+          ctx.fillText(m.type === 'homing' ? '🟢' : '🚀', m.x, m.y);
+          ctx.restore();
+        });
+
         // 敵キャラクター描画
         state.enemies.forEach(e => {
           ctx.save();
-          ctx.font = `${e.isBoss ? 48 : 28}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+          ctx.font = `${e.isBoss ? 48 : 27}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
           ctx.fillText(e.emoji, e.x, e.y);
 
-          // HPバー
-          const bw = e.isBoss ? 64 : 30;
+          const bw = e.isBoss ? 72 : 28;
           const bh = e.isBoss ? 6 : 4;
           const by = e.y - e.r - 8;
           ctx.fillStyle = '#1e293b';
@@ -1017,32 +2066,71 @@
 
         // 敵弾描画
         state.enemyBullets.forEach(eb => {
-          ctx.fillStyle = '#fb7185';
-          ctx.beginPath();
-          ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
+          ctx.save();
+          if (eb.kind === 'aging') {
+            ctx.font = '16px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+            ctx.fillText('💀', eb.x, eb.y);
+          } else if (eb.kind === 'fake_mago') {
+            ctx.font = '17px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+            ctx.fillText('👿', eb.x, eb.y);
+          } else {
+            ctx.fillStyle = eb.kind === 'ikemen' ? '#38bdf8' : '#fb7185';
+            ctx.beginPath();
+            ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+          ctx.restore();
         });
 
-        // プレイヤー本体（年齢に応じて👴→🧔‍♂️→🧑→🦸‍♂️へ若返り！）
+        // プレイヤー本体＆背負いギミック（孫👧 / 息子👨）＆無敵バリア描画
         ctx.save();
         if (p.invuln > 0 && Math.floor(p.invuln * 18) % 2 === 0) {
-          ctx.globalAlpha = 0.4;
+          ctx.globalAlpha = 0.42;
         }
-        // 当たり判定コア（極小の白い光点）
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
-        ctx.fill();
 
+        // オーラ・バリア表現
+        if (p.awakened20) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+          ctx.fill();
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        } else if (p.piggyback === 'mago') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 22, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.26)';
+          ctx.fill();
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (p.piggyback === 'musuko') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 21, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
+          ctx.fill();
+        }
+
+        // 自機アイコン
         ctx.font = '32px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-        ctx.fillText(stageInfo.emoji, p.x, p.y);
+        ctx.fillText(vis.emoji, p.x, p.y);
 
-        // 頭上に現在の年齢を表示
+        // 背中に乗っている孫 or 息子アイコン
+        if (p.piggyback === 'mago') {
+          ctx.font = '20px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+          ctx.fillText('👧', p.x + 12, p.y - 12);
+        } else if (p.piggyback === 'musuko') {
+          ctx.font = '22px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+          ctx.fillText('👨', p.x + 12, p.y - 10);
+        }
+
+        // 足元に年齢表示
         ctx.font = '900 10px sans-serif';
-        ctx.fillStyle = '#fde047';
+        ctx.fillStyle = p.awakened20 ? '#fde047' : '#e2e8f0';
         ctx.fillText(`${p.age}歳`, p.x, p.y + 22);
         ctx.restore();
 
@@ -1060,7 +2148,7 @@
         state.popups.forEach(pop => {
           ctx.save();
           ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
-          ctx.font = '900 13px sans-serif';
+          ctx.font = '900 12px sans-serif';
           ctx.strokeStyle = '#000000';
           ctx.lineWidth = 3;
           ctx.strokeText(pop.text, pop.x, pop.y);
@@ -1073,7 +2161,7 @@
       }
 
       /* ------------------------------------------------------------------------
-         6. リサイズ・入力操作・メインループ
+         17. リサイズ・入力・メインループ
          ------------------------------------------------------------------------ */
       function resizeCanvas() {
         const dpr = window.devicePixelRatio || 1;
@@ -1088,11 +2176,10 @@
 
       window.addEventListener('resize', resizeCanvas);
 
-      // タッチ・マウスドラッグ操作
       function updatePointer(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
         state.pointer.x = clientX - rect.left;
-        state.pointer.y = clientY - rect.top - 24; // 指で自機が隠れないよう少し上へオフセット
+        state.pointer.y = clientY - rect.top - 24;
       }
 
       canvas.addEventListener('mousedown', (e) => {
@@ -1125,7 +2212,6 @@
         state.pointer.active = false;
       });
 
-      // キーボード操作
       window.addEventListener('keydown', (e) => {
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = true;
         if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = true;
@@ -1133,7 +2219,7 @@
         if (e.code === 'ArrowDown' || e.code === 'KeyS') state.keys.down = true;
         if (e.code === 'Space' || e.code === 'KeyB') {
           e.preventDefault();
-          useMedicineBomb();
+          useSuicideBomb();
         }
       });
       window.addEventListener('keyup', (e) => {
@@ -1143,9 +2229,14 @@
         if (e.code === 'ArrowDown' || e.code === 'KeyS') state.keys.down = false;
       });
 
-      document.getElementById('startBtn').addEventListener('click', startNewGame);
-      document.getElementById('retryBtn').addEventListener('click', startNewGame);
-      bombBtn.addEventListener('click', useMedicineBomb);
+      document.getElementById('startBtn').addEventListener('click', () => startNewGame('jijii'));
+      startBabaaBtn.addEventListener('click', () => startNewGame('babaa'));
+      document.getElementById('retryBtn').addEventListener('click', () => {
+        endOverlay.classList.add('hidden');
+        refreshTitleUnlockUI();
+        startOverlay.classList.remove('hidden');
+      });
+      bombBtn.addEventListener('click', useSuicideBomb);
 
       const soundBtn = document.getElementById('soundBtn');
       soundBtn.addEventListener('click', () => {
@@ -1163,13 +2254,13 @@
           updateGame(dt);
         }
         render();
-
         requestAnimationFrame(loop);
       }
 
       window.addEventListener('load', () => {
         resizeCanvas();
         initStars();
+        refreshTitleUnlockUI();
         updateHUD();
         requestAnimationFrame(loop);
       });
@@ -1177,3 +2268,9 @@
   </script>
 </body>
 </html>
+'''
+
+with open("ggstg_v2.html", "w", encoding="utf-8") as f:
+    f.write(html_code.strip())
+
+print("Saved ggstg_v2.html successfully. Length:", len(html_code))
