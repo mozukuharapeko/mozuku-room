@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYDLIDE ONLINE - ミニオンラインアクションRPG</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #12141a;
+      color: #e6e8ef;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+    #app {
+      display: flex;
+      gap: 14px;
+      max-width: 1140px;
+      width: 100%;
+    }
+    #game-wrap {
+      position: relative;
+      border: 3px solid #383e52;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #1b241e;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      flex-shrink: 0;
+    }
+    canvas { display: block; }
+    #hud-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #cbd5e1;
+      pointer-events: none;
+    }
+    #sidebar {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 300px;
+      max-height: 606px;
+    }
+    .panel {
+      background: #1d212b;
+      border: 1px solid #32384a;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .panel h3 {
+      font-size: 14px;
+      color: #93c5fd;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #2e3446;
+      padding-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .name-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    input[type="text"] {
+      background: #13161d;
+      border: 1px solid #3c445c;
+      color: #fff;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+      width: 100%;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    button:hover:not(:disabled) { background: #1d4ed8; }
+    button:disabled { background: #33394b; color: #778099; cursor: not-allowed; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .bar-wrap {
+      background: #111318;
+      height: 14px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 4px 0 8px;
+      position: relative;
+      border: 1px solid #2f3547;
+    }
+    .bar-fill { height: 100%; transition: width 0.15s; }
+    .bar-text {
+      position: absolute;
+      inset: 0;
+      font-size: 11px;
+      line-height: 12px;
+      text-align: center;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
+    .shop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 175px;
+      overflow-y: auto;
+    }
+    .shop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #151820;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .shop-item span small { color: #94a3b8; display: block; font-size: 11px; }
+    #log-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 150px;
+    }
+    #logs {
+      flex: 1;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.5;
+      background: #12151c;
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+    .log-sys { color: #fbbf24; }
+    .log-chat { color: #67e8f9; }
+    .chat-row { display: flex; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="game-wrap">
+      <canvas id="game" width="800" height="600"></canvas>
+      <div id="hud-hint">
+        移動: 矢印キー / WASD ｜ 攻撃: 敵に体当たり ｜ 回復: 立ち止まるとHP自動回復
+      </div>
+    </div>
+
+    <div id="sidebar">
+      <!-- ステータス -->
+      <div class="panel">
+        <h3>
+          <span>ステータス</span>
+          <span id="online-count" style="font-size:12px; color:#4ade80;">接続中: 1人</span>
+        </h3>
+        <div class="name-row">
+          <input type="text" id="name-input" maxlength="12" placeholder="プレイヤー名" />
+          <button id="name-btn">変更</button>
+        </div>
+        <div style="font-size:12px; display:flex; justify-content:space-between;">
+          <span>HP <small id="regen-badge" style="color:#4ade80;"></small></span>
+          <span id="gold-text" style="color:#fbbf24; font-weight:bold;">0 G</span>
+        </div>
+        <div class="bar-wrap">
+          <div id="hp-bar" class="bar-fill" style="background:#22c55e; width:100%;"></div>
+          <div id="hp-text" class="bar-text">30 / 30</div>
+        </div>
+        <div class="stat-grid">
+          <div>Lv: <strong id="lv-text">1</strong></div>
+          <div>EXP: <span id="exp-text">0 / 20</span></div>
+          <div>攻撃力: <strong id="atk-text" style="color:#f87171;">4</strong></div>
+          <div>防御力: <strong id="def-text" style="color:#60a5fa;">1</strong></div>
+        </div>
+      </div>
+
+      <!-- ショップ -->
+      <div class="panel">
+        <h3><span>武器・防具ショップ</span><span style="font-size:11px; color:#94a3b8;">どこでも購入可</span></h3>
+        <div class="shop-list" id="shop-list"></div>
+      </div>
+
+      <!-- ログ＆チャット -->
+      <div class="panel" id="log-panel">
+        <h3><span>冒険ログ・チャット</span></h3>
+        <div id="logs"></div>
+        <div class="chat-row">
+          <input type="text" id="chat-input" maxlength="60" placeholder="メッセージを入力..." />
+          <button id="chat-btn">送信</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ダブルクリックでそのまま動くFirebaseライブラリ -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBaNvDWbFMvEs9UXVQgmVwdTZSLhrP8Vt8",
+      authDomain: "my-action-rpg.firebaseapp.com",
+      databaseURL: "https://my-action-rpg-default-rtdb.firebaseio.com",
+      projectId: "my-action-rpg",
+      storageBucket: "my-action-rpg.firebasestorage.app",
+      messagingSenderId: "123596188340",
+      appId: "1:123596188340:web:0598ff1a28aefa572b45e1"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ワールド・装備マスタデータ
+    const WORLD_W = 1400;
+    const WORLD_H = 1000;
+    const SAFE_ZONE = { x: 0, y: 0, w: 280, h: 260 };
+
+    const WEAPONS = [
+      { name: "素手", atk: 0, price: 0 },
+      { name: "こんぼう", atk: 4, price: 30 },
+      { name: "ブロードソード", atk: 12, price: 120 },
+      { name: "炎の剣", atk: 28, price: 420 },
+      { name: "伝説の聖剣", atk: 60, price: 1300 }
+    ];
+
+    const ARMORS = [
+      { name: "布の服", def: 0, price: 0 },
+      { name: "皮の鎧", def: 3, price: 30 },
+      { name: "鉄の鎧", def: 9, price: 120 },
+      { name: "ミスリルメイル", def: 22, price: 420 },
+      { name: "竜の鱗鎧", def: 46, price: 1300 }
+    ];
+
+    const INITIAL_MONSTERS = {
+      m1: { name: "スライム", x: 420, y: 200, homeX: 420, homeY: 200, hp: 16, maxHp: 16, atk: 3, def: 0, exp: 6, gold: 10, color: "#38bdf8", size: 16, respawnAt: 0 },
+      m2: { name: "スライム", x: 220, y: 420, homeX: 220, homeY: 420, hp: 16, maxHp: 16, atk: 3, def: 0, exp: 6, gold: 10, color: "#38bdf8", size: 16, respawnAt: 0 },
+      m3: { name: "スライム", x: 520, y: 360, homeX: 520, homeY: 360, hp: 16, maxHp: 16, atk: 3, def: 0, exp: 6, gold: 10, color: "#38bdf8", size: 16, respawnAt: 0 },
+      m4: { name: "ゴブリン", x: 820, y: 240, homeX: 820, homeY: 240, hp: 48, maxHp: 48, atk: 10, def: 3, exp: 20, gold: 28, color: "#4ade80", size: 19, respawnAt: 0 },
+      m5: { name: "ゴブリン", x: 960, y: 420, homeX: 960, homeY: 420, hp: 48, maxHp: 48, atk: 10, def: 3, exp: 20, gold: 28, color: "#4ade80", size: 19, respawnAt: 0 },
+      m6: { name: "ゴブリン", x: 340, y: 740, homeX: 340, homeY: 740, hp: 48, maxHp: 48, atk: 10, def: 3, exp: 20, gold: 28, color: "#4ade80", size: 19, respawnAt: 0 },
+      m7: { name: "ダークナイト", x: 760, y: 740, homeX: 760, homeY: 740, hp: 140, maxHp: 140, atk: 26, def: 10, exp: 65, gold: 90, color: "#c084fc", size: 22, respawnAt: 0 },
+      m8: { name: "ダークナイト", x: 1150, y: 580, homeX: 1150, homeY: 580, hp: 140, maxHp: 140, atk: 26, def: 10, exp: 65, gold: 90, color: "#c084fc", size: 22, respawnAt: 0 },
+      boss: { name: "レッドドラゴン", x: 1220, y: 840, homeX: 1220, homeY: 840, hp: 650, maxHp: 650, atk: 55, def: 22, exp: 350, gold: 600, color: "#f43f5e", size: 36, respawnAt: 0 }
+    };
+
+    // 自分の状態
+    const myId = "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 6);
+    const me = {
+      name: "冒険者" + Math.floor(100 + Math.random() * 900),
+      x: 140,
+      y: 140,
+      hp: 30,
+      maxHp: 30,
+      lv: 1,
+      exp: 0,
+      nextExp: 20,
+      gold: 0,
+      weaponIdx: 0,
+      armorIdx: 0,
+      color: `hsl(${Math.floor(Math.random() * 360)}, 75%, 60%)`
+    };
+
+    const getAtk = () => 3 + me.lv * 2 + WEAPONS[me.weaponIdx].atk;
+    const getDef = () => Math.floor(me.lv * 1.2) + ARMORS[me.armorIdx].def;
+
+    // Firebase参照
+    const myRef = db.ref(`players/${myId}`);
+    const playersRef = db.ref("players");
+    const monstersRef = db.ref("monsters");
+    const logsRef = db.ref("logs");
+
+    myRef.onDisconnect().remove();
+
+    function syncMe() {
+      myRef.update({
+        name: me.name,
+        x: Math.round(me.x),
+        y: Math.round(me.y),
+        hp: Math.round(me.hp),
+        maxHp: me.maxHp,
+        lv: me.lv,
+        weaponIdx: me.weaponIdx,
+        armorIdx: me.armorIdx,
+        color: me.color
+      });
+    }
+
+    function sendLog(text, type = "sys") {
+      logsRef.push({ text, type, time: Date.now() });
+    }
+
+    // 初期登録
+    myRef.set({
+      name: me.name, x: me.x, y: me.y, hp: me.hp, maxHp: me.maxHp,
+      lv: me.lv, weaponIdx: me.weaponIdx, armorIdx: me.armorIdx, color: me.color
+    });
+    sendLog(`${me.name} がワールドに降り立った！`);
+
+    // 共有状態キャッシュ
+    let otherPlayers = {};
+    let monsters = {};
+    let popups = [];
+
+    playersRef.on("value", (snap) => {
+      const data = snap.val() || {};
+      document.getElementById("online-count").textContent = `接続中: ${Object.keys(data).length}人`;
+      for (const [id, p] of Object.entries(data)) {
+        if (id === myId) continue;
+        if (!otherPlayers[id]) {
+          otherPlayers[id] = { ...p, renderX: p.x, renderY: p.y };
+        } else {
+          Object.assign(otherPlayers[id], p);
+        }
+      }
+      for (const id of Object.keys(otherPlayers)) {
+        if (!data[id]) delete otherPlayers[id];
+      }
+    });
+
+    monstersRef.on("value", (snap) => {
+      if (!snap.exists()) {
+        monstersRef.set(INITIAL_MONSTERS);
+        return;
+      }
+      const data = snap.val();
+      for (const [id, m] of Object.entries(data)) {
+        if (!monsters[id]) {
+          monsters[id] = { ...m, renderX: m.x, renderY: m.y };
+        } else {
+          Object.assign(monsters[id], m);
+        }
+      }
+    });
+
+    const logsEl = document.getElementById("logs");
+    logsRef.on("value", (snap) => {
+      const data = snap.val();
+      if (!data) return;
+      const entries = Object.values(data).slice(-25);
+      logsEl.innerHTML = entries.map(e =>
+        `<div class="${e.type === 'chat' ? 'log-chat' : 'log-sys'}">${escapeHtml(e.text)}</div>`
+      ).join("");
+      logsEl.scrollTop = logsEl.scrollHeight;
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    // UIセットアップ
+    const nameInput = document.getElementById("name-input");
+    nameInput.value = me.name;
+    document.getElementById("name-btn").onclick = () => {
+      const val = nameInput.value.trim();
+      if (val) {
+        me.name = val;
+        syncMe();
+      }
+    };
+
+    const chatInput = document.getElementById("chat-input");
+    const postChat = () => {
+      const msg = chatInput.value.trim();
+      if (!msg) return;
+      sendLog(`${me.name}: ${msg}`, "chat");
+      chatInput.value = "";
+    };
+    document.getElementById("chat-btn").onclick = postChat;
+    chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter") postChat(); });
+
+    function renderShop() {
+      const shopEl = document.getElementById("shop-list");
+      let html = "";
+      WEAPONS.forEach((w, idx) => {
+        if (idx === 0) return;
+        const owned = me.weaponIdx >= idx;
+        html += `
+          <div class="shop-item">
+            <span>⚔️ ${w.name}<small>攻撃力 +${w.atk}</small></span>
+            <button ${owned || me.gold < w.price ? "disabled" : ""} onclick="buyWeapon(${idx})">
+              ${owned ? "装備済" : w.price + " G"}
+            </button>
+          </div>`;
+      });
+      ARMORS.forEach((a, idx) => {
+        if (idx === 0) return;
+        const owned = me.armorIdx >= idx;
+        html += `
+          <div class="shop-item">
+            <span>🛡️ ${a.name}<small>防御力 +${a.def}</small></span>
+            <button ${owned || me.gold < a.price ? "disabled" : ""} onclick="buyArmor(${idx})">
+              ${owned ? "装備済" : a.price + " G"}
+            </button>
+          </div>`;
+      });
+      shopEl.innerHTML = html;
+    }
+
+    window.buyWeapon = (idx) => {
+      const w = WEAPONS[idx];
+      if (me.gold >= w.price && me.weaponIdx < idx) {
+        me.gold -= w.price;
+        me.weaponIdx = idx;
+        syncMe();
+        updateUI();
+        addPopup(me.x, me.y - 20, `${w.name} 装備!`, "#fbbf24");
+      }
+    };
+
+    window.buyArmor = (idx) => {
+      const a = ARMORS[idx];
+      if (me.gold >= a.price && me.armorIdx < idx) {
+        me.gold -= a.price;
+        me.armorIdx = idx;
+        syncMe();
+        updateUI();
+        addPopup(me.x, me.y - 20, `${a.name} 装備!`, "#60a5fa");
+      }
+    };
+
+    function updateUI() {
+      document.getElementById("lv-text").textContent = me.lv;
+      document.getElementById("exp-text").textContent = `${me.exp} / ${me.nextExp}`;
+      document.getElementById("atk-text").textContent = getAtk();
+      document.getElementById("def-text").textContent = getDef();
+      document.getElementById("gold-text").textContent = `${me.gold} G`;
+      document.getElementById("hp-text").textContent = `${Math.ceil(me.hp)} / ${me.maxHp}`;
+      const pct = Math.max(0, Math.min(100, (me.hp / me.maxHp) * 100));
+      const hpBar = document.getElementById("hp-bar");
+      hpBar.style.width = pct + "%";
+      hpBar.style.background = pct > 50 ? "#22c55e" : pct > 25 ? "#eab308" : "#ef4444";
+      renderShop();
+    }
+    updateUI();
+
+    function addPopup(x, y, text, color = "#fff") {
+      popups.push({ x, y, text, color, life: 0.9 });
+    }
+
+    function gainReward(exp, gold, monsterName) {
+      me.exp += exp;
+      me.gold += gold;
+      addPopup(me.x, me.y - 26, `+${exp}EXP / +${gold}G`, "#fbbf24");
+      while (me.exp >= me.nextExp) {
+        me.exp -= me.nextExp;
+        me.lv += 1;
+        me.nextExp = Math.floor(me.nextExp * 1.45);
+        me.maxHp += 12;
+        me.hp = me.maxHp;
+        addPopup(me.x, me.y - 44, "LEVEL UP!", "#4ade80");
+        sendLog(`🎉 ${me.name} は Lv.${me.lv} に上がった！`);
+      }
+      updateUI();
+    }
+
+    // キーボード入力
+    const keys = {};
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      keys[e.key.toLowerCase()] = true;
+    });
+    window.addEventListener("keyup", (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    // ワールドホストAI
+    setInterval(() => {
+      const allIds = [myId, ...Object.keys(otherPlayers)].sort();
+      if (allIds[0] !== myId) return;
+
+      const now = Date.now();
+      const updates = {};
+      let changed = false;
+
+      for (const [id, m] of Object.entries(monsters)) {
+        if (m.hp <= 0) {
+          if (m.respawnAt && now >= m.respawnAt) {
+            updates[`${id}/hp`] = m.maxHp;
+            updates[`${id}/x`] = m.homeX;
+            updates[`${id}/y`] = m.homeY;
+            updates[`${id}/respawnAt`] = 0;
+            changed = true;
+          }
+        } else if (Math.random() < 0.45) {
+          const angle = Math.random() * Math.PI * 2;
+          const step = id === "boss" ? 18 : 28;
+          let nx = Math.max(40, Math.min(WORLD_W - 40, m.x + Math.cos(angle) * step));
+          let ny = Math.max(40, Math.min(WORLD_H - 40, m.y + Math.sin(angle) * step));
+          if (Math.hypot(nx - m.homeX, ny - m.homeY) < 160 && !(nx < SAFE_ZONE.w + 30 && ny < SAFE_ZONE.h + 30)) {
+            updates[`${id}/x`] = Math.round(nx);
+            updates[`${id}/y`] = Math.round(ny);
+            changed = true;
+          }
+        }
+      }
+      if (changed) monstersRef.update(updates);
+    }, 450);
+
+    // メインゲームループ
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    let lastTime = performance.now();
+    let attackCooldown = 0;
+    let standStillTime = 0;
+    let lastSyncTime = 0;
+    let lastPos = { x: me.x, y: me.y };
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (attackCooldown > 0) attackCooldown -= dt;
+
+      // 1. プレイヤー移動
+      let dx = 0, dy = 0;
+      if (keys["arrowup"] || keys["w"]) dy -= 1;
+      if (keys["arrowdown"] || keys["s"]) dy += 1;
+      if (keys["arrowleft"] || keys["a"]) dx -= 1;
+      if (keys["arrowright"] || keys["d"]) dx += 1;
+
+      const isMoving = dx !== 0 || dy !== 0;
+      if (isMoving) {
+        const len = Math.hypot(dx, dy);
+        const speed = 210;
+        me.x = Math.max(18, Math.min(WORLD_W - 18, me.x + (dx / len) * speed * dt));
+        me.y = Math.max(18, Math.min(WORLD_H - 18, me.y + (dy / len) * speed * dt));
+        standStillTime = 0;
+      } else {
+        standStillTime += dt;
+      }
+
+      // 2. ハイドライド風：立ち止まり自然回復
+      const inSafe = me.x < SAFE_ZONE.w && me.y < SAFE_ZONE.h;
+      const regenBadge = document.getElementById("regen-badge");
+      if (standStillTime > 0.45 && me.hp < me.maxHp) {
+        const rate = inSafe ? me.maxHp * 0.35 : me.maxHp * 0.14;
+        me.hp = Math.min(me.maxHp, me.hp + rate * dt);
+        regenBadge.textContent = inSafe ? "✦ 聖域急速回復中" : "✦ 自然回復中";
+        updateUI();
+      } else {
+        regenBadge.textContent = inSafe ? "✦ 安全地帯" : "";
+      }
+
+      // 3. 体当たり戦闘判定
+      for (const [id, m] of Object.entries(monsters)) {
+        if (m.hp <= 0) continue;
+        const dist = Math.hypot(me.x - m.x, me.y - m.y);
+        const hitDist = 16 + m.size;
+        if (dist < hitDist && attackCooldown <= 0) {
+          attackCooldown = 0.26;
+
+          const nx = dist > 0 ? (me.x - m.x) / dist : 0;
+          const ny = dist > 0 ? (me.y - m.y) / dist : 1;
+          me.x = Math.max(18, Math.min(WORLD_W - 18, me.x + nx * 24));
+          me.y = Math.max(18, Math.min(WORLD_H - 18, me.y + ny * 24));
+
+          const deal = Math.max(1, getAtk() - m.def);
+          const take = Math.max(0, m.atk - getDef());
+
+          addPopup(m.x, m.y - m.size, `-${deal}`, "#fde047");
+          if (take > 0) {
+            me.hp -= take;
+            addPopup(me.x, me.y - 16, `-${take}`, "#f87171");
+          } else {
+            addPopup(me.x, me.y - 16, "GUARD!", "#60a5fa");
+          }
+
+          db.ref(`monsters/${id}`).transaction((cur) => {
+            if (!cur) return;
+            if (cur.hp <= 0) return cur;
+            cur.hp = Math.max(0, cur.hp - deal);
+            if (cur.hp === 0) {
+              cur.respawnAt = Date.now() + (id === "boss" ? 25000 : 8000);
+            }
+            return cur;
+          }, (err, committed, snap) => {
+            if (!err && committed && snap && snap.val() && snap.val().hp === 0) {
+              gainReward(m.exp, m.gold, m.name);
+              if (id === "boss") {
+                sendLog(`🔥 ${me.name} がボス「${m.name}」を討伐した！！`);
+              }
+            }
+          });
+
+          if (me.hp <= 0) {
+            const lostGold = Math.floor(me.gold * 0.2);
+            me.gold -= lostGold;
+            me.hp = me.maxHp;
+            me.x = 140;
+            me.y = 140;
+            sendLog(`💀 ${me.name} は力尽きた…（${lostGold}G 落とした）`);
+          }
+          updateUI();
+          break;
+        }
+      }
+
+      // 4. 定期座標同期
+      if (now - lastSyncTime > 65 && (Math.hypot(me.x - lastPos.x, me.y - lastPos.y) > 1 || isMoving)) {
+        lastSyncTime = now;
+        lastPos = { x: me.x, y: me.y };
+        syncMe();
+      }
+
+      // 5. 描画処理
+      render(dt);
+      requestAnimationFrame(loop);
+    }
+
+    function render(dt) {
+      const camX = Math.max(0, Math.min(WORLD_W - canvas.width, me.x - canvas.width / 2));
+      const camY = Math.max(0, Math.min(WORLD_H - canvas.height, me.y - canvas.height / 2));
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      ctx.fillStyle = "#1e2b22";
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      ctx.fillStyle = "#18241c";
+      ctx.fillRect(650, 0, 750, 550);
+      ctx.fillStyle = "#261f29";
+      ctx.fillRect(650, 550, 750, 450);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.04)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= WORLD_W; x += 50) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
+      }
+      for (let y = 0; y <= WORLD_H; y += 50) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
+      }
+
+      ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
+      ctx.fillRect(SAFE_ZONE.x, SAFE_ZONE.y, SAFE_ZONE.w, SAFE_ZONE.h);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.strokeRect(SAFE_ZONE.x, SAFE_ZONE.y, SAFE_ZONE.w, SAFE_ZONE.h);
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("🏰 始まりの広場（安全地帯・急速回復）", 16, 26);
+
+      for (const m of Object.values(monsters)) {
+        if (m.hp <= 0) continue;
+        m.renderX += (m.x - m.renderX) * 0.2;
+        m.renderY += (m.y - m.renderY) * 0.2;
+
+        ctx.fillStyle = m.color;
+        ctx.beginPath();
+        ctx.arc(m.renderX, m.renderY, m.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(m.renderX - m.size * 0.4, m.renderY - m.size * 0.2, 4, 4);
+        ctx.fillRect(m.renderX + m.size * 0.2, m.renderY - m.size * 0.2, 4, 4);
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(m.name, m.renderX, m.renderY - m.size - 10);
+
+        const bw = Math.max(32, m.size * 2);
+        ctx.fillStyle = "#111";
+        ctx.fillRect(m.renderX - bw / 2, m.renderY - m.size - 7, bw, 4);
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(m.renderX - bw / 2, m.renderY - m.size - 7, bw * (m.hp / m.maxHp), 4);
+      }
+
+      for (const p of Object.values(otherPlayers)) {
+        p.renderX += (p.x - p.renderX) * 0.25;
+        p.renderY += (p.y - p.renderY) * 0.25;
+        drawPlayer(p.renderX, p.renderY, p.color, `${p.name} (Lv.${p.lv})`, p.hp / p.maxHp, false);
+      }
+
+      drawPlayer(me.x, me.y, me.color, `${me.name} (Lv.${me.lv})`, me.hp / me.maxHp, true);
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 28 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) {
+          popups.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.min(1, pop.life * 1.5);
+        ctx.fillStyle = pop.color;
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
+
+      const mw = 140, mh = 100;
+      const mx = canvas.width - mw - 12, my = 12;
+      ctx.fillStyle = "rgba(10, 12, 18, 0.75)";
+      ctx.fillRect(mx, my, mw, mh);
+      ctx.strokeStyle = "#475569";
+      ctx.strokeRect(mx, my, mw, mh);
+
+      for (const m of Object.values(monsters)) {
+        if (m.hp <= 0) continue;
+        ctx.fillStyle = m.color;
+        ctx.fillRect(mx + (m.x / WORLD_W) * mw - 2, my + (m.y / WORLD_H) * mh - 2, 4, 4);
+      }
+      for (const p of Object.values(otherPlayers)) {
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(mx + (p.x / WORLD_W) * mw - 2, my + (p.y / WORLD_H) * mh - 2, 4, 4);
+      }
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(mx + (me.x / WORLD_W) * mw - 2.5, my + (me.y / WORLD_H) * mh - 2.5, 5, 5);
+    }
+
+    function drawPlayer(x, y, color, label, hpRatio, isSelf) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = isSelf ? "#fff" : "#94a3b8";
+      ctx.lineWidth = isSelf ? 2.5 : 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = isSelf ? "#fff" : "#cbd5e1";
+      ctx.font = isSelf ? "bold 11px sans-serif" : "11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, x, y - 22);
+
+      ctx.fillStyle = "#111";
+      ctx.fillRect(x - 16, y - 19, 32, 3);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(x - 16, y - 19, 32 * Math.max(0, hpRatio), 3);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
