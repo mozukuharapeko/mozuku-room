@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lyric Studio AI 2.0 | Gemini API & オフライン対応・日本語作詞DAW</title>
+  <title>Lyric Studio AI 2.0 | Gemini AI 専用・日本語作詞ワークステーション</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -14,8 +14,6 @@
       --border-color: #273248;
       --accent: #6366f1;
       --accent-hover: #4f46e5;
-      --emerald: #10b981;
-      --amber: #f59e0b;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
     }
@@ -32,13 +30,11 @@
       line-height: 1.5;
     }
 
-    /* ヘッダーと操作ボタンのクリック保証 */
     header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(11, 15, 23, 0.95);
-      backdrop-filter: blur(8px);
+      background: #0d121d;
       border-bottom: 1px solid var(--border-color);
     }
 
@@ -51,14 +47,18 @@
       pointer-events: auto;
     }
 
-    /* モーダル制御（Tailwind未読み込みやhidden競合を完全防止） */
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* モーダル制御（軽量ソリッド背景） */
     .studio-modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(2, 6, 23, 0.82);
-      backdrop-filter: blur(4px);
+      background: rgba(2, 6, 23, 0.85);
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -79,12 +79,11 @@
       background: #131926;
       border: 1px solid #334155;
       border-radius: 16px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.7);
       padding: 24px;
       color: #f1f5f9;
     }
 
-    /* スクロールバー */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -132,28 +131,28 @@
       transition: all 0.15s;
     }
 
-    .chip-btn:hover {
+    .chip-btn:hover:not(:disabled) {
       border-color: #6366f1;
       color: #ffffff;
       background: #222d44;
     }
 
     .chip-btn.active {
-      background: rgba(99, 102, 241, 0.22);
+      background: rgba(99, 102, 241, 0.25);
       border-color: #818cf8;
       color: #ffffff;
       font-weight: 600;
     }
 
     .line-row.is-locked {
-      background: rgba(245, 158, 11, 0.08);
-      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.5);
     }
 
     .spinner {
       display: inline-block;
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border: 2px solid rgba(255, 255, 255, 0.3);
       border-top-color: #ffffff;
       border-radius: 50%;
@@ -177,27 +176,24 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-lg md:text-xl font-bold tracking-tight text-white">Lyric Studio AI</h1>
-            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">HYBRID DAW</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">GEMINI AI ONLY</span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block">Gemini API 2.0 ＆ オフライン辞書エンジン両対応の日本語作詞ワークステーション</p>
+          <p class="text-xs text-slate-400 hidden sm:block">Gemini API による完全オリジナル日本語作詞ワークステーション</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <!-- エンジン状態バッジ＆切替 -->
+        <!-- APIステータス表示 -->
         <button
           type="button"
-          id="btn-toggle-engine"
-          onclick="window.toggleEngineMode()"
-          title="クリックしてAIモードとオフラインモードを切り替え"
+          onclick="window.openApiKeyModal()"
           class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition"
         >
-          <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-rose-400"></span>
           <span id="status-text">APIキー未設定</span>
-          <span class="text-slate-400 ml-1">切替⇄</span>
         </button>
 
-        <!-- APIキー設定ボタン（3重イベント保証） -->
+        <!-- APIキー設定ボタン -->
         <button
           type="button"
           id="btn-open-api-modal"
@@ -225,18 +221,19 @@
     </div>
   </header>
 
-  <!-- 案内バナー -->
-  <div id="info-banner" class="bg-indigo-950/60 border-b border-indigo-800/50 px-4 py-2.5 text-xs text-indigo-200">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+  <!-- APIキー未設定時の案内バー -->
+  <div id="api-alert-banner" class="bg-amber-950/70 border-b border-amber-700/60 px-4 py-2.5 text-xs text-amber-200">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span>💡</span>
+        <span>⚠️</span>
         <span>
-          <button type="button" onclick="window.openApiKeyModal()" class="underline font-bold text-white hover:text-indigo-300">APIキーを設定</button>
-          すると、Gemini AIによる完全オリジナル生成・文脈を踏まえたニュアンス調整が使えます（未設定でもオフライン辞書エンジンで即座に生成できます）。
+          このアプリは <strong>Gemini AI 専用</strong>です。最初に右上の
+          <button type="button" onclick="window.openApiKeyModal()" class="underline font-bold text-white hover:text-amber-100">「🔑 APIキー設定」</button>
+          から Google AI Studio の無料APIキーを登録してください。
         </span>
       </div>
-      <button type="button" onclick="document.getElementById('info-banner').style.display='none'" class="text-slate-400 hover:text-white shrink-0 px-2 py-0.5">
-        閉じる
+      <button type="button" onclick="window.openApiKeyModal()" class="px-3 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shrink-0 transition">
+        今すぐ設定する
       </button>
     </div>
   </div>
@@ -248,7 +245,7 @@
     <section class="lg:col-span-4 daw-panel p-5 space-y-5">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h2 class="text-sm font-bold text-white flex items-center gap-2">
-          <span class="text-indigo-400">🎛️</span> 作詞パラメータ設定
+          <span class="text-indigo-400">🎛️</span> AI作詞オーダー設定
         </h2>
         <button type="button" onclick="window.resetParams()" class="text-xs text-slate-400 hover:text-white transition">
           初期化
@@ -258,34 +255,53 @@
       <!-- 1. テーマ -->
       <div class="space-y-2">
         <label for="input-theme" class="block text-xs font-semibold text-slate-300">
-          1. テーマ・情景・キーワード（自由記述可）
+          1. テーマ・情景・キーワード（自由記述）
         </label>
         <input
           type="text"
           id="input-theme"
           class="daw-input"
-          placeholder="例：真夜中のコンビニ、終電後の歩道橋..."
+          placeholder="例：真夜中のドライブ、うさぎのピクニック、逆転バトル..."
           value="真夜中のドライブ"
         />
         <div class="flex flex-wrap gap-1.5 pt-1">
           <button type="button" class="chip-btn" onclick="window.setTheme('真夜中のドライブ')">真夜中のドライブ</button>
-          <button type="button" class="chip-btn" onclick="window.setTheme('夏の終わりの線香花火')">夏の終わりの線香花火</button>
-          <button type="button" class="chip-btn" onclick="window.setTheme('雨上がりの交差点')">雨上がりの交差点</button>
-          <button type="button" class="chip-btn" onclick="window.setTheme('サイバー都市の片隅')">サイバー都市の片隅</button>
-          <button type="button" class="chip-btn" onclick="window.setTheme('週末の小さな冒険')">週末の小さな冒険</button>
+          <button type="button" class="chip-btn" onclick="window.setTheme('夏の終わりの線香花火')">線香花火</button>
+          <button type="button" class="chip-btn" onclick="window.setTheme('お月さまとぴょんぴょんうさぎ')">うさぎのうた</button>
+          <button type="button" class="chip-btn" onclick="window.setTheme('限界突破のラストバトル')">逆転バトル</button>
+          <button type="button" class="chip-btn" onclick="window.setTheme('終電を逃した深夜のラーメン')">カオス深夜飯</button>
         </div>
       </div>
 
-      <!-- 2. ジャンル -->
+      <!-- 2. 全17ジャンル -->
       <div class="space-y-1.5">
-        <label for="select-genre" class="block text-xs font-semibold text-slate-300">2. 音楽ジャンル</label>
+        <label for="select-genre" class="block text-xs font-semibold text-slate-300">2. 音楽ジャンル（全17種）</label>
         <select id="select-genre" class="daw-input">
-          <option value="jpop">J-POP / 王道ポップス</option>
-          <option value="rock">ロック / 疾走ギターロック</option>
-          <option value="citypop">シティポップ / チル・夜系</option>
-          <option value="vocaloid">ボカロ風 / ハイスピード・電脳</option>
-          <option value="ballad">バラード / エモーショナル</option>
-          <option value="chaos">ネタ / カオス・電波系</option>
+          <optgroup label="童謡・キッズ">
+            <option value="童謡・みんなのうた・手遊び歌">童謡 / みんなのうた・手遊び歌</option>
+          </optgroup>
+          <optgroup label="王道・バンド系">
+            <option value="J-POP・王道ポップス" selected>J-POP / 王道ポップス</option>
+            <option value="ギターロック・疾走バンド">ギターロック / 疾走バンド</option>
+            <option value="パンク・メロコア">パンク / メロコア</option>
+            <option value="バラード・エモーショナル">バラード / エモーショナル</option>
+            <option value="R&B・ソウル">R&B / ソウル</option>
+          </optgroup>
+          <optgroup label="クラブ・電子音系">
+            <option value="シティポップ・チル夜系">シティポップ / チル・夜系</option>
+            <option value="ボカロ風・ハイスピード電脳">ボカロ風 / ハイスピード・電脳</option>
+            <option value="EDM・クラブハウス">EDM / ハウス</option>
+            <option value="ヒップホップ・ラップ">ヒップホップ / ラップ</option>
+            <option value="ローファイ・チル">ローファイ・チル</option>
+          </optgroup>
+          <optgroup label="コンセプト・世界観系">
+            <option value="アニソン・バトル主題歌">アニソン / バトル</option>
+            <option value="メタル・ヴィジュアル系">メタル / V系</option>
+            <option value="演歌・昭和歌謡">演歌 / 昭和歌謡</option>
+            <option value="アイドル・電波ソング">アイドル / 電波</option>
+            <option value="ゲームBGM・ファンタジーRPG">ゲームBGM / ファンタジー</option>
+            <option value="ネタ・カオス・コミカル">ネタ / カオス・電波系</option>
+          </optgroup>
         </select>
       </div>
 
@@ -293,11 +309,12 @@
       <div class="space-y-1.5">
         <label for="select-mood" class="block text-xs font-semibold text-slate-300">3. ムード・雰囲気</label>
         <select id="select-mood" class="daw-input">
-          <option value="emotional">切ない・エモーショナル</option>
-          <option value="bright">爽やか・前向き・希望</option>
-          <option value="dark">ダーク・内省的・孤独</option>
-          <option value="passionate">情熱的・アツい・突破</option>
-          <option value="humorous">コミカル・シュール・遊び心</option>
+          <option value="切ない・エモーショナル">切ない・エモーショナル</option>
+          <option value="爽やか・前向き・希望">爽やか・前向き・希望</option>
+          <option value="たのしい・元気・ほのぼの">たのしい・元気・ほのぼの</option>
+          <option value="ダーク・内省的・孤独">ダーク・内省的・孤独</option>
+          <option value="情熱的・アツい・突破">情熱的・アツい・突破</option>
+          <option value="コミカル・シュール・遊び心">コミカル・シュール・遊び心</option>
         </select>
       </div>
 
@@ -305,45 +322,68 @@
       <div class="space-y-1.5">
         <label class="block text-xs font-semibold text-slate-300">4. 一人称の指定</label>
         <div id="pronoun-group" class="flex flex-wrap gap-1.5">
-          <button type="button" class="chip-btn active" data-val="僕" onclick="window.selectChip('pronoun-group', this)">僕（ぼく）</button>
-          <button type="button" class="chip-btn" data-val="私" onclick="window.selectChip('pronoun-group', this)">私（わたし）</button>
-          <button type="button" class="chip-btn" data-val="俺" onclick="window.selectChip('pronoun-group', this)">俺（おれ）</button>
+          <button type="button" class="chip-btn active" data-val="僕" onclick="window.selectChip('pronoun-group', this)">僕</button>
+          <button type="button" class="chip-btn" data-val="私" onclick="window.selectChip('pronoun-group', this)">私</button>
+          <button type="button" class="chip-btn" data-val="俺" onclick="window.selectChip('pronoun-group', this)">俺</button>
           <button type="button" class="chip-btn" data-val="あたし" onclick="window.selectChip('pronoun-group', this)">あたし</button>
-          <button type="button" class="chip-btn" data-val="" onclick="window.selectChip('pronoun-group', this)">指定なし（情景主体）</button>
+          <button type="button" class="chip-btn" data-val="指定なし（情景・物語主体）" onclick="window.selectChip('pronoun-group', this)">指定なし</button>
         </div>
       </div>
 
       <!-- 5. 作風 -->
       <div class="space-y-1.5">
-        <label class="block text-xs font-semibold text-slate-300">5. 作風・表現アプローチ</label>
+        <label class="block text-xs font-semibold text-slate-300">5. 表現・ライティング方針</label>
         <div id="style-group" class="flex flex-wrap gap-1.5">
-          <button type="button" class="chip-btn active" data-val="story" onclick="window.selectChip('style-group', this)">ストーリー描写重視</button>
-          <button type="button" class="chip-btn" data-val="rhyme" onclick="window.selectChip('style-group', this)">韻・リズム重視</button>
-          <button type="button" class="chip-btn" data-val="poetic" onclick="window.selectChip('style-group', this)">比喩・詩的表現重視</button>
+          <button type="button" class="chip-btn active" data-val="ストーリー描写と情景が浮かぶ表現" onclick="window.selectChip('style-group', this)">ストーリー重視</button>
+          <button type="button" class="chip-btn" data-val="母音ライム（韻踏み）と語感のリズム重視" onclick="window.selectChip('style-group', this)">韻・リズム重視</button>
+          <button type="button" class="chip-btn" data-val="美しい比喩と詩的なメタファー重視" onclick="window.selectChip('style-group', this)">比喩・詩的表現</button>
+          <button type="button" class="chip-btn" data-val="子どもにも歌いやすいひらがな多め・オノマトペ重視" onclick="window.selectChip('style-group', this)">やさしく・ひらがな多め</button>
         </div>
       </div>
 
-      <!-- 6. 曲構成 -->
-      <div class="space-y-1.5">
-        <label for="select-structure" class="block text-xs font-semibold text-slate-300">6. 曲構成プリセット</label>
-        <select id="select-structure" class="daw-input">
-          <option value="standard">王道構成（Aメロ → Bメロ → サビ → Cメロ → 大サビ）</option>
-          <option value="short">ショートVer.（イントロ → Aメロ → Bメロ → サビ）</option>
-          <option value="chorus_first">サビ始まり構成（サビ → Aメロ → Bメロ → サビ）</option>
-          <option value="full">フルコーラス（1番A/B/サビ → 2番A/B/サビ → Cメロ → ラスサビ）</option>
+      <!-- 6. 曲構成ビルダー -->
+      <div class="space-y-2 pt-1 border-t border-slate-800">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-semibold text-slate-300">6. 曲構成ビルダー</label>
+          <span class="text-[11px] text-slate-400">クリックで種類切替</span>
+        </div>
+
+        <select id="select-structure-preset" class="daw-input text-xs" onchange="window.applyStructurePreset(this.value)">
+          <option value="standard">プリセット：王道構成（A → B → サビ → C → 大サビ）</option>
+          <option value="full">プリセット：フルコーラス（1番A/B/サビ → 2番A/B/サビ → ブリッジ → ラスサビ）</option>
+          <option value="chorus_first">プリセット：サビ始まり（サビ → A → B → サビ → ラスサビ）</option>
+          <option value="short">プリセット：ショートVer.（イントロ → A → B → サビ）</option>
+          <option value="kids">プリセット：童謡1〜3番（1番 → 2番 → 3番）</option>
+          <option value="call">プリセット：手遊び・コール（導入 → 歌いかけ → コール・手遊び → サビ）</option>
+          <option value="rap">プリセット：ラップ構成（Verse1 → Hook → Verse2 → Hook → Bridge → Hook）</option>
         </select>
+
+        <!-- ワンクリックブロック追加 -->
+        <div class="flex flex-wrap gap-1">
+          <button type="button" onclick="window.addStructureBlock('イントロ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700">+ イントロ</button>
+          <button type="button" onclick="window.addStructureBlock('Aメロ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-sky-300 border border-slate-700">+ Aメロ</button>
+          <button type="button" onclick="window.addStructureBlock('Bメロ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300 border border-slate-700">+ Bメロ</button>
+          <button type="button" onclick="window.addStructureBlock('サビ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-indigo-300 border border-slate-700">+ サビ</button>
+          <button type="button" onclick="window.addStructureBlock('Cメロ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-amber-300 border border-slate-700">+ Cメロ</button>
+          <button type="button" onclick="window.addStructureBlock('ブリッジ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-orange-300 border border-slate-700">+ ブリッジ</button>
+          <button type="button" onclick="window.addStructureBlock('ラスサビ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-rose-300 border border-slate-700">+ ラスサビ</button>
+          <button type="button" onclick="window.addStructureBlock('アウトロ')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700">+ アウトロ</button>
+        </div>
+
+        <!-- 現在の構成ブロック列 -->
+        <div id="structure-blocks-list" class="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 min-h-[48px]"></div>
       </div>
 
-      <!-- 生成ボタン -->
-      <div class="pt-2">
+      <!-- AI生成ボタン -->
+      <div class="pt-1">
         <button
           type="button"
           id="btn-generate"
-          onclick="window.generateLyrics()"
-          class="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition"
+          onclick="window.generateLyricsWithAI()"
+          class="js-ai-action-btn w-full py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition"
         >
           <span>✨</span>
-          <span id="btn-generate-label">オリジナル歌詞を生成する</span>
+          <span id="btn-generate-label">Gemini AI で歌詞を生成する</span>
         </button>
       </div>
     </section>
@@ -367,7 +407,7 @@
             />
           </div>
 
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-2">
             <div class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-center">
               <div class="text-[10px] font-mono text-slate-400">BPM</div>
               <input
@@ -380,42 +420,61 @@
 
             <button
               type="button"
+              id="btn-undo"
+              onclick="window.undoLastChange()"
+              disabled
+              title="AI調整や削除の1つ前の状態に戻す"
+              class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+            >
+              ↩️ 戻す
+            </button>
+
+            <button
+              type="button"
               onclick="window.saveCurrentToFavorites()"
               class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5"
             >
               <span>⭐</span>
-              <span>お気に入り保存</span>
+              <span>保存</span>
             </button>
           </div>
         </div>
 
-        <!-- 提案タイトル候補 -->
+        <!-- AI提案タイトル候補 -->
         <div class="space-y-1.5">
-          <div class="text-[11px] text-slate-400">提案タイトル候補（ワンクリック適用）：</div>
+          <div class="text-[11px] text-slate-400">AI提案タイトル候補（ワンクリック適用）：</div>
           <div id="title-candidates" class="flex flex-wrap gap-2">
-            <span class="text-xs text-slate-500">歌詞を生成するとタイトル候補が表示されます</span>
+            <span class="text-xs text-slate-500">Gemini AI で生成するとタイトル候補が3案表示されます</span>
           </div>
         </div>
 
-        <!-- アレンジメモ -->
-        <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3.5 py-2.5">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-0.5">ARRANGEMENT &amp; MOOD NOTE</div>
-          <div id="arrangement-note" class="text-xs text-slate-300">--</div>
+        <!-- コード進行＆アレンジメモ -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3.5 py-2.5">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-indigo-400 mb-0.5">CHORD PROGRESSION</div>
+            <div id="chord-note" class="text-xs text-slate-200">--</div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3.5 py-2.5">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 mb-0.5">ARRANGEMENT &amp; VOCAL NOTE</div>
+            <div id="arrangement-note" class="text-xs text-slate-200">--</div>
+          </div>
         </div>
       </div>
 
-      <!-- 全体ニュアンス調整バー -->
+      <!-- AI全体ニュアンス調整バー -->
       <div class="daw-panel p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-semibold text-slate-300">全体ニュアンス調整（🔒ロック中の行は保持されます）</span>
-          <span id="current-engine-tag" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">ENGINE: OFFLINE</span>
+          <span class="text-xs font-semibold text-slate-300">AI 全体リライト調整（🔒ロック中の行は変更されません）</span>
+          <span id="active-model-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-indigo-300 border border-slate-700">MODEL: --</span>
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="window.refineLyrics('emotional')" class="chip-btn">✨ もっとエモく</button>
-          <button type="button" onclick="window.refineLyrics('speed')" class="chip-btn">⚡ 疾走感をアップ</button>
-          <button type="button" onclick="window.refineLyrics('expand')" class="chip-btn">📝 言葉数を増やす</button>
-          <button type="button" onclick="window.refineLyrics('simple')" class="chip-btn">✂️ シンプルに整える</button>
+          <button type="button" onclick="window.refineLyricsWithAI('もっと切なくエモーショナルに胸を締め付ける表現へ')" class="js-ai-action-btn chip-btn">😢 もっとエモく</button>
+          <button type="button" onclick="window.refineLyricsWithAI('語感のテンポを速め、疾走感と勢いのあるフレーズへ')" class="js-ai-action-btn chip-btn">⚡ 疾走感アップ</button>
+          <button type="button" onclick="window.refineLyricsWithAI('情景描写を豊かにし、1行あたりの言葉数を少し増やして濃密に')" class="js-ai-action-btn chip-btn">📝 言葉数を増やす</button>
+          <button type="button" onclick="window.refineLyricsWithAI('余計な飾りを削ぎ落とし、ストレートで心に刺さるシンプルな表現へ')" class="js-ai-action-btn chip-btn">✂️ シンプルに整える</button>
+          <button type="button" onclick="window.refineLyricsWithAI('ひらがなを多く使い、小さな子どもでも口ずさめるやさしい表現へ')" class="js-ai-action-btn chip-btn">👶 子ども向けにやさしく</button>
+          <button type="button" onclick="window.refineLyricsWithAI('クライマックスに向けて感情が爆発するようなドラマチックな言葉へ')" class="js-ai-action-btn chip-btn">🔥 ドラマチックに</button>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
@@ -440,12 +499,11 @@
 
       <!-- セクション一覧コンテナ -->
       <div id="sections-container" class="space-y-4">
-        <!-- 初期ウェルカム状態 -->
         <div class="daw-panel p-8 text-center space-y-3">
-          <div class="text-3xl">🎹</div>
-          <h3 class="text-base font-bold text-white">作詞スタジオへようこそ</h3>
+          <div class="text-3xl">🤖🎵</div>
+          <h3 class="text-base font-bold text-white">Gemini AI 作詞スタジオへようこそ</h3>
           <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-            左のパネルでテーマやジャンル、曲構成を選んで「✨ オリジナル歌詞を生成する」を押すと、ここにセクションごとの歌詞ノートが展開されます。
+            左のパネルでテーマ・ジャンル・曲構成を指定し、「✨ Gemini AI で歌詞を生成する」を押すと、AIがオリジナル歌詞・タイトル候補・コード進行メモを一括作成します。
           </p>
         </div>
       </div>
@@ -494,14 +552,14 @@
 
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 space-y-1.5 leading-relaxed">
         <p>
-          🛡️ APIキーは<strong>あなたのブラウザ（localStorage）にのみ保存</strong>され、GoogleのAPIサーバー以外には一切送信されません。
+          🛡️ APIキーは<strong>あなたのブラウザ（localStorage）にのみ保存</strong>され、GoogleのAPIサーバー以外には送信されません。
         </p>
         <p>
-          キーをお持ちでない場合は
+          無料APIキーは
           <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 underline font-semibold">
-            Google AI Studio（無料枠あり）↗
+            Google AI Studio ↗
           </a>
-          から取得できます。
+          から取得できます。無料枠では <strong>Hydrogen</strong> または <strong>Flash / Flash-Lite</strong> 系モデルを選択してください。
         </p>
       </div>
 
@@ -530,23 +588,24 @@
       <!-- モデル選択 ＆ 動的取得 -->
       <div class="space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <label for="select-api-model" class="block text-xs font-semibold text-slate-300">使用モデル</label>
+          <label for="select-api-model" class="block text-xs font-semibold text-slate-300">使用モデル（無料枠は Hydrogen / Flash 推奨）</label>
           <button
             type="button"
             id="btn-fetch-models"
-            onclick="window.fetchAvailableModels()"
+            onclick="window.fetchAvailableModels(false)"
             class="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1"
           >
-            <span>🔄 利用可能なモデル一覧を取得</span>
+            <span>🔄 モデル一覧を自動取得</span>
           </button>
         </div>
 
         <select id="select-api-model" class="daw-input" onchange="window.handleModelSelectChange()">
-          <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (gemini-4-hydrogen) — 最新高速・無料枠対応 / おすすめ</option>
-          <option value="gemini-3.8-flash">Gemini 3.8 Flash (gemini-3.8-flash) — 高速・安定版 / 無料枠対応</option>
-          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (gemini-3.5-flash-lite) — 超軽量・高速</option>
-          <option value="gemini-4-neon">Gemini 4 Neon (gemini-4-neon) — 高精度バランス</option>
-          <option value="gemini-4-carbon">Gemini 4 Carbon (gemini-4-carbon) — 最上位推論 / 有料枠</option>
+          <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (gemini-4-hydrogen) — 無料枠対応 / 最新おすすめ</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash (gemini-3.8-flash) — 無料枠対応 / 高速・安定</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (gemini-3.5-flash-lite) — 無料枠対応 / 超軽量</option>
+          <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (gemini-3.1-flash-lite) — 無料枠対応 / 軽量</option>
+          <option value="gemini-4-neon">Gemini 4 Neon (gemini-4-neon) — 有料枠専用</option>
+          <option value="gemini-4-carbon">Gemini 4 Carbon (gemini-4-carbon) — 有料枠専用</option>
           <option value="__custom__">✏️ カスタムモデルIDを直接入力...</option>
         </select>
 
@@ -557,32 +616,6 @@
             class="daw-input font-mono text-xs"
             placeholder="例: gemini-4-hydrogen または models/以降のID"
           />
-        </div>
-      </div>
-
-      <!-- 優先エンジン選択 -->
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-300">生成エンジンの優先モード</span>
-          <span class="text-[11px] text-slate-400">APIキー保存時は自動でAIモードが有効になります</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            id="mode-btn-ai"
-            onclick="window.setPreferredMode('ai')"
-            class="py-2 px-3 rounded-lg text-xs font-semibold border transition text-center bg-indigo-600/25 border-indigo-500 text-white"
-          >
-            ✨ Gemini AI モード
-          </button>
-          <button
-            type="button"
-            id="mode-btn-offline"
-            onclick="window.setPreferredMode('offline')"
-            class="py-2 px-3 rounded-lg text-xs font-semibold border transition text-center bg-slate-800 border-slate-700 text-slate-300"
-          >
-            📴 オフライン辞書モード
-          </button>
         </div>
       </div>
 
@@ -656,7 +689,7 @@
       "use strict";
 
       // =========================================================
-      // 1. 安全なストレージラッパー（file:// やプライベートモードでも落ちない）
+      // 1. 安全なストレージラッパー
       // =========================================================
       const memoryStorage = {};
       function safeGet(key, fallback) {
@@ -671,9 +704,7 @@
         memoryStorage[key] = value;
         try {
           window.localStorage.setItem(key, value);
-        } catch (e) {
-          // localStorageがブロックされている環境でもメモリ上で継続動作
-        }
+        } catch (e) {}
       }
       function safeRemove(key) {
         delete memoryStorage[key];
@@ -683,30 +714,68 @@
       }
 
       // =========================================================
-      // 2. アプリ状態
+      // 2. アプリ状態＆定数
       // =========================================================
       const STORAGE_KEYS = {
         API_KEY: "lyric_studio_gemini_api_key",
         MODEL: "lyric_studio_gemini_model",
         CUSTOM_MODEL: "lyric_studio_gemini_custom_model",
-        MODE: "lyric_studio_preferred_mode",
-        FAVORITES: "lyric_studio_favorites_v2"
+        FAVORITES: "lyric_studio_ai_only_favorites_v1"
       };
 
-      const OBSOLETE_MODELS = ["gemini-1.5-flash", "gemini-1.5-pro", "gemini-2.0-flash", "gemini-2.5-flash", "gemini-2.5-pro"];
+      const PAID_OR_DEPRECATED_MODELS = [
+        "gemini-1.5-flash",
+        "gemini-1.5-pro",
+        "gemini-2.0-flash",
+        "gemini-2.5-flash",
+        "gemini-2.5-pro",
+        "gemini-3.1-pro",
+        "gemini-3.1-pro-preview",
+        "gemini-4-neon",
+        "gemini-4-carbon",
+        "gemini-4-argon"
+      ];
+
+      const BLOCK_CYCLE = [
+        "イントロ",
+        "Aメロ",
+        "Bメロ",
+        "サビ",
+        "Cメロ",
+        "ブリッジ",
+        "ラスサビ",
+        "アウトロ",
+        "1番",
+        "2番",
+        "3番",
+        "コール・手遊び"
+      ];
+
+      const STRUCTURE_PRESETS = {
+        standard: ["Aメロ", "Bメロ", "サビ", "Cメロ", "大サビ"],
+        full: ["1番 Aメロ", "1番 Bメロ", "1番 サビ", "2番 Aメロ", "2番 Bメロ", "2番 サビ", "ブリッジ", "ラスサビ"],
+        chorus_first: ["サビ", "Aメロ", "Bメロ", "サビ", "ブリッジ", "ラスサビ"],
+        short: ["イントロ", "Aメロ", "Bメロ", "サビ"],
+        kids: ["1番", "2番", "3番"],
+        call: ["導入", "歌いかけ", "コール・手遊び", "くりかえしサビ"],
+        rap: ["Verse 1", "Hook", "Verse 2", "Hook", "Bridge", "Hook"]
+      };
 
       const state = {
         apiKey: safeGet(STORAGE_KEYS.API_KEY, ""),
         model: safeGet(STORAGE_KEYS.MODEL, "gemini-4-hydrogen"),
         customModel: safeGet(STORAGE_KEYS.CUSTOM_MODEL, ""),
-        preferredMode: safeGet(STORAGE_KEYS.MODE, "ai"),
+        structureBlocks: STRUCTURE_PRESETS.standard.slice(),
         sections: [],
         titleCandidates: [],
-        favorites: []
+        chordProgression: "--",
+        arrangementNote: "--",
+        favorites: [],
+        undoStack: [],
+        isAiBusy: false
       };
 
-      // 旧モデルIDが残っていた場合は自動で最新推奨モデルへ移行
-      if (OBSOLETE_MODELS.includes(state.model)) {
+      if (PAID_OR_DEPRECATED_MODELS.includes(state.model)) {
         state.model = "gemini-4-hydrogen";
         safeSet(STORAGE_KEYS.MODEL, state.model);
       }
@@ -720,18 +789,25 @@
       }
 
       // =========================================================
-      // 3. トースト通知
+      // 3. 通信中連打ガード＆トースト＆Undo管理
       // =========================================================
+      function setAiBusy(busy) {
+        state.isAiBusy = Boolean(busy);
+        document.querySelectorAll(".js-ai-action-btn").forEach(function (btn) {
+          btn.disabled = state.isAiBusy;
+        });
+      }
+
       function showToast(msg, type) {
         const box = document.getElementById("toast-box");
         if (!box) return;
         const el = document.createElement("div");
         const bg =
           type === "error"
-            ? "bg-rose-900/95 border-rose-500 text-rose-100"
+            ? "bg-rose-900 border-rose-500 text-rose-100"
             : type === "success"
-            ? "bg-emerald-900/95 border-emerald-500 text-emerald-100"
-            : "bg-slate-800/95 border-indigo-500 text-slate-100";
+            ? "bg-emerald-900 border-emerald-500 text-emerald-100"
+            : "bg-slate-800 border-indigo-500 text-slate-100";
         el.className = "px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl transition-opacity duration-300 " + bg;
         el.textContent = msg;
         box.appendChild(el);
@@ -740,17 +816,76 @@
           setTimeout(function () {
             if (el.parentNode) el.parentNode.removeChild(el);
           }, 300);
-        }, 2800);
+        }, 3200);
       }
 
+      function pushUndoSnapshot() {
+        if (state.sections.length === 0) return;
+        state.undoStack.push({
+          title: document.getElementById("project-title")?.value || "",
+          bpm: document.getElementById("project-bpm")?.value || "--",
+          chordProgression: state.chordProgression,
+          arrangementNote: state.arrangementNote,
+          titleCandidates: state.titleCandidates.slice(),
+          sections: JSON.parse(JSON.stringify(state.sections))
+        });
+        if (state.undoStack.length > 15) state.undoStack.shift();
+        updateUndoButton();
+      }
+
+      function updateUndoButton() {
+        const btn = document.getElementById("btn-undo");
+        if (btn) btn.disabled = state.undoStack.length === 0;
+      }
+
+      window.undoLastChange = function () {
+        if (state.undoStack.length === 0) return;
+        const prev = state.undoStack.pop();
+        applySongData(prev, true);
+        updateUndoButton();
+        showToast("1つ前の状態に戻しました", "info");
+      };
+
       // =========================================================
-      // 4. モーダル開閉（確実動作保証）
+      // 4. APIキー設定モーダル＆モデル管理
       // =========================================================
+      function getActiveModelId() {
+        if (state.model === "__custom__") {
+          return (state.customModel || "gemini-4-hydrogen").trim();
+        }
+        return state.model || "gemini-4-hydrogen";
+      }
+
+      function hasValidApiKey() {
+        return Boolean(state.apiKey && state.apiKey.trim().length > 10);
+      }
+
+      function updateHeaderStatus() {
+        const dot = document.getElementById("status-dot");
+        const txt = document.getElementById("status-text");
+        const badge = document.getElementById("history-count-badge");
+        const modelBadge = document.getElementById("active-model-badge");
+        const alertBanner = document.getElementById("api-alert-banner");
+
+        if (badge) badge.textContent = String(state.favorites.length);
+        const activeModel = getActiveModelId();
+        if (modelBadge) modelBadge.textContent = "MODEL: " + activeModel;
+
+        if (hasValidApiKey()) {
+          if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          if (txt) txt.textContent = "GEMINI AI: READY";
+          if (alertBanner) alertBanner.style.display = "none";
+        } else {
+          if (dot) dot.className = "w-2 h-2 rounded-full bg-rose-400";
+          if (txt) txt.textContent = "APIキー未設定";
+          if (alertBanner) alertBanner.style.display = "block";
+        }
+      }
+
       window.openApiKeyModal = function () {
         const modal = document.getElementById("api-key-modal");
         if (!modal) return;
 
-        // 現在の保存値をフォームへ反映
         const keyInput = document.getElementById("input-api-key");
         const modelSelect = document.getElementById("select-api-model");
         const customInput = document.getElementById("input-custom-model");
@@ -779,8 +914,6 @@
         }
 
         if (testRes) testRes.style.display = "none";
-        updateModalModeButtons();
-
         modal.classList.add("is-open");
         modal.style.display = "flex";
       };
@@ -827,10 +960,10 @@
         wrap.style.display = sel.value === "__custom__" ? "block" : "none";
       };
 
-      function getSelectedModelId() {
+      function getSelectedModalModelId() {
         const sel = document.getElementById("select-api-model");
         const customInput = document.getElementById("input-custom-model");
-        if (!sel) return state.model || "gemini-4-hydrogen";
+        if (!sel) return getActiveModelId();
         if (sel.value === "__custom__") {
           const raw = (customInput ? customInput.value : "").trim().replace(/^models\//, "");
           return raw || "gemini-4-hydrogen";
@@ -838,78 +971,6 @@
         return sel.value;
       }
 
-      function updateModalModeButtons() {
-        const aiBtn = document.getElementById("mode-btn-ai");
-        const offBtn = document.getElementById("mode-btn-offline");
-        if (!aiBtn || !offBtn) return;
-        if (state.preferredMode === "ai") {
-          aiBtn.className = "py-2 px-3 rounded-lg text-xs font-semibold border transition text-center bg-indigo-600/30 border-indigo-500 text-white";
-          offBtn.className = "py-2 px-3 rounded-lg text-xs font-semibold border transition text-center bg-slate-800 border-slate-700 text-slate-300";
-        } else {
-          aiBtn.className = "py-2 px-3 rounded-lg text-xs font-semibold border transition text-center bg-slate-800 border-slate-700 text-slate-300";
-          offBtn.className = "py-2 px-3 rounded-lg text-xs font-semibold border transition text-center bg-amber-600/25 border-amber-500 text-amber-200";
-        }
-      }
-
-      window.setPreferredMode = function (mode) {
-        state.preferredMode = mode;
-        safeSet(STORAGE_KEYS.MODE, mode);
-        updateModalModeButtons();
-        updateHeaderStatus();
-      };
-
-      function isAiActive() {
-        return Boolean(state.apiKey && state.apiKey.trim().length > 10 && state.preferredMode === "ai");
-      }
-
-      function updateHeaderStatus() {
-        const dot = document.getElementById("status-dot");
-        const txt = document.getElementById("status-text");
-        const tag = document.getElementById("current-engine-tag");
-        const badge = document.getElementById("history-count-badge");
-
-        if (badge) badge.textContent = String(state.favorites.length);
-
-        const activeModel = state.model === "__custom__" ? state.customModel : state.model;
-
-        if (isAiActive()) {
-          if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-          if (txt) txt.textContent = "GEMINI AI: READY";
-          if (tag) {
-            tag.textContent = "ENGINE: GEMINI (" + activeModel + ")";
-            tag.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700";
-          }
-        } else if (state.apiKey && state.preferredMode === "offline") {
-          if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400";
-          if (txt) txt.textContent = "オフライン優先中";
-          if (tag) {
-            tag.textContent = "ENGINE: OFFLINE";
-            tag.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700";
-          }
-        } else {
-          if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400";
-          if (txt) txt.textContent = "APIキー未設定";
-          if (tag) {
-            tag.textContent = "ENGINE: OFFLINE";
-            tag.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700";
-          }
-        }
-      }
-
-      window.toggleEngineMode = function () {
-        if (!state.apiKey) {
-          showToast("APIキーが未設定のため設定画面を開きます", "info");
-          window.openApiKeyModal();
-          return;
-        }
-        const next = state.preferredMode === "ai" ? "offline" : "ai";
-        window.setPreferredMode(next);
-        showToast(next === "ai" ? "Gemini AI モードに切り替えました" : "オフライン辞書モードに切り替えました", "info");
-      };
-
-      // =========================================================
-      // 5. Gemini モデル一覧自動取得 & 接続テスト & 保存
-      // =========================================================
       function showTestBanner(msg, ok) {
         const box = document.getElementById("api-test-result");
         if (!box) return;
@@ -917,21 +978,64 @@
         box.className =
           "rounded-xl p-3 text-xs leading-relaxed border " +
           (ok
-            ? "bg-emerald-950/70 border-emerald-600/60 text-emerald-200"
-            : "bg-rose-950/70 border-rose-600/60 text-rose-200");
+            ? "bg-emerald-950 border-emerald-600/70 text-emerald-200"
+            : "bg-rose-950 border-rose-600/70 text-rose-200");
         box.textContent = msg;
       }
 
-      window.fetchAvailableModels = async function (silent) {
+      // 無料枠で確実に動く Hydrogen / Flash 系を優先して選ぶヘルパー（除外ID指定可）
+      function pickBestFreeTierModel(models, currentSelection, excludeId) {
+        const filtered = excludeId
+          ? models.filter(function (m) { return m.id !== excludeId; })
+          : models.slice();
+        if (filtered.length === 0) return models[0] ? models[0].id : "gemini-4-hydrogen";
+
+        const isFreeFriendly = function (id) {
+          return (
+            (id.includes("hydrogen") || id.includes("flash")) &&
+            !id.includes("image") &&
+            !id.includes("audio") &&
+            !id.includes("tts")
+          );
+        };
+
+        if (
+          currentSelection &&
+          currentSelection !== excludeId &&
+          filtered.some(function (m) { return m.id === currentSelection; }) &&
+          isFreeFriendly(currentSelection)
+        ) {
+          return currentSelection;
+        }
+
+        const priorityOrder = [
+          "gemini-4-hydrogen",
+          "gemini-3.8-flash",
+          "gemini-3.6-flash",
+          "gemini-3.5-flash-lite",
+          "gemini-3.1-flash-lite",
+          "gemini-3-flash",
+          "gemini-2.5-flash"
+        ];
+        for (let i = 0; i < priorityOrder.length; i++) {
+          const found = filtered.find(function (m) { return m.id === priorityOrder[i]; });
+          if (found) return found.id;
+        }
+
+        const anyFree = filtered.find(function (m) { return isFreeFriendly(m.id); });
+        return anyFree ? anyFree.id : filtered[0].id;
+      }
+
+      window.fetchAvailableModels = async function (silent, excludeId) {
         const keyInput = document.getElementById("input-api-key");
-        const key = (keyInput ? keyInput.value : state.apiKey || "").trim();
+        const key = (keyInput && keyInput.value ? keyInput.value : state.apiKey || "").trim();
         if (!key) {
           if (!silent) showTestBanner("先に上の入力欄へ Gemini API キーを貼り付けてください。", false);
           return null;
         }
 
         const btn = document.getElementById("btn-fetch-models");
-        if (btn) btn.textContent = "⏳ モデル一覧を取得中...";
+        if (btn) btn.textContent = "⏳ 取得中...";
 
         try {
           const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(key));
@@ -946,6 +1050,9 @@
               return (
                 m.name &&
                 m.name.includes("gemini") &&
+                !m.name.includes("embedding") &&
+                !m.name.includes("imagen") &&
+                !m.name.includes("veo") &&
                 Array.isArray(m.supportedGenerationMethods) &&
                 m.supportedGenerationMethods.includes("generateContent")
               );
@@ -962,13 +1069,16 @@
           }
 
           const sel = document.getElementById("select-api-model");
+          const prev = getSelectedModalModelId();
+          const chosen = pickBestFreeTierModel(models, prev, excludeId);
+
           if (sel) {
-            const prev = getSelectedModelId();
             sel.innerHTML = "";
             models.forEach(function (m) {
               const opt = document.createElement("option");
               opt.value = m.id;
-              opt.textContent = m.displayName + " (" + m.id + ")";
+              const badge = m.id.includes("hydrogen") || m.id.includes("flash") ? " [無料枠推奨]" : "";
+              opt.textContent = m.displayName + " (" + m.id + ")" + badge;
               sel.appendChild(opt);
             });
             const customOpt = document.createElement("option");
@@ -976,33 +1086,22 @@
             customOpt.textContent = "✏️ カスタムモデルIDを直接入力...";
             sel.appendChild(customOpt);
 
-            // 以前選択していたモデルが存在すれば維持、無ければ先頭〜推奨モデルを自動選択
-            const matched = models.find(function (m) {
-              return m.id === prev;
-            });
-            const preferred =
-              matched ||
-              models.find(function (m) {
-                return m.id.includes("hydrogen") || m.id.includes("flash");
-              }) ||
-              models[0];
-
-            sel.value = preferred.id;
+            sel.value = chosen;
             const customWrap = document.getElementById("custom-model-wrap");
             if (customWrap) customWrap.style.display = "none";
           }
 
           if (!silent) {
-            showTestBanner("✅ 利用可能な " + models.length + " 件のモデルを取得し、リストを更新しました。", true);
+            showTestBanner("✅ 利用可能な " + models.length + " 件のモデルを取得し、「" + chosen + "」を自動選択しました。", true);
           }
-          return models;
+          return { models: models, chosen: chosen };
         } catch (err) {
           if (!silent) {
             showTestBanner("❌ モデル取得失敗: " + err.message, false);
           }
           return null;
         } finally {
-          if (btn) btn.textContent = "🔄 利用可能なモデル一覧を取得";
+          if (btn) btn.textContent = "🔄 モデル一覧を自動取得";
         }
       };
 
@@ -1015,22 +1114,14 @@
         }
 
         const btn = document.getElementById("btn-test-connection");
-        if (btn) btn.textContent = "⏳ テスト中...";
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "⏳ テスト中...";
+        }
 
         try {
-          // まず利用可能モデルを最新化
-          const available = await window.fetchAvailableModels(true);
-          let modelId = getSelectedModelId();
-          if (available && available.length > 0) {
-            const exists = available.some(function (m) {
-              return m.id === modelId;
-            });
-            if (!exists) {
-              modelId = available[0].id;
-              const sel = document.getElementById("select-api-model");
-              if (sel) sel.value = modelId;
-            }
-          }
+          await window.fetchAvailableModels(true);
+          const modelId = getSelectedModalModelId();
 
           const url =
             "https://generativelanguage.googleapis.com/v1beta/models/" +
@@ -1053,11 +1144,14 @@
             throw new Error(msg);
           }
 
-          showTestBanner("✅ 接続成功！モデル「" + modelId + "」で正常に生成できます。「ブラウザに保存」を押して適用してください。", true);
+          showTestBanner("✅ 接続成功！モデル「" + modelId + "」で正常に生成できます。「ブラウザに保存」を押して閉じてください。", true);
         } catch (err) {
           showTestBanner("❌ 接続エラー: " + err.message, false);
         } finally {
-          if (btn) btn.textContent = "🔌 接続テスト";
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "🔌 接続テスト";
+          }
         }
       };
 
@@ -1081,14 +1175,9 @@
           safeSet(STORAGE_KEYS.MODEL, state.model);
         }
 
-        if (key) {
-          state.preferredMode = "ai";
-          safeSet(STORAGE_KEYS.MODE, "ai");
-        }
-
         updateHeaderStatus();
         window.closeApiKeyModal();
-        showToast(key ? "APIキーを保存し、Gemini AIモードを有効化しました" : "設定を保存しました", "success");
+        showToast(key ? "APIキーとモデル設定を保存しました" : "APIキーが空のまま保存されました", key ? "success" : "info");
       };
 
       window.deleteApiKey = function () {
@@ -1097,11 +1186,11 @@
         const keyInput = document.getElementById("input-api-key");
         if (keyInput) keyInput.value = "";
         updateHeaderStatus();
-        showTestBanner("ブラウザに保存されていたAPIキーを削除しました（オフライン辞書モードで動作します）。", true);
+        showTestBanner("保存されていたAPIキーを削除しました。", true);
       };
 
       // =========================================================
-      // 6. パラメータ操作ユーティリティ
+      // 5. 左パネル：パラメータ＆構成ビルダー操作
       // =========================================================
       window.setTheme = function (text) {
         const input = document.getElementById("input-theme");
@@ -1124,44 +1213,103 @@
         return active ? active.getAttribute("data-val") || "" : "";
       }
 
+      window.applyStructurePreset = function (presetKey) {
+        const list = STRUCTURE_PRESETS[presetKey] || STRUCTURE_PRESETS.standard;
+        state.structureBlocks = list.slice();
+        renderStructureBlocks();
+      };
+
+      window.addStructureBlock = function (name) {
+        state.structureBlocks.push(name);
+        renderStructureBlocks();
+      };
+
+      function getBlockColorClass(name) {
+        if (name.includes("ラスサビ") || name.includes("大サビ")) return "bg-rose-500/20 border-rose-500/50 text-rose-200";
+        if (name.includes("サビ") || name.includes("Hook")) return "bg-indigo-500/25 border-indigo-500/60 text-indigo-200";
+        if (name.includes("Bメロ")) return "bg-cyan-500/20 border-cyan-500/50 text-cyan-200";
+        if (name.includes("Aメロ") || name.includes("Verse")) return "bg-sky-500/20 border-sky-500/50 text-sky-200";
+        if (name.includes("ブリッジ") || name.includes("Bridge") || name.includes("Cメロ")) return "bg-amber-500/20 border-amber-500/50 text-amber-200";
+        if (name.includes("番") || name.includes("手遊び") || name.includes("コール")) return "bg-emerald-500/20 border-emerald-500/50 text-emerald-200";
+        return "bg-slate-800 border-slate-600 text-slate-200";
+      }
+
+      function renderStructureBlocks() {
+        const wrap = document.getElementById("structure-blocks-list");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+
+        if (state.structureBlocks.length === 0) {
+          wrap.innerHTML = '<span class="text-[11px] text-slate-500">上のボタンからセクションを追加してください</span>';
+          return;
+        }
+
+        state.structureBlocks.forEach(function (name, idx) {
+          const pill = document.createElement("div");
+          pill.className =
+            "inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-medium " +
+            getBlockColorClass(name);
+
+          const labelBtn = document.createElement("button");
+          labelBtn.type = "button";
+          labelBtn.title = "クリックでセクション種類を巡回切替";
+          labelBtn.textContent = name;
+          labelBtn.onclick = function () {
+            const curIdx = BLOCK_CYCLE.indexOf(name);
+            const nextName = BLOCK_CYCLE[(curIdx + 1) % BLOCK_CYCLE.length];
+            state.structureBlocks[idx] = nextName;
+            renderStructureBlocks();
+          };
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.title = "削除";
+          delBtn.className = "opacity-70 hover:opacity-100 ml-0.5";
+          delBtn.textContent = "×";
+          delBtn.onclick = function () {
+            state.structureBlocks.splice(idx, 1);
+            renderStructureBlocks();
+          };
+
+          pill.appendChild(labelBtn);
+          pill.appendChild(delBtn);
+          wrap.appendChild(pill);
+        });
+      }
+
       window.resetParams = function () {
         const theme = document.getElementById("input-theme");
         if (theme) theme.value = "真夜中のドライブ";
         const genre = document.getElementById("select-genre");
-        if (genre) genre.value = "jpop";
+        if (genre) genre.value = "J-POP・王道ポップス";
         const mood = document.getElementById("select-mood");
-        if (mood) mood.value = "emotional";
-        const structure = document.getElementById("select-structure");
-        if (structure) structure.value = "standard";
+        if (mood) mood.value = "切ない・エモーショナル";
+        const preset = document.getElementById("select-structure-preset");
+        if (preset) preset.value = "standard";
 
-        const pGroup = document.getElementById("pronoun-group");
-        if (pGroup) {
-          const btns = pGroup.querySelectorAll(".chip-btn");
-          btns.forEach(function (b, idx) {
-            b.classList.toggle("active", idx === 0);
+        state.structureBlocks = STRUCTURE_PRESETS.standard.slice();
+        renderStructureBlocks();
+
+        ["pronoun-group", "style-group"].forEach(function (gid) {
+          const g = document.getElementById(gid);
+          if (!g) return;
+          g.querySelectorAll(".chip-btn").forEach(function (b, i) {
+            b.classList.toggle("active", i === 0);
           });
-        }
-        const sGroup = document.getElementById("style-group");
-        if (sGroup) {
-          const btns = sGroup.querySelectorAll(".chip-btn");
-          btns.forEach(function (b, idx) {
-            b.classList.toggle("active", idx === 0);
-          });
-        }
-        showToast("パラメータを初期化しました", "info");
+        });
+
+        showToast("オーダー設定を初期化しました", "info");
       };
 
       // =========================================================
-      // 7. 日本語音数（モーラ）カウント
+      // 6. 日本語音数（モーラ）カウント
       // =========================================================
       function countMora(text) {
         if (!text) return 0;
         const cleaned = text.replace(/[\s 、。！？!?・…「」『』（）()\[\]【】〜~\-—―,."']/g, "");
-        // 拗音（ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ）は直前の文字と合わせて1モーラ
         const smallKana = /[ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ]/g;
         const smallMatches = cleaned.match(smallKana);
         const smallCount = smallMatches ? smallMatches.length : 0;
-        // 漢字は平均1.8モーラ相当で概算、かな・英数字は1文字1モーラ
         const kanjiMatches = cleaned.match(/[\u4E00-\u9FFF]/g);
         const kanjiCount = kanjiMatches ? kanjiMatches.length : 0;
         const baseLen = cleaned.length - smallCount;
@@ -1169,223 +1317,14 @@
       }
 
       // =========================================================
-      // 8. オフライン日本語歌詞生成エンジン（内蔵辞書）
+      // 7. Gemini API 呼び出し（モデル未対応エラー時の自動切替再試行付き）
       // =========================================================
-      const OFFLINE_DICT = {
-        a_melody: {
-          jpop: [
-            "{P}のポケットで震える通知を閉じて",
-            "見慣れた駅の改札を抜けるころ",
-            "コンビニの白い明かりがアスファルトを照らす",
-            "{T}の記憶だけがまだポケットに残ってる",
-            "イヤホンから流れるイントロの途中で",
-            "信号待ちの列でふと空を見上げた"
-          ],
-          rock: [
-            "錆びついたフェンス越しに睨みつけた空",
-            "擦り切れたスニーカーで蹴り飛ばす小石",
-            "{T}の残像が今も胸の奥で鳴り止まない",
-            "歪んだギターみたいに不器用な呼吸で",
-            "時計の針がゼロを指す直前の静寂",
-            "言い訳ばかり並べたノートを破り捨てて"
-          ],
-          citypop: [
-            "午前二時のハイウェイに滲むテールランプ",
-            "カーラジオから途切れ途切れのビートが揺れる",
-            "{T}の余韻を乗せて走るミッドナイト・ブルー",
-            "冷めたカフェラテのグラスに映るネオンサイン",
-            "少しだけ開けた窓から滑り込む夜風",
-            "ビルの谷間に浮かぶ月がやけに近くて"
-          ],
-          vocaloid: [
-            "0と1の境界線で点滅するシグナル",
-            "ノイズ混じりのスピーカーが吐き出した本音",
-            "{T}という名のバグが思考回路を埋め尽くす",
-            "秒針が刻むテンポに置き去りのまま",
-            "画面越しのブルーライトに瞳を焼かれて",
-            "定義できない感情をデコードしていく"
-          ],
-          ballad: [
-            "言葉にすれば壊れてしまいそうな夜に",
-            "君が置いていったマグカップがまだそこにある",
-            "{T}の季節が巡るたび思い出す声",
-            "窓ガラスを伝う雨粒を数えていた",
-            "さよならの意味さえまだ受け止めきれずに",
-            "静かな部屋に時計の音だけが響く"
-          ],
-          chaos: [
-            "冷蔵庫のプリンが消えた事件の真相は闇の中",
-            "Wi-Fiが1本になった瞬間に宇宙と交信した",
-            "{T}のせいで今日の占いが最下位だった件",
-            "靴下の左右が違うまま全速力でダッシュする",
-            "通知オフにしたはずの目覚ましが脳内で鳴る",
-            "ポイントカードを探しているうちに終電が過ぎた"
-          ]
-        },
-        b_melody: {
-          default: [
-            "ねえ どうしていつも肝心なことだけ",
-            "立ち止まるたびに胸が締めつけられる",
-            "あと少しだけ勇気が出せたなら",
-            "変わらない景色の中で{P}だけが揺れていた",
-            "曖昧な笑顔の裏側に隠した答えを",
-            "加速していく鼓動がもう止められない"
-          ],
-          chaos: [
-            "ちょっと待って 計算がまるで合わないんだけど",
-            "重力さえも味方につけていざ参らん",
-            "誰も止められないこのカオスな展開に",
-            "深呼吸ひとつして現実逃避を完了する"
-          ]
-        },
-        chorus: {
-          emotional: [
-            "忘れられない{T}を抱きしめたまま",
-            "夜が明けるまでずっと走り続けよう",
-            "届かなくてもいい この声がかすれるまで",
-            "君と見た光が今も{P}を照らしてる",
-            "涙の跡さえ明日への地図になるから",
-            "何度でも名前を呼ぶよ この空の下で"
-          ],
-          bright: [
-            "駆け出せ {T}の向こう側へ今すぐ",
-            "風を切って笑えば世界は色づくから",
-            "昨日までの迷いなんて全部追い越して",
-            "{P}たちの物語はまだ始まったばかり",
-            "眩しい朝日に手を伸ばして飛び込もう",
-            "最高更新中のメロディを鳴らせ"
-          ],
-          dark: [
-            "終わらない{T}の迷宮に沈んでいく",
-            "誰にも見えない傷跡をなぞりながら",
-            "光と影の狭間で{P}は息をする",
-            "壊れた時計のまま夜を彷徨うだけ",
-            "孤独さえも愛せるならそれでいいと呟いた",
-            "深い闇の底で小さく灯る火花"
-          ],
-          passionate: [
-            "突き抜けろ {T}を燃やし尽くすほどに",
-            "限界なんて言葉は今ここで焼き捨てろ",
-            "{P}の魂が叫ぶ方角へ迷わず進め",
-            "嵐の中でも消えない炎を掲げて",
-            "すべてを賭けた一撃で未来をこじ開けろ",
-            "鳴り響け 限界突破のアンセム"
-          ],
-          humorous: [
-            "どうにかなるさ {T}すらネタに変えてしまえ",
-            "完璧じゃなくていい むしろそれが味になる",
-            "{P}の人生はいつも予測不能のエンターテインメント",
-            "笑われたって構わない リズムに乗れば優勝",
-            "明日やろうはバカヤロウ でも今日はもう寝よう",
-            "地球が回るスピードで踊り明かせ"
-          ]
-        },
-        c_melody: [
-          "もしもあの日に戻れるとしても",
-          "{P}はきっと同じ道を選ぶだろう",
-          "遠回りした日々さえ無駄じゃなかったと",
-          "今なら胸を張って言える気がするんだ"
-        ]
-      };
-
-      function pickRandom(arr, excludeSet) {
-        const candidates = arr.filter(function (item) {
-          return !excludeSet || !excludeSet.has(item);
-        });
-        const pool = candidates.length > 0 ? candidates : arr;
-        return pool[Math.floor(Math.random() * pool.length)];
-      }
-
-      function applyTokens(template, theme, pronoun) {
-        const p = pronoun || "僕";
-        let out = template.replace(/\{T\}/g, theme || "あの日の記憶");
-        if (!pronoun) {
-          out = out.replace(/\{P\}の/g, "").replace(/\{P\}は/g, "").replace(/\{P\}を/g, "心").replace(/\{P\}たち/g, "この街");
-        } else {
-          out = out.replace(/\{P\}/g, p);
-        }
-        return out;
-      }
-
-      function generateOfflineLine(sectionName, genre, mood, theme, pronoun, usedSet) {
-        let pool = [];
-        if (sectionName.includes("サビ")) {
-          pool = OFFLINE_DICT.chorus[mood] || OFFLINE_DICT.chorus.emotional;
-        } else if (sectionName.includes("Bメロ")) {
-          pool = genre === "chaos" ? OFFLINE_DICT.b_melody.chaos : OFFLINE_DICT.b_melody.default;
-        } else if (sectionName.includes("Cメロ")) {
-          pool = OFFLINE_DICT.c_melody;
-        } else {
-          pool = OFFLINE_DICT.a_melody[genre] || OFFLINE_DICT.a_melody.jpop;
-        }
-        const raw = pickRandom(pool, usedSet);
-        if (usedSet) usedSet.add(raw);
-        return applyTokens(raw, theme, pronoun);
-      }
-
-      function buildStructureNames(preset) {
-        if (preset === "short") return ["イントロ", "Aメロ", "Bメロ", "サビ"];
-        if (preset === "chorus_first") return ["サビ", "Aメロ", "Bメロ", "サビ"];
-        if (preset === "full") return ["1番 Aメロ", "1番 Bメロ", "1番 サビ", "2番 Aメロ", "2番 Bメロ", "2番 サビ", "Cメロ", "ラスサビ"];
-        return ["Aメロ", "Bメロ", "サビ", "Cメロ", "大サビ"];
-      }
-
-      function generateOfflineSong(params) {
-        const used = new Set();
-        const secNames = buildStructureNames(params.structure);
-        const sections = secNames.map(function (name, idx) {
-          const lineCount = name.includes("イントロ") ? 2 : name.includes("サビ") ? 4 : 4;
-          const lines = [];
-          for (let i = 0; i < lineCount; i++) {
-            lines.push({
-              id: "line_" + Date.now() + "_" + idx + "_" + i + "_" + Math.random().toString(36).slice(2, 6),
-              text: generateOfflineLine(name, params.genre, params.mood, params.theme, params.pronoun, used),
-              locked: false
-            });
-          }
-          return {
-            id: "sec_" + Date.now() + "_" + idx,
-            name: name,
-            lines: lines
-          };
-        });
-
-        const t = params.theme || "夜風";
-        const titles = [
-          t + "の向こう側",
-          "ミッドナイト・" + t,
-          t + "と未完成のメロディ"
-        ];
-
-        const bpmMap = { jpop: "128", rock: "168", citypop: "104", vocaloid: "185", ballad: "76", chaos: "152" };
-        const noteMap = {
-          jpop: "王道4つ打ちビートにピアノとストリングスを重ねたキャッチーなJ-POPアレンジ。",
-          rock: "歪んだギターリフと疾走感ある8ビートドラムが牽引するストレートなバンドサウンド。",
-          citypop: "エレピとカッティングギターが心地よい、深夜の都市夜景に溶けるチル・グルーヴ。",
-          vocaloid: "高速シンセアルペジオと跳ねるベースラインが絡み合うハイテンションな電脳サウンド。",
-          ballad: "アコースティックピアノと歌声から始まり、大サビで壮大に広がるエモーショナル構成。",
-          chaos: "予測不能な転調と効果音が飛び交う、中毒性抜群のハイスピード・コミカルチューン。"
-        };
-
-        return {
-          title: titles[0],
-          titleCandidates: titles,
-          bpm: bpmMap[params.genre] || "124",
-          arrangementNote: noteMap[params.genre] || "メリハリのあるバンドアンサンブル構成。",
-          sections: sections
-        };
-      }
-
-      // =========================================================
-      // 9. Gemini REST API 呼び出し
-      // =========================================================
-      async function callGeminiJson(promptText) {
-        const modelId = state.model === "__custom__" ? state.customModel : state.model;
+      async function sendGenerateRequest(modelId, promptText) {
         const url =
           "https://generativelanguage.googleapis.com/v1beta/models/" +
-          encodeURIComponent(modelId || "gemini-4-hydrogen") +
+          encodeURIComponent(modelId) +
           ":generateContent?key=" +
-          encodeURIComponent(state.apiKey);
+          encodeURIComponent(state.apiKey.trim());
 
         const res = await fetch(url, {
           method: "POST",
@@ -1393,95 +1332,294 @@
           body: JSON.stringify({
             contents: [{ parts: [{ text: promptText }] }],
             generationConfig: {
-              temperature: 0.9,
+              temperature: 0.92,
               responseMimeType: "application/json"
             }
           })
         });
 
         const data = await res.json();
-        if (!res.ok) {
-          const msg = (data && data.error && data.error.message) || ("HTTP " + res.status);
-          throw new Error(msg);
+        return { ok: res.ok, status: res.status, data: data };
+      }
+
+      function isModelSwitchableError(status, msg) {
+        const lower = (msg || "").toLowerCase();
+        return (
+          status === 404 ||
+          lower.includes("not found") ||
+          lower.includes("not supported") ||
+          lower.includes("no longer available") ||
+          lower.includes("limit: 0") ||
+          lower.includes("free_tier")
+        );
+      }
+
+      async function callGeminiAPI(promptText) {
+        if (!hasValidApiKey()) {
+          showToast("先に Gemini API キーを設定してください", "error");
+          window.openApiKeyModal();
+          throw new Error("APIキーが未設定です。");
+        }
+
+        let currentModel = getActiveModelId();
+        let attempt = await sendGenerateRequest(currentModel, promptText);
+
+        // モデル未存在・無料枠対象外エラーの場合は利用可能モデルを自動取得して1回再試行
+        if (!attempt.ok) {
+          const firstMsg = (attempt.data && attempt.data.error && attempt.data.error.message) || ("HTTP " + attempt.status);
+          if (isModelSwitchableError(attempt.status, firstMsg)) {
+            const fetched = await window.fetchAvailableModels(true, currentModel);
+            if (fetched && fetched.chosen && fetched.chosen !== currentModel) {
+              currentModel = fetched.chosen;
+              state.model = currentModel;
+              safeSet(STORAGE_KEYS.MODEL, currentModel);
+              updateHeaderStatus();
+              showToast("モデルを「" + currentModel + "」へ自動切替して再試行します...", "info");
+              attempt = await sendGenerateRequest(currentModel, promptText);
+            }
+          }
+        }
+
+        if (!attempt.ok) {
+          const rawMsg = (attempt.data && attempt.data.error && attempt.data.error.message) || ("HTTP " + attempt.status);
+          if (rawMsg.includes("quota") || rawMsg.includes("limit: 0")) {
+            throw new Error(
+              "モデル（" +
+                currentModel +
+                "）の利用上限に達しています。少し時間を置くか、「🔑 APIキー設定」から別の Flash-Lite モデルをお試しください。"
+            );
+          }
+          throw new Error(rawMsg);
         }
 
         const rawText =
-          data &&
-          data.candidates &&
-          data.candidates[0] &&
-          data.candidates[0].content &&
-          data.candidates[0].content.parts &&
-          data.candidates[0].content.parts[0] &&
-          data.candidates[0].content.parts[0].text;
+          attempt.data &&
+          attempt.data.candidates &&
+          attempt.data.candidates[0] &&
+          attempt.data.candidates[0].content &&
+          attempt.data.candidates[0].content.parts &&
+          attempt.data.candidates[0].content.parts[0] &&
+          attempt.data.candidates[0].content.parts[0].text;
 
-        if (!rawText) throw new Error("APIからの応答が空でした。");
+        if (!rawText) {
+          throw new Error("Gemini AI からの応答が空でした。もう一度お試しください。");
+        }
 
         const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
         return JSON.parse(cleaned);
       }
 
       // =========================================================
-      // 10. メイン生成・再生成・ニュアンス調整アクション
+      // 8. AI 新規歌詞生成 / 全体リライト / セクション・1行リライト
       // =========================================================
-      function collectParams() {
+      function collectOrderParams() {
         return {
           theme: (document.getElementById("input-theme")?.value || "").trim() || "真夜中のドライブ",
-          genre: document.getElementById("select-genre")?.value || "jpop",
-          mood: document.getElementById("select-mood")?.value || "emotional",
-          pronoun: getChipValue("pronoun-group"),
-          style: getChipValue("style-group"),
-          structure: document.getElementById("select-structure")?.value || "standard"
+          genre: document.getElementById("select-genre")?.value || "J-POP・王道ポップス",
+          mood: document.getElementById("select-mood")?.value || "切ない・エモーショナル",
+          pronoun: getChipValue("pronoun-group") || "僕",
+          style: getChipValue("style-group") || "ストーリー描写と情景が浮かぶ表現",
+          structure: state.structureBlocks.length > 0 ? state.structureBlocks : STRUCTURE_PRESETS.standard
         };
       }
 
-      window.generateLyrics = async function () {
-        const params = collectParams();
-        const btn = document.getElementById("btn-generate");
+      window.generateLyricsWithAI = async function () {
+        if (state.isAiBusy) return;
+        if (!hasValidApiKey()) {
+          showToast("先に APIキーを設定してください", "error");
+          window.openApiKeyModal();
+          return;
+        }
+
+        const params = collectOrderParams();
         const label = document.getElementById("btn-generate-label");
-        if (btn) btn.disabled = true;
-        if (label) label.innerHTML = '<span class="spinner"></span> 生成中...';
+        setAiBusy(true);
+        if (label) label.innerHTML = '<span class="spinner"></span> Gemini AI が作詞中...';
 
         try {
-          if (isAiActive()) {
-            const secNames = buildStructureNames(params.structure);
-            const prompt =
-              "あなたはプロのJ-POP/ボカロ/ロック作詞家です。以下の条件で日本語のオリジナル歌詞を作成し、指定のJSON形式のみで出力してください。\n" +
-              "- テーマ・キーワード: " + params.theme + "\n" +
-              "- ジャンル: " + params.genre + "\n" +
-              "- ムード: " + params.mood + "\n" +
-              "- 一人称: " + (params.pronoun || "指定なし（情景主体）") + "\n" +
-              "- 作風: " + params.style + "\n" +
-              "- 曲構成セクション: " + secNames.join(", ") + "\n\n" +
-              '出力JSONスキーマ:\n{"title":"メインタイトル","titleCandidates":["候補1","候補2","候補3"],"bpm":"128","arrangementNote":"アレンジメモ","sections":[{"name":"Aメロ","lines":["1行目","2行目","3行目","4行目"]}]}';
+          const prompt =
+            "あなたはプロの日本語作詞家兼音楽プロデューサーです。以下の条件を満たす完全オリジナルの日本語歌詞と楽曲情報を生成し、指定のJSONスキーマのみを返してください。\n\n" +
+            "【作詞オーダー条件】\n" +
+            "- テーマ・情景・キーワード: " + params.theme + "\n" +
+            "- 音楽ジャンル: " + params.genre + "\n" +
+            "- ムード・雰囲気: " + params.mood + "\n" +
+            "- 一人称: " + params.pronoun + "\n" +
+            "- 表現・ライティング方針: " + params.style + "\n" +
+            "- 指定された曲構成（この順番通りに作成すること）: " + params.structure.join(" → ") + "\n\n" +
+            "【作成ルール】\n" +
+            "1. 1セクションあたり4行前後（イントロやアウトロは2行程度、童謡や手遊びはリズミカルに）で、メロディに乗せやすい自然な日本語音数（モーラ数）に整えること。\n" +
+            "2. ジャンルが「童謡・みんなのうた・手遊び歌」の場合は、ひらがなを多用し、オノマトペや繰り返しの楽しさを盛り込むこと。\n" +
+            "3. タイトル候補は雰囲気の異なる3案を出すこと。\n\n" +
+            "【出力JSON形式（厳守）】\n" +
+            '{"title":"メインタイトル","titleCandidates":["候補1","候補2","候補3"],"bpm":"128","chordProgression":"例: C - G - Am - Em - F - C - F - G（カノン進行ベース）","arrangementNote":"楽器編成やボーカルの歌い方アドバイス","sections":[{"name":"セクション名","lines":["1行目","2行目","3行目","4行目"]}]}';
 
-            const result = await callGeminiJson(prompt);
-            applyGeneratedResult(result);
-            showToast("Gemini AI でオリジナル歌詞を生成しました", "success");
-          } else {
-            const result = generateOfflineSong(params);
-            applyGeneratedResult(result);
-            showToast("オフライン辞書エンジンで歌詞を生成しました", "success");
-          }
+          const result = await callGeminiAPI(prompt);
+          pushUndoSnapshot();
+          applySongData(result, false);
+          showToast("Gemini AI が新しい歌詞を生成しました！", "success");
         } catch (err) {
-          showToast("AI生成エラーのためオフライン生成に切り替えました: " + err.message, "error");
-          const fallback = generateOfflineSong(params);
-          applyGeneratedResult(fallback);
+          showToast("生成エラー: " + err.message, "error");
         } finally {
-          if (btn) btn.disabled = false;
-          if (label) label.textContent = "オリジナル歌詞を生成する";
+          setAiBusy(false);
+          if (label) label.textContent = "Gemini AI で歌詞を生成する";
         }
       };
 
-      function applyGeneratedResult(data) {
+      window.refineLyricsWithAI = async function (instruction) {
+        if (state.isAiBusy) return;
+        if (state.sections.length === 0) {
+          showToast("先に Gemini AI で歌詞を生成してください", "info");
+          return;
+        }
+        if (!hasValidApiKey()) {
+          window.openApiKeyModal();
+          return;
+        }
+
+        setAiBusy(true);
+        showToast("Gemini AI が全体をリライト中...", "info");
+        try {
+          const payload = state.sections.map(function (s) {
+            return {
+              name: s.name,
+              lines: s.lines.map(function (l) {
+                return { text: l.text, locked: l.locked };
+              })
+            };
+          });
+
+          const prompt =
+            "以下の日本語歌詞全体を「" + instruction + "」という方針でリライトしてください。\n" +
+            "【絶対条件】\n" +
+            "- locked: true になっている行は1文字も変更せず、そのままの文字列を返すこと。\n" +
+            "- locked: false の行だけを、前後のロック行と意味や流れが自然につながるように書き換えること。\n" +
+            "- セクション数と各セクションの行数は維持すること。\n\n" +
+            "入力JSON:\n" + JSON.stringify(payload) + "\n\n" +
+            '出力JSON形式:\n{"sections":[{"name":"セクション名","lines":["1行目","2行目"]}]}';
+
+          const res = await callGeminiAPI(prompt);
+          if (res && Array.isArray(res.sections)) {
+            pushUndoSnapshot();
+            res.sections.forEach(function (newSec, sIdx) {
+              if (!state.sections[sIdx]) return;
+              (newSec.lines || []).forEach(function (txt, lIdx) {
+                const target = state.sections[sIdx].lines[lIdx];
+                if (target && !target.locked && typeof txt === "string") {
+                  target.text = txt;
+                }
+              });
+            });
+            renderSections();
+            showToast("AI リライトが完了しました！", "success");
+          }
+        } catch (err) {
+          showToast("AI リライトエラー: " + err.message, "error");
+        } finally {
+          setAiBusy(false);
+        }
+      };
+
+      async function regenerateSectionWithAI(sIdx) {
+        if (state.isAiBusy) return;
+        const sec = state.sections[sIdx];
+        if (!sec) return;
+        const params = collectOrderParams();
+
+        setAiBusy(true);
+        showToast("「" + sec.name + "」を Gemini AI で再生成中...", "info");
+        try {
+          const contextSummary = state.sections
+            .map(function (s, idx) {
+              return "[" + s.name + (idx === sIdx ? " ★書き換え対象" : "") + "]\n" + s.lines.map(function (l) {
+                return (l.locked ? "(ロック固定) " : "") + l.text;
+              }).join("\n");
+            })
+            .join("\n\n");
+
+          const prompt =
+            "以下の曲の「" + sec.name + "」（" + (sIdx + 1) + "番目のセクション）だけを新しい歌詞に書き換えてください。\n" +
+            "- テーマ: " + params.theme + " / ジャンル: " + params.genre + " / ムード: " + params.mood + "\n" +
+            "- 「(ロック固定)」と付いている行は1文字も変えずそのまま維持し、それ以外の行を " + sec.lines.length + " 行構成で作り直してください。\n\n" +
+            "現在の歌詞全体:\n" + contextSummary + "\n\n" +
+            '出力JSON形式:\n{"lines":["1行目","2行目"]}';
+
+          const res = await callGeminiAPI(prompt);
+          if (res && Array.isArray(res.lines)) {
+            pushUndoSnapshot();
+            sec.lines.forEach(function (line, lIdx) {
+              if (!line.locked && typeof res.lines[lIdx] === "string") {
+                line.text = res.lines[lIdx];
+              }
+            });
+            renderSections();
+            showToast("「" + sec.name + "」を再生成しました", "success");
+          }
+        } catch (err) {
+          showToast("セクション再生成エラー: " + err.message, "error");
+        } finally {
+          setAiBusy(false);
+        }
+      }
+
+      async function rewriteSingleLineWithAI(sIdx, lIdx) {
+        if (state.isAiBusy) return;
+        const sec = state.sections[sIdx];
+        if (!sec || !sec.lines[lIdx]) return;
+        const targetLine = sec.lines[lIdx];
+        if (targetLine.locked) {
+          showToast("ロック中の行は解除してからリライトしてください", "info");
+          return;
+        }
+
+        const params = collectOrderParams();
+        setAiBusy(true);
+        showToast("1行ピンポイントで AI リライト中...", "info");
+        try {
+          const secLinesText = sec.lines
+            .map(function (l, idx) {
+              return (idx === lIdx ? "★書き換え対象行: " : "周辺行: ") + l.text;
+            })
+            .join("\n");
+
+          const prompt =
+            "以下のセクション内の「★書き換え対象行」1行だけを、前後の行と自然につながり、より魅力的な別の言い回しに書き換えてください。\n" +
+            "- テーマ: " + params.theme + " / ジャンル: " + params.genre + " / ムード: " + params.mood + "\n" +
+            "- 元の行と同じくらいの音数（約" + countMora(targetLine.text) + "音前後）に揃えてください。\n\n" +
+            "セクション [" + sec.name + "]:\n" + secLinesText + "\n\n" +
+            '出力JSON形式:\n{"line":"書き換えた1行のテキスト"}';
+
+          const res = await callGeminiAPI(prompt);
+          if (res && typeof res.line === "string" && res.line.trim()) {
+            pushUndoSnapshot();
+            targetLine.text = res.line.trim();
+            renderSections();
+            showToast("1行リライトを適用しました", "success");
+          }
+        } catch (err) {
+          showToast("1行リライトエラー: " + err.message, "error");
+        } finally {
+          setAiBusy(false);
+        }
+      }
+
+      // =========================================================
+      // 9. 歌詞データ適用＆セクション描画
+      // =========================================================
+      function applySongData(data, isUndo) {
         const titleInput = document.getElementById("project-title");
         const bpmInput = document.getElementById("project-bpm");
+        const chordEl = document.getElementById("chord-note");
         const noteEl = document.getElementById("arrangement-note");
 
-        if (titleInput) titleInput.value = data.title || "無題のソング";
+        if (titleInput) titleInput.value = data.title || "無題のプロジェクト";
         if (bpmInput) bpmInput.value = String(data.bpm || "124");
-        if (noteEl) noteEl.textContent = data.arrangementNote || "--";
 
-        state.titleCandidates = Array.isArray(data.titleCandidates) ? data.titleCandidates : [data.title || "無題のソング"];
+        state.chordProgression = data.chordProgression || "--";
+        state.arrangementNote = data.arrangementNote || "--";
+        if (chordEl) chordEl.textContent = state.chordProgression;
+        if (noteEl) noteEl.textContent = state.arrangementNote;
+
+        state.titleCandidates = Array.isArray(data.titleCandidates) ? data.titleCandidates : [data.title || "無題のプロジェクト"];
         renderTitleCandidates();
 
         state.sections = (data.sections || []).map(function (sec, sIdx) {
@@ -1499,6 +1637,7 @@
           };
         });
 
+        if (!isUndo) updateUndoButton();
         renderSections();
       }
 
@@ -1514,88 +1653,12 @@
           btn.onclick = function () {
             const titleInput = document.getElementById("project-title");
             if (titleInput) titleInput.value = t;
-            showToast("タイトルを「" + t + "」に変更しました", "info");
+            showToast("タイトルを「" + t + "」に切り替えました", "info");
           };
           wrap.appendChild(btn);
         });
       }
 
-      window.refineLyrics = async function (mode) {
-        if (state.sections.length === 0) {
-          showToast("先に歌詞を生成してください", "info");
-          return;
-        }
-
-        if (isAiActive()) {
-          showToast("Gemini AI で全体ニュアンスを調整中...", "info");
-          try {
-            const modeDesc = {
-              emotional: "より切なく感情が揺さぶられるエモーショナルな表現に",
-              speed: "語感のテンポを速め、疾走感と勢いのあるフレーズに",
-              expand: "情景描写を豊かにし、1行あたりの言葉数・情報量を少し増やして",
-              simple: "余計な飾りを削ぎ落とし、ストレートで心に刺さるシンプルな言葉に"
-            }[mode] || "より魅力的に";
-
-            const payload = state.sections.map(function (s) {
-              return {
-                name: s.name,
-                lines: s.lines.map(function (l) {
-                  return { text: l.text, locked: l.locked };
-                })
-              };
-            });
-
-            const prompt =
-              "以下の日本語歌詞を「" + modeDesc + "」リライトしてください。ただし locked: true の行は1文字も変更せずそのまま残してください。\n" +
-              "入力JSON:\n" + JSON.stringify(payload) + "\n\n" +
-              '出力JSONスキーマ:\n{"sections":[{"name":"セクション名","lines":["1行目","2行目"]}]}';
-
-            const res = await callGeminiJson(prompt);
-            if (res && Array.isArray(res.sections)) {
-              res.sections.forEach(function (newSec, sIdx) {
-                if (!state.sections[sIdx]) return;
-                (newSec.lines || []).forEach(function (txt, lIdx) {
-                  const target = state.sections[sIdx].lines[lIdx];
-                  if (target && !target.locked && typeof txt === "string") {
-                    target.text = txt;
-                  }
-                });
-              });
-              renderSections();
-              showToast("全体ニュアンスを調整しました", "success");
-              return;
-            }
-          } catch (err) {
-            showToast("AI調整エラーのためローカル調整を実行します: " + err.message, "error");
-          }
-        }
-
-        // オフライン調整処理
-        const params = collectParams();
-        const used = new Set();
-        state.sections.forEach(function (sec) {
-          sec.lines.forEach(function (line) {
-            if (line.locked) return;
-            if (mode === "simple") {
-              line.text = line.text.replace(/まるで|きっと|ずっと|少しだけ|なんだか/g, "").replace(/ +/g, " ").trim();
-            } else if (mode === "expand") {
-              if (line.text.length < 18) {
-                line.text = "ねえ " + line.text + "まま";
-              }
-            } else if (mode === "speed") {
-              line.text = generateOfflineLine(sec.name, "rock", "passionate", params.theme, params.pronoun, used);
-            } else {
-              line.text = generateOfflineLine(sec.name, params.genre, "emotional", params.theme, params.pronoun, used);
-            }
-          });
-        });
-        renderSections();
-        showToast("ロック以外の行をリファインしました", "success");
-      };
-
-      // =========================================================
-      // 11. セクション・行単位の編集・ロック・リロール描画
-      // =========================================================
       function renderSections() {
         const container = document.getElementById("sections-container");
         if (!container) return;
@@ -1605,7 +1668,7 @@
           const card = document.createElement("div");
           card.className = "daw-panel p-4 space-y-3";
 
-          // セクションヘッダー
+          // ヘッダー
           const header = document.createElement("div");
           header.className = "flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5";
 
@@ -1629,20 +1692,13 @@
           const right = document.createElement("div");
           right.className = "flex items-center gap-1.5";
 
-          const rerollSecBtn = document.createElement("button");
-          rerollSecBtn.type = "button";
-          rerollSecBtn.className = "px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-indigo-600/30 text-slate-200 border border-slate-700 transition";
-          rerollSecBtn.textContent = "🎲 セクション再生成";
-          rerollSecBtn.onclick = function () {
-            const params = collectParams();
-            const used = new Set();
-            sec.lines.forEach(function (line) {
-              if (!line.locked) {
-                line.text = generateOfflineLine(sec.name, params.genre, params.mood, params.theme, params.pronoun, used);
-              }
-            });
-            renderSections();
-            showToast("「" + sec.name + "」を再抽選しました", "info");
+          const aiSecBtn = document.createElement("button");
+          aiSecBtn.type = "button";
+          aiSecBtn.disabled = state.isAiBusy;
+          aiSecBtn.className = "js-ai-action-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-500/40 transition";
+          aiSecBtn.textContent = "✨ AIセクション再生成";
+          aiSecBtn.onclick = function () {
+            regenerateSectionWithAI(sIdx);
           };
 
           const delSecBtn = document.createElement("button");
@@ -1650,30 +1706,30 @@
           delSecBtn.className = "px-2 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-200 border border-slate-700 transition";
           delSecBtn.textContent = "削除";
           delSecBtn.onclick = function () {
+            pushUndoSnapshot();
             state.sections.splice(sIdx, 1);
             renderSections();
           };
 
-          right.appendChild(rerollSecBtn);
+          right.appendChild(aiSecBtn);
           right.appendChild(delSecBtn);
           header.appendChild(left);
           header.appendChild(right);
           card.appendChild(header);
 
-          // 各行リスト
+          // 各行
           const linesWrap = document.createElement("div");
           linesWrap.className = "space-y-2";
 
           sec.lines.forEach(function (line, lIdx) {
             const row = document.createElement("div");
             row.className =
-              "line-row flex items-center gap-2 bg-slate-900/75 border border-slate-800 rounded-lg px-2.5 py-1.5 transition" +
+              "line-row flex items-center gap-2 bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5 transition" +
               (line.locked ? " is-locked" : "");
 
-            // ロックボタン
             const lockBtn = document.createElement("button");
             lockBtn.type = "button";
-            lockBtn.title = line.locked ? "ロック解除" : "この行をロックして保護";
+            lockBtn.title = line.locked ? "ロック解除" : "この行をロックしてAI書き換えから保護";
             lockBtn.className = "text-xs px-1.5 py-1 rounded hover:bg-slate-800 shrink-0";
             lockBtn.textContent = line.locked ? "🔒" : "🔓";
             lockBtn.onclick = function () {
@@ -1681,13 +1737,11 @@
               renderSections();
             };
 
-            // テキスト入力
             const input = document.createElement("input");
             input.type = "text";
             input.value = line.text;
             input.className = "flex-1 min-w-0 bg-transparent text-sm text-slate-100 outline-none";
 
-            // 文字数・音数バッジ
             const meta = document.createElement("span");
             meta.className = "text-[11px] font-mono text-slate-400 shrink-0 tabular-nums";
             meta.textContent = line.text.length + "字 / " + countMora(line.text) + "音";
@@ -1698,29 +1752,23 @@
               updateTotalStats();
             };
 
-            // 1行リロール
-            const rerollLineBtn = document.createElement("button");
-            rerollLineBtn.type = "button";
-            rerollLineBtn.title = "この1行だけ再抽選";
-            rerollLineBtn.className = "text-xs px-1.5 py-1 rounded hover:bg-slate-800 text-slate-400 hover:text-indigo-300 shrink-0";
-            rerollLineBtn.textContent = "🎲";
-            rerollLineBtn.onclick = function () {
-              if (line.locked) {
-                showToast("ロック中の行は解除してから再抽選してください", "info");
-                return;
-              }
-              const params = collectParams();
-              line.text = generateOfflineLine(sec.name, params.genre, params.mood, params.theme, params.pronoun, new Set([line.text]));
-              renderSections();
+            const aiLineBtn = document.createElement("button");
+            aiLineBtn.type = "button";
+            aiLineBtn.disabled = state.isAiBusy;
+            aiLineBtn.title = "この1行だけ AI で別案にリライト";
+            aiLineBtn.className = "js-ai-action-btn text-xs px-1.5 py-1 rounded hover:bg-slate-800 text-indigo-300 hover:text-indigo-200 shrink-0";
+            aiLineBtn.textContent = "✨";
+            aiLineBtn.onclick = function () {
+              rewriteSingleLineWithAI(sIdx, lIdx);
             };
 
-            // 行削除
             const delLineBtn = document.createElement("button");
             delLineBtn.type = "button";
             delLineBtn.title = "行を削除";
             delLineBtn.className = "text-xs px-1.5 py-1 rounded hover:bg-slate-800 text-slate-500 hover:text-rose-400 shrink-0";
             delLineBtn.textContent = "✕";
             delLineBtn.onclick = function () {
+              pushUndoSnapshot();
               sec.lines.splice(lIdx, 1);
               renderSections();
             };
@@ -1728,14 +1776,13 @@
             row.appendChild(lockBtn);
             row.appendChild(input);
             row.appendChild(meta);
-            row.appendChild(rerollLineBtn);
+            row.appendChild(aiLineBtn);
             row.appendChild(delLineBtn);
             linesWrap.appendChild(row);
           });
 
           card.appendChild(linesWrap);
 
-          // 行追加ボタン
           const addLineBtn = document.createElement("button");
           addLineBtn.type = "button";
           addLineBtn.className = "text-[11px] text-slate-400 hover:text-indigo-300 pt-1 inline-flex items-center gap-1";
@@ -1770,6 +1817,7 @@
       }
 
       window.addManualSection = function () {
+        pushUndoSnapshot();
         state.sections.push({
           id: "sec_" + Date.now(),
           name: "新規セクション",
@@ -1779,7 +1827,7 @@
       };
 
       // =========================================================
-      // 12. コピー・ダウンロード・お気に入り履歴
+      // 10. コピー・ダウンロード・お気に入り履歴
       // =========================================================
       function formatFullText() {
         const includeHeaders = document.getElementById("chk-include-headers")?.checked;
@@ -1823,7 +1871,7 @@
           showToast("保存する歌詞がありません", "info");
           return;
         }
-        const title = (document.getElementById("project-title")?.value || "lyric_studio").trim();
+        const title = (document.getElementById("project-title")?.value || "lyric_studio_ai").trim();
         const blob = new Blob([formatFullText()], { type: "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -1844,16 +1892,17 @@
         const item = {
           id: "fav_" + Date.now(),
           savedAt: new Date().toLocaleString("ja-JP"),
-          title: (document.getElementById("project-title")?.value || "無題のソング").trim(),
+          title: (document.getElementById("project-title")?.value || "無題のプロジェクト").trim(),
           bpm: document.getElementById("project-bpm")?.value || "124",
-          arrangementNote: document.getElementById("arrangement-note")?.textContent || "--",
+          chordProgression: state.chordProgression,
+          arrangementNote: state.arrangementNote,
           titleCandidates: state.titleCandidates.slice(),
           sections: JSON.parse(JSON.stringify(state.sections))
         };
         state.favorites.unshift(item);
         safeSet(STORAGE_KEYS.FAVORITES, JSON.stringify(state.favorites));
         updateHeaderStatus();
-        showToast("「" + item.title + "」をお気に入り履歴に保存しました", "success");
+        showToast("「" + item.title + "」を履歴に保存しました", "success");
       };
 
       function renderHistoryList() {
@@ -1887,7 +1936,8 @@
           loadBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white";
           loadBtn.textContent = "読込";
           loadBtn.onclick = function () {
-            applyGeneratedResult(fav);
+            pushUndoSnapshot();
+            applySongData(fav, false);
             window.closeHistoryModal();
             showToast("「" + fav.title + "」を読み込みました", "success");
           };
@@ -1912,7 +1962,7 @@
       }
 
       // =========================================================
-      // 13. イベント委譲＆ESCキー＆初期化
+      // 11. イベント委譲・ESCキー・初期化
       // =========================================================
       document.addEventListener("click", function (e) {
         const trigger = e.target.closest("[data-action]");
@@ -1935,7 +1985,9 @@
       });
 
       function init() {
+        renderStructureBlocks();
         updateHeaderStatus();
+        updateUndoButton();
       }
 
       if (document.readyState === "loading") {
