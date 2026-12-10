@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Studio AI | 音楽生成AI用・直感英語プロンプト＆歌唱スタイルビルダー</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-panel: #0f1626;
+      --bg-card: #151f34;
+      --bg-input: #0a101d;
+      --border-color: #24314d;
+      --accent: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-main);
+      color: #f8fafc;
+      font-family: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .studio-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .studio-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .studio-input:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    /* 選択ボタン共通 */
+    .select-tile {
+      background: var(--bg-card);
+      border: 1.5px solid #263452;
+      color: #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .select-tile:hover {
+      border-color: #6366f1;
+      background: #1a2742;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .select-tile.active {
+      background: rgba(99, 102, 241, 0.24);
+      border-color: #818cf8;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.25), 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+
+    /* 〇〇風プリセットカード */
+    .artist-tile {
+      background: linear-gradient(145deg, #151f34, #111829);
+      border: 1.5px solid #293859;
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: left;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .artist-tile:hover {
+      border-color: #ec4899;
+      background: #1b2640;
+      transform: translateY(-1px);
+    }
+
+    .artist-tile.active {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.22), rgba(99, 102, 241, 0.25));
+      border-color: #f472b6;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.25);
+    }
+
+    /* 歌い方チップ（複数選択） */
+    .delivery-chip {
+      background: #151f34;
+      border: 1.5px solid #2a3958;
+      color: #cbd5e1;
+      border-radius: 9999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .delivery-chip:hover {
+      border-color: #38bdf8;
+      color: #ffffff;
+      background: #1b2842;
+    }
+
+    .delivery-chip.active {
+      background: rgba(14, 165, 233, 0.24);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    }
+
+    /* コーラス配置ラジオカード */
+    .chorus-card {
+      background: #151f34;
+      border: 1.5px solid #273654;
+      border-radius: 14px;
+      padding: 12px 14px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .chorus-card:hover {
+      border-color: #10b981;
+      background: #19263e;
+    }
+
+    .chorus-card.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #34d399;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.2);
+    }
+
+    .step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #253352;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ========================================================= -->
+  <!-- ヘッダー                                                  -->
+  <!-- ========================================================= -->
+  <header class="px-4 py-3 md:px-6">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-pink-500 to-amber-500 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-indigo-500/30">
+          🎛️
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">Prompt Studio AI</h1>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-500/40">
+              Suno / Google Lyria / Udio 対応
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">上から順に選ぶだけで、音楽生成AI用の本格英語プロンプト＆歌唱タグを自動作成</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="window.randomizeAll()"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-md shadow-indigo-600/25 flex items-center gap-1.5 transition active:scale-95"
+        >
+          <span>🎲</span>
+          <span>おまかせランダム設定</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="window.resetAll()"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition active:scale-95"
+        >
+          <span>🔄</span>
+          <span>リセット</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- メイン2カラムレイアウト                                   -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- ======================================================= -->
+    <!-- 左カラム：STEP 1 〜 STEP 5 設定ビルダー                 -->
+    <!-- ======================================================= -->
+    <div class="lg:col-span-7 space-y-6">
+
+      <!-- ===================================================== -->
+      <!-- STEP 1: 曲のタイトル ＆ 歌詞を入力                     -->
+      <!-- ===================================================== -->
+      <section class="studio-panel p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="step-badge bg-indigo-600 text-white">1</span>
+            <div>
+              <h2 class="text-base font-extrabold text-white">曲のタイトル ＆ 歌詞を入力</h2>
+              <p class="text-xs text-slate-400">歌詞が空欄でも、スタイル英語プロンプトは自動生成されます</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="window.insertSampleLyrics()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5"
+          >
+            <span>📝</span>
+            <span>サンプル歌詞を入れる</span>
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="input-title" class="block text-xs font-bold text-slate-200">🎵 曲のタイトル（Song Title）</label>
+          <input
+            type="text"
+            id="input-title"
+            oninput="window.updateAllOutputs()"
+            class="studio-input font-semibold"
+            placeholder="例：夏空のメロディ、真夜中のドライブ..."
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="input-lyrics" class="block text-xs font-bold text-slate-200">🎤 歌詞（[Aメロ] [Bメロ] [サビ] [ラスサビ] などを自動認識します）</label>
+            <button
+              type="button"
+              onclick="window.clearLyrics()"
+              class="text-[11px] text-slate-400 hover:text-rose-300 transition"
+            >
+              クリア
+            </button>
+          </div>
+          <textarea
+            id="input-lyrics"
+            rows="6"
+            oninput="window.updateAllOutputs()"
+            class="studio-input leading-relaxed"
+            placeholder="[Aメロ]&#10;いつもの帰り道で見上げた空&#10;&#10;[サビ]&#10;君と歌うこのメロディが響くよ..."
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- STEP 2: どんな曲スタイルにする？                       -->
+      <!-- ===================================================== -->
+      <section class="studio-panel p-5 space-y-5">
+        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+          <span class="step-badge bg-pink-600 text-white">2</span>
+          <div>
+            <h2 class="text-base font-extrabold text-white">どんな曲スタイルにする？</h2>
+            <p class="text-xs text-slate-400">ジャンル・〇〇風プリセット・コード進行・テンポを選択</p>
+          </div>
+        </div>
+
+        <!-- 2-A. 16ジャンル選択 -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-200">🎸 基本ジャンル（16種類）</label>
+          <div id="genre-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- 2-B. 「〇〇風」クイックプリセット -->
+        <div class="space-y-2 pt-2 border-t border-slate-800/80">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-xs font-bold text-pink-300">✨ 「〇〇風」アーティストイメージ・プリセット（著作権ブロック自動回避）</label>
+            <button
+              type="button"
+              onclick="window.clearArtistPreset()"
+              class="text-[11px] text-slate-400 hover:text-white underline"
+            >
+              指定解除
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            ※ 実在アーティスト名はプロンプトに直接入れず、声質・歌唱法・楽器編成の特徴を英語タグへ自動翻訳します
+          </p>
+          <div id="artist-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-1"></div>
+        </div>
+
+        <!-- 2-C. コード進行（カノン進行など）＆ ラスサビ転調 -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-800/80">
+          <label class="block text-xs font-bold text-indigo-300">🎹 コード進行（カノン進行・王道進行など）</label>
+          <div id="chord-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+
+          <!-- ラスサビ転調トグル -->
+          <label class="flex items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 rounded-xl p-3 cursor-pointer transition mt-2">
+            <div>
+              <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span>🚀</span>
+                <span>ラスサビで転調（キー上げ）する</span>
+              </div>
+              <div class="text-[11px] text-slate-400">最後のサビで半音〜全音キーが上がり、一気に感動的なクライマックスを作ります</div>
+            </div>
+            <input
+              type="checkbox"
+              id="chk-modulation"
+              onchange="window.updateAllOutputs()"
+              class="w-5 h-5 accent-indigo-500 cursor-pointer shrink-0"
+            />
+          </label>
+        </div>
+
+        <!-- 2-D. テンポ選択 -->
+        <div class="space-y-2 pt-2 border-t border-slate-800/80">
+          <label class="block text-xs font-bold text-slate-200">⏱️ 曲のテンポ（速さ）</label>
+          <div id="tempo-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- STEP 3: ボーカルの性別と人数を選ぶ                     -->
+      <!-- ===================================================== -->
+      <section class="studio-panel p-5 space-y-5">
+        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+          <span class="step-badge bg-amber-500 text-slate-950">3</span>
+          <div>
+            <h2 class="text-base font-extrabold text-white">ボーカルの性別と人数を選ぶ</h2>
+            <p class="text-xs text-slate-400">誰が何人で歌うかを指定します（インスト曲も選択可）</p>
+          </div>
+        </div>
+
+        <!-- 性別・声の種類 -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-200">👤 ボーカルの性別・声のタイプ</label>
+          <div id="gender-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- 人数・編成 -->
+        <div id="formation-wrapper" class="space-y-2 pt-2 border-t border-slate-800/80">
+          <label class="block text-xs font-bold text-slate-200">👥 歌う人数・編成</label>
+          <div id="formation-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- STEP 4: ボーカルの歌い方を選ぶ（複数選択OK）           -->
+      <!-- ===================================================== -->
+      <section class="studio-panel p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="step-badge bg-sky-500 text-slate-950">4</span>
+            <div>
+              <h2 class="text-base font-extrabold text-white">ボーカルの歌い方を選ぶ（複数選択OK）</h2>
+              <p class="text-xs text-slate-400">声質ニュアンスや歌唱テクニックを好きなだけ組み合わせられます</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="window.clearDeliveries()"
+            class="text-xs text-slate-400 hover:text-white underline"
+          >
+            すべて解除
+          </button>
+        </div>
+
+        <div id="delivery-chips-wrap" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- STEP 5: コーラス（ハモリ・合いの手）の入れ方           -->
+      <!-- ===================================================== -->
+      <section class="studio-panel p-5 space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+          <span class="step-badge bg-emerald-500 text-slate-950">5</span>
+          <div>
+            <h2 class="text-base font-extrabold text-white">コーラス（ハモリ・合いの手）の入れ方</h2>
+            <p class="text-xs text-slate-400">右側の歌詞メタタグ（[Chorus] など）にも自動で反映されます</p>
+          </div>
+        </div>
+
+        <div id="chorus-options-list" class="space-y-2.5"></div>
+      </section>
+
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- 右カラム：リアルタイム英語プロンプト出力（追従パネル）  -->
+    <!-- ======================================================= -->
+    <aside class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+      <div class="studio-panel p-5 space-y-4 border-indigo-500/40">
+
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>⚡</span>
+            <span>リアルタイム英語プロンプト出力</span>
+          </h2>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            LIVE SYNC
+          </span>
+        </div>
+
+        <!-- 出力モード切替タブ -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+          <button
+            type="button"
+            id="tab-suno"
+            onclick="window.switchOutputTab('suno')"
+            class="py-2 px-2 rounded-lg text-xs font-extrabold transition text-center"
+          >
+            🎵 Suno AI 用
+          </button>
+          <button
+            type="button"
+            id="tab-lyria"
+            onclick="window.switchOutputTab('lyria')"
+            class="py-2 px-2 rounded-lg text-xs font-extrabold transition text-center"
+          >
+            🎼 Lyria 用
+          </button>
+          <button
+            type="button"
+            id="tab-general"
+            onclick="window.switchOutputTab('general')"
+            class="py-2 px-2 rounded-lg text-xs font-extrabold transition text-center"
+          >
+            🌐 汎用英語
+          </button>
+        </div>
+
+        <!-- =================================================== -->
+        <!-- タブ1：Suno AI 用 (v5/v6 Custom Mode)               -->
+        <!-- =================================================== -->
+        <div id="panel-suno" class="space-y-4">
+          <div class="text-xs text-indigo-200 bg-indigo-950/60 border border-indigo-500/30 rounded-xl p-3 leading-relaxed">
+            <strong>Suno AI Custom Mode 最適フォーマット：</strong><br />
+            「Style of Music」欄と「Lyrics」欄の2つに分けてそのまま貼り付けられます。
+          </div>
+
+          <!-- Box A: Style of Music -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="out-suno-style" class="text-xs font-bold text-indigo-300">
+                ① Style of Music（スタイル欄にコピー）
+              </label>
+              <span id="suno-char-count" class="text-[11px] font-mono text-slate-400">0 / 1000 chars</span>
+            </div>
+            <textarea
+              id="out-suno-style"
+              rows="5"
+              readonly
+              class="studio-input font-mono text-xs text-indigo-100 leading-relaxed"
+            ></textarea>
+            <button
+              type="button"
+              onclick="window.copyFromTextarea('out-suno-style', 'Suno Style プロンプト')"
+              class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+            >
+              <span>📋</span>
+              <span>① Style of Music をコピーする</span>
+            </button>
+          </div>
+
+          <!-- Box B: Lyrics -->
+          <div class="space-y-1.5 pt-2 border-t border-slate-800">
+            <div class="flex items-center justify-between gap-2">
+              <label for="out-suno-lyrics" class="text-xs font-bold text-pink-300">
+                ② Lyrics（歌詞欄にコピー・歌唱＆コーラスタグ自動挿入済み）
+              </label>
+            </div>
+            <textarea
+              id="out-suno-lyrics"
+              rows="10"
+              readonly
+              class="studio-input font-mono text-xs text-slate-100 leading-relaxed"
+            ></textarea>
+            <button
+              type="button"
+              onclick="window.copyFromTextarea('out-suno-lyrics', 'Suno Lyrics（タグ付き歌詞）')"
+              class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold bg-pink-600 hover:bg-pink-500 text-white shadow-md shadow-pink-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+            >
+              <span>📋</span>
+              <span>② Lyrics（タグ付き歌詞）をコピーする</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- =================================================== -->
+        <!-- タブ2：Google Lyria 用 (Lyria 3.5 / Clip)           -->
+        <!-- =================================================== -->
+        <div id="panel-lyria" class="space-y-3 hidden">
+          <div class="text-xs text-emerald-200 bg-emerald-950/60 border border-emerald-500/30 rounded-xl p-3 leading-relaxed">
+            <strong>Google Lyria 3.5 / Clip 統合フォーマット：</strong><br />
+            楽曲スタイル・コード進行・ボーカル指示・歌詞セクションを1つのプロンプトに統合しています。
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="out-lyria" class="block text-xs font-bold text-emerald-300">
+              Google Lyria 統合プロンプト
+            </label>
+            <textarea
+              id="out-lyria"
+              rows="16"
+              readonly
+              class="studio-input font-mono text-xs text-slate-100 leading-relaxed"
+            ></textarea>
+          </div>
+
+          <button
+            type="button"
+            onclick="window.copyFromTextarea('out-lyria', 'Google Lyria 統合プロンプト')"
+            class="w-full py-3 px-4 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+          >
+            <span>📋</span>
+            <span>Google Lyria プロンプトをコピーする</span>
+          </button>
+        </div>
+
+        <!-- =================================================== -->
+        <!-- タブ3：汎用英語プロンプト (Udio / General)          -->
+        <!-- =================================================== -->
+        <div id="panel-general" class="space-y-3 hidden">
+          <div class="text-xs text-sky-200 bg-sky-950/60 border border-sky-500/30 rounded-xl p-3 leading-relaxed">
+            <strong>Udio / 汎用音楽AI向けフォーマット：</strong><br />
+            自然な英語の楽曲説明文（Narrative Description）と構造化タグの両方を出力します。
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="out-general" class="block text-xs font-bold text-sky-300">
+              汎用英語スタイル＆歌詞プロンプト
+            </label>
+            <textarea
+              id="out-general"
+              rows="16"
+              readonly
+              class="studio-input font-mono text-xs text-slate-100 leading-relaxed"
+            ></textarea>
+          </div>
+
+          <button
+            type="button"
+            onclick="window.copyFromTextarea('out-general', '汎用英語プロンプト')"
+            class="w-full py-3 px-4 rounded-xl text-xs font-extrabold bg-sky-600 hover:bg-sky-500 text-white shadow-md shadow-sky-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+          >
+            <span>📋</span>
+            <span>汎用英語プロンプトをコピーする</span>
+          </button>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- トースト通知エリア -->
+  <div id="toast-area" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================
+      // 1. マスターデータ定義（完全セルフコンテインド）
+      // =========================================================
+      const GENRES = [
+        { id: "jpop", icon: "🎵", label: "J-POP", en: "J-Pop, contemporary Japanese pop, bright acoustic piano, clean electric guitar, lush strings, tight pop drums" },
+        { id: "rock", icon: "🎸", label: "ギターロック", en: "Japanese guitar rock, J-Rock, overdriven electric guitars, punchy bassline, driving 8-beat rock drums" },
+        { id: "citypop", icon: "🌃", label: "シティポップ", en: "Japanese City Pop, 80s urban funk, funky rhythm guitar, DX7 electric piano, slap bass, breezy nostalgic groove" },
+        { id: "ballad", icon: "🎹", label: "バラード", en: "Japanese emotional ballad, expressive grand piano, sweeping orchestral strings, tender warm atmosphere" },
+        { id: "rnb", icon: "🎷", label: "R&B/ソウル", en: "Japanese R&B, neo-soul, warm Rhodes electric piano, deep sub bass, smooth 16-beat groove" },
+        { id: "vocaloid", icon: "💠", label: "ボカロ/電脳", en: "high-speed electronic J-pop, intricate synth arpeggios, energetic breakbeats, cybernetic pop rock" },
+        { id: "idol", icon: "🎀", label: "アイドル/電波", en: "sparkling Japanese idol pop, upbeat energetic synths, bright brass hits, catchy dance-pop beat" },
+        { id: "edm", icon: "🎧", label: "EDM/ダンス", en: "euphoric progressive house, festival EDM, supersaw lead synths, four-on-the-floor kick, energetic build-up" },
+        { id: "hiphop", icon: "🎤", label: "ヒップホップ/ラップ", en: "Japanese hip-hop, melodic boom bap, punchy drum break, deep 808 bassline, rhythmic groove" },
+        { id: "anisong", icon: "⚔️", label: "アニソン/バトル", en: "heroic Japanese anime opening theme, symphonic J-rock, dramatic brass and strings, high-energy double-kick drums" },
+        { id: "nursery", icon: "🧸", label: "童謡/キッズ", en: "cheerful Japanese children's song, nursery rhyme, playful acoustic piano, glockenspiel, pizzicato strings, handclaps" },
+        { id: "enka", icon: "🏮", label: "演歌/昭和歌謡", en: "traditional Japanese enka, Showa kayokyoku ballad, emotional vibrato guitar, shamisen, dramatic brass and strings" },
+        { id: "game", icon: "🎮", label: "ゲームBGM", en: "JRPG adventure theme, orchestral fantasy pop, Celtic flute, acoustic guitar, grand timpani and strings" },
+        { id: "lofi", icon: "☕", label: "ローファイ・チル", en: "Japanese lo-fi hip hop, chillhop, warm dusty electric piano, vinyl crackle, lazy laid-back beat" },
+        { id: "metal", icon: "🔥", label: "メタル/V系", en: "Japanese symphonic gothic metal, visual kei rock, twin shred guitars, double bass drums, dramatic pipe organ" },
+        { id: "jazz", icon: "🥂", label: "ジャズ/ボサノバ", en: "Japanese jazz fusion and bossa nova, upright walking bass, brushed snare drums, sophisticated acoustic piano" }
+      ];
+
+      const ARTIST_PRESETS = [
+        {
+          id: "southern",
+          label: "サザンオールスターズ風",
+          sub: "湘南ビーチロック＆情熱歌謡",
+          genreId: "rock",
+          en: "Shonan beach rock and nostalgic kayokyoku pop fusion, lively brass horn section, energetic acoustic guitar strumming, warm seaside summer groove",
+          suggestedDeliveries: ["husky", "emotional", "vibrato"]
+        },
+        {
+          id: "aimyon",
+          label: "あいみょん風",
+          sub: "等身大アコギ・フォークロック",
+          genreId: "rock",
+          en: "earthy acoustic guitar-driven Japanese folk-rock, 90s J-rock warmth, steady mid-tempo live band drums and bass, earnest storytelling",
+          suggestedDeliveries: ["emotional", "husky"]
+        },
+        {
+          id: "misia",
+          label: "MISIA風",
+          sub: "圧倒的ソウル・ディーババラード",
+          genreId: "ballad",
+          en: "lush gospel-infused Japanese R&B ballad, sweeping orchestral strings, grand piano, powerhouse soul diva arrangement",
+          suggestedDeliveries: ["powerful", "falsetto", "vibrato", "emotional"]
+        },
+        {
+          id: "utada",
+          label: "宇多田ヒカル風",
+          sub: "切ないR&B・2ステップ電子ポップ",
+          genreId: "rnb",
+          en: "melancholic minor-key Japanese R&B and alternative electronic pop, syncopated 2-step garage beat, warm Rhodes electric piano",
+          suggestedDeliveries: ["whisper", "emotional", "falsetto"]
+        },
+        {
+          id: "yonezu",
+          label: "米津玄師風",
+          sub: "緻密アートロック・ダークポップス",
+          genreId: "rock",
+          en: "intricate modern J-rock and art-pop arrangement, punchy slap bassline, angular distorted guitars, dramatic dynamic shifts",
+          suggestedDeliveries: ["emotional", "falsetto", "edge"]
+        },
+        {
+          id: "cute_idol",
+          label: "めっちゃ可愛い声のアイドル風",
+          sub: "甘く弾ける王道キュートポップス",
+          genreId: "idol",
+          en: "sparkling idol pop synths, upbeat energetic beat, bright bell arpeggios, bubbly kawaii pop arrangement",
+          suggestedDeliveries: ["super_cute", "clear"]
+        },
+        {
+          id: "yoasobi",
+          label: "YOASOBI風",
+          sub: "高速ピアノ疾走・物語エレクトロ",
+          genreId: "vocaloid",
+          en: "high-speed piano-driven electronic J-pop, intricate synth arpeggios, punchy dance-rock rhythm, vibrant nocturnal storytelling",
+          suggestedDeliveries: ["clear", "emotional"]
+        },
+        {
+          id: "ado",
+          label: "Ado風",
+          sub: "爆発的ダークロック＆超絶シャウト",
+          genreId: "rock",
+          en: "explosive dark J-rock, aggressive distorted guitars, theatrical dynamic shifts, intense high-energy band arrangement",
+          suggestedDeliveries: ["powerful", "edge", "vibrato"]
+        },
+        {
+          id: "kinggnu",
+          label: "King Gnu風",
+          sub: "ミクスチャーロック×ジャズファンク",
+          genreId: "rock",
+          en: "alternative mixture rock, funky syncopated groove, jazz-inflected chords, gritty bass and soaring melodic hooks",
+          suggestedDeliveries: ["falsetto", "husky", "emotional"]
+        },
+        {
+          id: "ringo",
+          label: "椎名林檎風",
+          sub: "劇的ジャズロック・キャバレー管楽器",
+          genreId: "jazz",
+          en: "theatrical Japanese jazz-rock fusion, cabaret brass section, edgy syncopated rhythm, dramatic piano and upright bass",
+          suggestedDeliveries: ["edge", "vibrato", "whisper"]
+        },
+        {
+          id: "uta_oneesan",
+          label: "童謡のお姉さん風",
+          sub: "優しく明るいピアノ＆木琴キッズソング",
+          genreId: "nursery",
+          en: "warm gentle Japanese children's song, bright acoustic piano and wooden xylophone, cheerful friendly sing-along arrangement",
+          suggestedDeliveries: ["clear", "super_cute"]
+        }
+      ];
+
+      const CHORD_PROGRESSIONS = [
+        { id: "auto", label: "おまかせ", sub: "ジャンル標準コード", en: "" },
+        { id: "canon", label: "✨ カノン進行", sub: "感動的・エモい王道展開", en: "Canon chord progression (I-V-VIm-IIIm-IV-I-IV-V), uplifting emotional harmonic movement" },
+        { id: "royal", label: "👑 王道進行", sub: "J-POP・アニソン定番", en: "Japanese royal road chord progression (IV-V-IIIm-VIm), nostalgic soaring melody" },
+        { id: "komuro", label: "⚡ 小室進行", sub: "疾走感・ダンス系", en: "Komuro chord progression (VIm-IV-V-I), driving energetic dance momentum" },
+        { id: "marusa", label: "🍸 丸サ進行", sub: "おしゃれ・シティポップ", en: "Just the Two of Us chord progression (IVM7-III7-VIm7-Im7), stylish neo-soul jazz chords" },
+        { id: "punk", label: "🎸 洋楽パンク進行", sub: "爽快ストレートロック", en: "anthemic pop-punk chord progression (I-V-VIm-IV), bright energetic band drive" }
+      ];
+
+      const TEMPOS = [
+        { id: "slow", label: "🐢 ゆったり", bpm: "75 BPM", en: "slow tempo, 75 BPM, relaxed emotional pacing" },
+        { id: "medium", label: "🚶 ミディアム", bpm: "105 BPM", en: "mid-tempo, 105 BPM, comfortable steady groove" },
+        { id: "upbeat", label: "🏃 アップテンポ", bpm: "132 BPM", en: "upbeat tempo, 132 BPM, energetic driving rhythm" },
+        { id: "fast", label: "⚡ 超高速", bpm: "175 BPM", en: "high-speed fast tempo, 175 BPM, rapid thrilling pace" }
+      ];
+
+      const GENDERS = [
+        { id: "female", icon: "👩", label: "女性ボーカル", en: "Japanese female vocal" },
+        { id: "male", icon: "👨", label: "男性ボーカル", en: "Japanese male vocal" },
+        { id: "youth", icon: "🧒", label: "少年・少女ボイス", en: "youthful Japanese boy or girl vocal" },
+        { id: "child", icon: "🧸", label: "子供ボイス", en: "cute Japanese child vocal" },
+        { id: "androgynous", icon: "✨", label: "中性ボイス", en: "androgynous clear Japanese vocal" },
+        { id: "vocaloid", icon: "🤖", label: "ボカロ・合成音声風", en: "synthesized Japanese Vocaloid-style vocal" },
+        { id: "instrumental", icon: "🎹", label: "歌なし・インスト", en: "instrumental only, no vocals" }
+      ];
+
+      const FORMATIONS = [
+        { id: "solo", icon: "1️⃣", label: "ソロ（1人）", en: "solo lead vocal" },
+        { id: "duet", icon: "2️⃣", label: "デュエット（2人）", en: "dual duet vocal harmonies" },
+        { id: "group", icon: "👯", label: "グループ・ユニゾン", en: "idol/band group unison vocals" },
+        { id: "choir", icon: "🎶", label: "クワイア・大合唱", en: "full choir ensemble vocals" }
+      ];
+
+      const DELIVERIES = [
+        {
+          id: "super_cute",
+          icon: "🎀",
+          label: "めっちゃ可愛い・甘め",
+          en: "Youthful female light-register vocal, sweet bright bubbly tone, expressive phrasing, charming inflections, cute playful giggles, dynamic emotional delivery"
+        },
+        { id: "clear", icon: "✨", label: "透明感・クリア", en: "crystal clear, pure airy vocal tone" },
+        { id: "powerful", icon: "🔥", label: "パワフル・張り上げ", en: "powerful belting, high-energy vocal projection" },
+        { id: "husky", icon: "🎷", label: "ハスキー・しゃがれ声", en: "raspy, husky, soulful vocal grit" },
+        { id: "whisper", icon: "🌬️", label: "ウィスパー・ささやき", en: "breathy, intimate whisper vocal delivery" },
+        { id: "emotional", icon: "😢", label: "切ない・エモい", en: "emotional, heartfelt, aching phrasing" },
+        { id: "falsetto", icon: "🕊️", label: "ファルセット・裏声多用", en: "soaring falsetto, delicate head voice transitions" },
+        { id: "vibrato", icon: "〰️", label: "ビブラート・伸びやか", en: "rich vibrato, sustained resonant notes" },
+        { id: "edge", icon: "⚡", label: "エッジボイス・がなり", en: "vocal fry, aggressive rasp and emotional growl" },
+        { id: "rap", icon: "🎤", label: "高速ラップ・早口", en: "fast rhythmic Japanese rap flow, sharp articulation" },
+        { id: "spoken", icon: "💬", label: "語り・セリフ調", en: "spoken word interjections, dramatic narration" },
+        { id: "kobushi", icon: "🏮", label: "こぶし・演歌調", en: "traditional Japanese kobushi melisma" },
+        { id: "autotune", icon: "🤖", label: "ケロケロ・オートチューン", en: "heavy autotune, vocoder pop vocal effect" }
+      ];
+
+      const CHORUS_MODES = [
+        {
+          id: "none",
+          icon: "🎙️",
+          label: "コーラスなし（メインボーカルのみ）",
+          desc: "ハモリや合いの手を入れず、主旋律のボーカルだけでシンプルに聴かせます。",
+          en: "clean solo lead vocal without backing choir"
+        },
+        {
+          id: "chorus_only",
+          icon: "✨",
+          label: "サビだけコーラスを入れる（おすすめ！）",
+          desc: "Aメロ・Bメロはソロで聴かせ、サビに入った瞬間に美しいハモリが広がります。",
+          en: "lush backing vocals and harmonies entering exclusively in the chorus"
+        },
+        {
+          id: "whole_song",
+          icon: "🎶",
+          label: "全体を通してコーラスを入れる",
+          desc: "曲全体を通して厚みのあるコーラスやオクターブハモリを重ねます。",
+          en: "rich layered backing vocals and harmonies throughout the entire song"
+        },
+        {
+          id: "call_response",
+          icon: "📣",
+          label: "合いの手・コール＆レスポンスを入れる",
+          desc: "「ハイ！」「フワフワ！」のような掛け声や合いの手を盛り込みます。",
+          en: "energetic call-and-response backing chants and crowd shouts"
+        },
+        {
+          id: "final_epic",
+          icon: "👑",
+          label: "ラスサビだけ壮大な大合唱を追加",
+          desc: "最後のサビで一気にクワイア（大合唱）が爆発するドラマチックな展開にします。",
+          en: "dramatic soaring choir harmonies exploding in the final chorus"
+        }
+      ];
+
+      // =========================================================
+      // 2. アプリ状態
+      // =========================================================
+      const state = {
+        genreId: "jpop",
+        artistId: null,
+        chordId: "canon",
+        tempoId: "upbeat",
+        genderId: "female",
+        formationId: "solo",
+        deliveries: new Set(["clear", "emotional"]),
+        chorusMode: "chorus_only",
+        activeTab: "suno"
+      };
+
+      // =========================================================
+      // 3. トースト通知
+      // =========================================================
+      function showToast(msg) {
+        const area = document.getElementById("toast-area");
+        if (!area) return;
+        const el = document.createElement("div");
+        el.className = "bg-emerald-950/95 border border-emerald-500 text-emerald-100 px-4 py-3 rounded-xl text-xs font-bold shadow-2xl transition-opacity duration-300";
+        el.textContent = msg;
+        area.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = "0";
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 300);
+        }, 2400);
+      }
+
+      // =========================================================
+      // 4. UIレンダリング関数群
+      // =========================================================
+      function renderGenres() {
+        const grid = document.getElementById("genre-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        GENRES.forEach(function (g) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-tile flex items-center gap-2" + (state.genreId === g.id ? " active" : "");
+          btn.innerHTML = '<span class="text-base">' + g.icon + '</span><span class="text-xs font-bold truncate">' + g.label + "</span>";
+          btn.onclick = function () {
+            state.genreId = g.id;
+            renderGenres();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderArtists() {
+        const grid = document.getElementById("artist-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        ARTIST_PRESETS.forEach(function (a) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "artist-tile" + (state.artistId === a.id ? " active" : "");
+          btn.innerHTML =
+            '<div class="text-xs font-extrabold text-white">' + a.label + "</div>" +
+            '<div class="text-[10.5px] text-slate-400 mt-0.5 truncate">' + a.sub + "</div>";
+          btn.onclick = function () {
+            if (state.artistId === a.id) {
+              state.artistId = null;
+            } else {
+              state.artistId = a.id;
+              if (a.genreId) state.genreId = a.genreId;
+              if (Array.isArray(a.suggestedDeliveries)) {
+                state.deliveries = new Set(a.suggestedDeliveries);
+              }
+              if (a.id === "cute_idol" || a.id === "uta_oneesan") {
+                state.genderId = "female";
+              }
+            }
+            renderAllSelectors();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderChords() {
+        const grid = document.getElementById("chord-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        CHORD_PROGRESSIONS.forEach(function (c) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-tile" + (state.chordId === c.id ? " active" : "");
+          btn.innerHTML =
+            '<div class="text-xs font-extrabold">' + c.label + "</div>" +
+            '<div class="text-[10.5px] text-slate-400 mt-0.5">' + c.sub + "</div>";
+          btn.onclick = function () {
+            state.chordId = c.id;
+            renderChords();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderTempos() {
+        const grid = document.getElementById("tempo-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        TEMPOS.forEach(function (t) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-tile" + (state.tempoId === t.id ? " active" : "");
+          btn.innerHTML =
+            '<div class="text-xs font-extrabold">' + t.label + "</div>" +
+            '<div class="text-[10.5px] font-mono text-indigo-300 mt-0.5">' + t.bpm + "</div>";
+          btn.onclick = function () {
+            state.tempoId = t.id;
+            renderTempos();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderGenders() {
+        const grid = document.getElementById("gender-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        GENDERS.forEach(function (g) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-tile flex items-center gap-2" + (state.genderId === g.id ? " active" : "");
+          btn.innerHTML = '<span class="text-base">' + g.icon + '</span><span class="text-xs font-bold leading-tight">' + g.label + "</span>";
+          btn.onclick = function () {
+            state.genderId = g.id;
+            const formWrap = document.getElementById("formation-wrapper");
+            if (formWrap) {
+              formWrap.style.opacity = g.id === "instrumental" ? "0.45" : "1";
+            }
+            renderGenders();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderFormations() {
+        const grid = document.getElementById("formation-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        FORMATIONS.forEach(function (f) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-tile flex items-center gap-2" + (state.formationId === f.id ? " active" : "");
+          btn.innerHTML = '<span class="text-base">' + f.icon + '</span><span class="text-xs font-bold leading-tight">' + f.label + "</span>";
+          btn.onclick = function () {
+            state.formationId = f.id;
+            renderFormations();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderDeliveries() {
+        const wrap = document.getElementById("delivery-chips-wrap");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        DELIVERIES.forEach(function (d) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "delivery-chip" + (state.deliveries.has(d.id) ? " active" : "");
+          btn.innerHTML = "<span>" + d.icon + "</span><span>" + d.label + "</span>";
+          btn.onclick = function () {
+            if (state.deliveries.has(d.id)) {
+              state.deliveries.delete(d.id);
+            } else {
+              state.deliveries.add(d.id);
+            }
+            renderDeliveries();
+            window.updateAllOutputs();
+          };
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderChorusOptions() {
+        const list = document.getElementById("chorus-options-list");
+        if (!list) return;
+        list.innerHTML = "";
+        CHORUS_MODES.forEach(function (cm) {
+          const card = document.createElement("div");
+          const isSelected = state.chorusMode === cm.id;
+          card.className = "chorus-card" + (isSelected ? " active" : "");
+          card.innerHTML =
+            '<div class="mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ' +
+            (isSelected ? "border-emerald-400 bg-emerald-400" : "border-slate-500") +
+            '">' +
+            (isSelected ? '<div class="w-1.5 h-1.5 rounded-full bg-slate-950"></div>' : "") +
+            "</div>" +
+            '<div class="min-w-0">' +
+            '<div class="text-xs font-extrabold text-white flex items-center gap-1.5">' +
+            "<span>" + cm.icon + "</span><span>" + cm.label + "</span>" +
+            "</div>" +
+            '<div class="text-[11px] text-slate-400 mt-0.5">' + cm.desc + "</div>" +
+            "</div>";
+          card.onclick = function () {
+            state.chorusMode = cm.id;
+            renderChorusOptions();
+            window.updateAllOutputs();
+          };
+          list.appendChild(card);
+        });
+      }
+
+      function renderAllSelectors() {
+        renderGenres();
+        renderArtists();
+        renderChords();
+        renderTempos();
+        renderGenders();
+        renderFormations();
+        renderDeliveries();
+        renderChorusOptions();
+      }
+
+      // =========================================================
+      // 5. 英語プロンプト ＆ 歌詞メタタグ自動合成エンジン
+      // =========================================================
+      function formatLyricsWithTags(rawLyrics) {
+        const text = (rawLyrics || "").trim();
+        if (!text) return "";
+
+        const isModulated = document.getElementById("chk-modulation")?.checked;
+        const cMode = state.chorusMode;
+        const lines = text.split(/\r?\n/);
+
+        const transformed = lines.map(function (line) {
+          const trimmed = line.trim();
+          if (!trimmed) return "";
+
+          // 日本語セクション見出しを英語メタタグ＋コーラス指示へ変換
+          if (/^[\[【(]?(イントロ|Intro)[\]】)]?$/i.test(trimmed)) {
+            return "[Intro]";
+          }
+          if (/^[\[【(]?(Aメロ|1番|Verse\s*1?)[\]】)]?$/i.test(trimmed)) {
+            return cMode === "whole_song"
+              ? "[Verse 1 - With Backing Harmonies]"
+              : "[Verse 1]";
+          }
+          if (/^[\[【(]?(2番|Verse\s*2)[\]】)]?$/i.test(trimmed)) {
+            return cMode === "whole_song"
+              ? "[Verse 2 - With Backing Harmonies]"
+              : "[Verse 2]";
+          }
+          if (/^[\[【(]?(Bメロ|Pre-?Chorus)[\]】)]?$/i.test(trimmed)) {
+            return cMode === "whole_song"
+              ? "[Pre-Chorus - Building Tension & Harmonies]"
+              : "[Pre-Chorus - Building Tension]";
+          }
+          if (/^[\[【(]?(Cメロ|ブリッジ|Bridge)[\]】)]?$/i.test(trimmed)) {
+            return "[Bridge - Dynamic Shift]";
+          }
+          if (/^[\[【(]?(サビ|Chorus)[\]】)]?$/i.test(trimmed)) {
+            if (cMode === "chorus_only" || cMode === "whole_song") {
+              return "[Chorus - Lush Backing Harmonies]";
+            }
+            if (cMode === "call_response") {
+              return "[Chorus - Call and Response / Backing Chants]";
+            }
+            return "[Chorus]";
+          }
+          if (/^[\[【(]?(ラスサビ|大サビ|Final\s*Chorus)[\]】)]?$/i.test(trimmed)) {
+            const tags = ["Final Chorus"];
+            if (isModulated) tags.push("Key Change Up");
+            if (cMode === "final_epic") tags.push("Epic Choir Harmonies");
+            else if (cMode === "chorus_only" || cMode === "whole_song") tags.push("Lush Backing Harmonies");
+            else if (cMode === "call_response") tags.push("Call and Response Chants");
+            return "[" + tags.join(" - ") + "]";
+          }
+          if (/^[\[【(]?(コール|合いの手|Chant)[\]】)]?$/i.test(trimmed)) {
+            return "[Call and Response / Backing Chants]";
+          }
+          if (/^[\[【(]?(アウトロ|Outro)[\]】)]?$/i.test(trimmed)) {
+            return "[Outro]";
+          }
+
+          return line;
+        });
+
+        return transformed.join("\n");
+      }
+
+      function buildEnglishComponents() {
+        const genreObj = GENRES.find(function (g) { return g.id === state.genreId; }) || GENRES[0];
+        const artistObj = ARTIST_PRESETS.find(function (a) { return a.id === state.artistId; });
+        const chordObj = CHORD_PROGRESSIONS.find(function (c) { return c.id === state.chordId; });
+        const tempoObj = TEMPOS.find(function (t) { return t.id === state.tempoId; }) || TEMPOS[2];
+        const genderObj = GENDERS.find(function (g) { return g.id === state.genderId; }) || GENDERS[0];
+        const formationObj = FORMATIONS.find(function (f) { return f.id === state.formationId; }) || FORMATIONS[0];
+        const chorusObj = CHORUS_MODES.find(function (cm) { return cm.id === state.chorusMode; }) || CHORUS_MODES[1];
+        const isModulated = document.getElementById("chk-modulation")?.checked;
+
+        const styleParts = [];
+        styleParts.push(genreObj.en);
+
+        if (artistObj && artistObj.en) {
+          styleParts.push(artistObj.en);
+        }
+
+        if (chordObj && chordObj.en) {
+          styleParts.push(chordObj.en);
+        }
+
+        if (isModulated) {
+          styleParts.push("dramatic key change modulation up in the final chorus");
+        }
+
+        styleParts.push(tempoObj.en);
+
+        if (genderObj.id === "instrumental") {
+          styleParts.push("instrumental only, no vocals");
+        } else {
+          styleParts.push(genderObj.en);
+          styleParts.push(formationObj.en);
+
+          DELIVERIES.forEach(function (d) {
+            if (state.deliveries.has(d.id)) {
+              styleParts.push(d.en);
+            }
+          });
+
+          if (chorusObj && chorusObj.en) {
+            styleParts.push(chorusObj.en);
+          }
+
+          styleParts.push("Japanese lyrics");
+        }
+
+        styleParts.push("high-fidelity studio mix");
+
+        const stylePrompt = styleParts.join(", ");
+        const title = (document.getElementById("input-title")?.value || "").trim();
+        const rawLyrics = document.getElementById("input-lyrics")?.value || "";
+        const taggedLyrics = formatLyricsWithTags(rawLyrics);
+
+        return {
+          stylePrompt: stylePrompt,
+          title: title,
+          taggedLyrics: taggedLyrics,
+          genreObj: genreObj,
+          artistObj: artistObj,
+          chordObj: chordObj,
+          tempoObj: tempoObj,
+          genderObj: genderObj,
+          formationObj: formationObj,
+          chorusObj: chorusObj,
+          isModulated: isModulated
+        };
+      }
+
+      window.updateAllOutputs = function () {
+        const comp = buildEnglishComponents();
+
+        // 1. Suno AI 用
+        const sunoStyleEl = document.getElementById("out-suno-style");
+        const sunoCharEl = document.getElementById("suno-char-count");
+        const sunoLyricsEl = document.getElementById("out-suno-lyrics");
+
+        if (sunoStyleEl) {
+          sunoStyleEl.value = comp.stylePrompt;
+        }
+        if (sunoCharEl) {
+          const len = comp.stylePrompt.length;
+          sunoCharEl.textContent = len + " / 1000 chars";
+          sunoCharEl.className = len > 950 ? "text-[11px] font-mono text-rose-400 font-bold" : "text-[11px] font-mono text-slate-400";
+        }
+
+        const sunoLyricsLines = [];
+        if (comp.title) {
+          sunoLyricsLines.push("// Title: " + comp.title);
+        }
+        if (comp.genderObj.id === "instrumental") {
+          sunoLyricsLines.push("[Instrumental]");
+        } else {
+          const vocalAnchor = [comp.genderObj.en, comp.formationObj.en];
+          if (comp.chorusObj.id !== "none") vocalAnchor.push(comp.chorusObj.en);
+          sunoLyricsLines.push("[Vocal Direction: " + vocalAnchor.join(", ") + "]");
+          if (comp.taggedLyrics) {
+            sunoLyricsLines.push("");
+            sunoLyricsLines.push(comp.taggedLyrics);
+          } else {
+            sunoLyricsLines.push("");
+            sunoLyricsLines.push("[Verse 1]");
+            sunoLyricsLines.push("(ここに日本語の歌詞を入力すると、自動でセクションタグが付与されます)");
+          }
+        }
+        if (sunoLyricsEl) {
+          sunoLyricsEl.value = sunoLyricsLines.join("\n");
+        }
+
+        // 2. Google Lyria 用
+        const lyriaEl = document.getElementById("out-lyria");
+        if (lyriaEl) {
+          const lyriaBlocks = [];
+          if (comp.title) {
+            lyriaBlocks.push("Song Title: " + comp.title);
+          }
+          lyriaBlocks.push("Style & Arrangement: " + comp.stylePrompt + ".");
+          if (comp.genderObj.id !== "instrumental" && comp.taggedLyrics) {
+            lyriaBlocks.push("");
+            lyriaBlocks.push("Lyrics:");
+            lyriaBlocks.push(comp.taggedLyrics);
+          }
+          lyriaEl.value = lyriaBlocks.join("\n");
+        }
+
+        // 3. 汎用英語プロンプト (Udio / General)
+        const generalEl = document.getElementById("out-general");
+        if (generalEl) {
+          const narrative = [];
+          narrative.push(
+            "Create a " + comp.tempoObj.en + " track in the style of " + comp.genreObj.en +
+            (comp.artistObj ? ", featuring " + comp.artistObj.en : "") + "."
+          );
+          if (comp.chordObj && comp.chordObj.en) {
+            narrative.push("Harmonic structure: " + comp.chordObj.en + (comp.isModulated ? ", with a dramatic key change modulation up in the final chorus." : "."));
+          } else if (comp.isModulated) {
+            narrative.push("Includes a dramatic key change modulation up in the final chorus.");
+          }
+
+          if (comp.genderObj.id === "instrumental") {
+            narrative.push("Pure instrumental track with no vocals.");
+          } else {
+            const delivList = [];
+            DELIVERIES.forEach(function (d) {
+              if (state.deliveries.has(d.id)) delivList.push(d.en);
+            });
+            narrative.push(
+              "Vocals: " + comp.genderObj.en + " (" + comp.formationObj.en + ") singing in Japanese" +
+              (delivList.length > 0 ? ", characterized by " + delivList.join(", ") : "") + "."
+            );
+            narrative.push("Chorus & Backing Arrangement: " + comp.chorusObj.en + ".");
+          }
+
+          narrative.push("");
+          narrative.push("Tags: " + comp.stylePrompt);
+
+          if (comp.genderObj.id !== "instrumental" && comp.taggedLyrics) {
+            narrative.push("");
+            narrative.push("--- Lyrics ---");
+            narrative.push(comp.taggedLyrics);
+          }
+          generalEl.value = narrative.join("\n");
+        }
+      };
+
+      // =========================================================
+      // 6. アクションハンドラ
+      // =========================================================
+      window.switchOutputTab = function (tabName) {
+        state.activeTab = tabName;
+        const tabs = ["suno", "lyria", "general"];
+        tabs.forEach(function (t) {
+          const btn = document.getElementById("tab-" + t);
+          const panel = document.getElementById("panel-" + t);
+          if (!btn || !panel) return;
+          if (t === tabName) {
+            btn.className = "py-2 px-2 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow transition text-center";
+            panel.classList.remove("hidden");
+          } else {
+            btn.className = "py-2 px-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white transition text-center";
+            panel.classList.add("hidden");
+          }
+        });
+      };
+
+      window.copyFromTextarea = async function (textareaId, label) {
+        const el = document.getElementById(textareaId);
+        if (!el) return;
+        const text = el.value;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("📋 " + label + " をコピーしました！");
+        } catch (e) {
+          el.select();
+          document.execCommand("copy");
+          showToast("📋 " + label + " をコピーしました！");
+        }
+      };
+
+      window.insertSampleLyrics = function () {
+        document.getElementById("input-title").value = "夏空のメロディ";
+        document.getElementById("input-lyrics").value =
+          "[Aメロ]\n" +
+          "改札を抜けた夕暮れに 君の背中を探していた\n" +
+          "白い入道雲が揺れる空に まだ言えない言葉を浮かべて\n\n" +
+          "[Bメロ]\n" +
+          "あと一歩だけ踏み出せたなら 景色は変わるのかな\n\n" +
+          "[サビ]\n" +
+          "夏空のメロディ どこまでも響け 風を切って\n" +
+          "不器用なままでもいい 君と笑える明日へ駆け出そう\n\n" +
+          "[ラスサビ]\n" +
+          "何度でも名前を呼ぶよ 光あふれるこの場所で！";
+        window.updateAllOutputs();
+        showToast("📝 サンプル歌詞を入力しました！");
+      };
+
+      window.clearLyrics = function () {
+        document.getElementById("input-lyrics").value = "";
+        window.updateAllOutputs();
+      };
+
+      window.clearArtistPreset = function () {
+        state.artistId = null;
+        renderArtists();
+        window.updateAllOutputs();
+      };
+
+      window.clearDeliveries = function () {
+        state.deliveries.clear();
+        renderDeliveries();
+        window.updateAllOutputs();
+      };
+
+      window.randomizeAll = function () {
+        const randGenre = GENRES[Math.floor(Math.random() * GENRES.length)];
+        const randArtist = Math.random() > 0.35 ? ARTIST_PRESETS[Math.floor(Math.random() * ARTIST_PRESETS.length)] : null;
+        const randChord = CHORD_PROGRESSIONS[Math.floor(Math.random() * CHORD_PROGRESSIONS.length)];
+        const randTempo = TEMPOS[Math.floor(Math.random() * TEMPOS.length)];
+        const randGender = GENDERS.filter(function (g) { return g.id !== "instrumental"; })[Math.floor(Math.random() * 6)];
+        const randForm = FORMATIONS[Math.floor(Math.random() * FORMATIONS.length)];
+        const randChorus = CHORUS_MODES[Math.floor(Math.random() * CHORUS_MODES.length)];
+
+        state.genreId = randArtist ? randArtist.genreId : randGenre.id;
+        state.artistId = randArtist ? randArtist.id : null;
+        state.chordId = randChord.id;
+        state.tempoId = randTempo.id;
+        state.genderId = randGender.id;
+        state.formationId = randForm.id;
+        state.chorusMode = randChorus.id;
+
+        state.deliveries.clear();
+        const d1 = DELIVERIES[Math.floor(Math.random() * DELIVERIES.length)];
+        const d2 = DELIVERIES[Math.floor(Math.random() * DELIVERIES.length)];
+        state.deliveries.add(d1.id);
+        state.deliveries.add(d2.id);
+
+        document.getElementById("chk-modulation").checked = Math.random() > 0.5;
+
+        renderAllSelectors();
+        window.updateAllOutputs();
+        showToast("🎲 ランダムな組み合わせを生成しました！");
+      };
+
+      window.resetAll = function () {
+        document.getElementById("input-title").value = "";
+        document.getElementById("input-lyrics").value = "";
+        document.getElementById("chk-modulation").checked = false;
+        state.genreId = "jpop";
+        state.artistId = null;
+        state.chordId = "canon";
+        state.tempoId = "upbeat";
+        state.genderId = "female";
+        state.formationId = "solo";
+        state.deliveries = new Set(["clear", "emotional"]);
+        state.chorusMode = "chorus_only";
+
+        renderAllSelectors();
+        window.updateAllOutputs();
+        showToast("🔄 初期状態にリセットしました");
+      };
+
+      // =========================================================
+      // 7. 初期化
+      // =========================================================
+      function init() {
+        renderAllSelectors();
+        window.switchOutputTab("suno");
+        window.updateAllOutputs();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
