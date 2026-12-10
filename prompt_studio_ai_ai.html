@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Studio AI | 音楽生成AI用・直感英語プロンプト＆高精度ひらがな変換スタジオ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js"></script>
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-panel: #0f1626;
+      --bg-card: #151f34;
+      --bg-input: #0a101d;
+      --border-color: #24314d;
+      --accent: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-main);
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 11, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .studio-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .studio-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .studio-input:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .select-tile {
+      background: var(--bg-card);
+      border: 1.5px solid #263452;
+      color: #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .select-tile:hover {
+      border-color: #6366f1;
+      background: #1a2742;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .select-tile.active {
+      background: rgba(99, 102, 241, 0.25);
+      border-color: #818cf8;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.25), 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+
+    .artist-tile {
+      background: linear-gradient(145deg, #151f34, #111829);
+      border: 1.5px solid #293859;
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: left;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .artist-tile:hover {
+      border-color: #ec4899;
+      background: #1b2640;
+      transform: translateY(-1px);
+    }
+
+    .artist-tile.active {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.24), rgba(99, 102, 241, 0.26));
+      border-color: #f472b6;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.25);
+    }
+
+    .delivery-chip {
+      background: #151f34;
+      border: 1.5px solid #2a3958;
+      color: #cbd5e1;
+      border-radius: 9999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .delivery-chip:hover {
+      border-color: #38bdf8;
+      color: #ffffff;
+      background: #1b2842;
+    }
+
+    .delivery-chip.active {
+      background: rgba(14, 165, 233, 0.25);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    }
+
+    .chorus-card {
+      background: #151f34;
+      border: 1.5px solid #273654;
+      border-radius: 14px;
+      padding: 12px 14px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .chorus-card:hover {
+      border-color: #10b981;
+      background: #19263e;
+    }
+
+    .chorus-card.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #34d399;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.2);
+    }
+
+    .step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .token-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid #2c3c5e;
+      background: #131c30;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+
+    .token-chip:hover {
+      border-color: #818cf8;
+      background: #1c2947;
+      transform: translateY(-1px);
+    }
+
+    .token-chip.is-kanji {
+      border-color: rgba(129, 140, 248, 0.55);
+      background: rgba(99, 102, 241, 0.16);
+    }
+
+    .token-chip.selected {
+      border-color: #f472b6 !important;
+      background: rgba(236, 72, 153, 0.25) !important;
+      box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.3);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #253352;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ========================================================= -->
+  <!-- ヘッダー                                                  -->
+  <!-- ========================================================= -->
+  <header class="px-4 py-3 md:px-6">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-pink-500 to-amber-500 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-indigo-500/30">
+          🎛️
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">Prompt Studio AI</h1>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+              形態素解析エンジン搭載
+            </span>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-500/40">
+              Suno / Lyria / Udio 対応
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">上から順に選ぶだけで、音楽生成AI用の英語プロンプト＆高精度ひらがな歌詞を自動作成</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="window.randomizeAll()"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-md shadow-indigo-600/25 flex items-center gap-1.5 transition active:scale-95"
+        >
+          <span>🎲</span>
+          <span>おまかせランダム設定</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="window.resetAll()"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition active:scale-95"
+        >
+          <span>🔄</span>
+          <span>リセット</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- メイン2カラムレイアウト                                   -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- ======================================================= -->
+    <!-- 左カラム：STEP 1 〜 STEP 5 設定ビルダー                 -->
+    <!-- ======================================================= -->
+    <div class="lg:col-span-7 space-y-6">
+
+      <!-- ===================================================== -->
+      <!-- STEP 1: 曲のタイトル ＆ 歌詞入力 ＋ 高精度ひらがな変換 -->
+      <!-- ===================================================== -->
+      <section class="studio-panel p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="step-badge bg-indigo-600 text-white">1</span>
+            <div>
+              <h2 class="text-base font-extrabold text-white">曲のタイトル ＆ 歌詞を入力</h2>
+              <p class="text-xs text-slate-400">文脈解析（kuromoji.js）＋歌詞専用辞書でAIの読み間違いを徹底防止</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="window.insertSampleLyrics()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-500/40 transition flex items-center gap-1.5"
+          >
+            <span>📝</span>
+            <span>サンプル歌詞を入れる</span>
+          </button>
+        </div>
+
+        <!-- 曲のタイトル -->
+        <div class="space-y-1.5">
+          <label for="input-title" class="block text-xs font-bold text-slate-200">🎵 曲のタイトル（Song Title）</label>
+          <input
+            type="text"
+            id="input-title"
+            oninput="window.updateAllOutputs()"
+            class="studio-input font-semibold"
+            placeholder="例：夏空のメロディ、真夜中のドライブ..."
+          />
+        </div>
+
+        <!-- 誤読防止・高精度ひらがな変換ツールバー -->
+        <div class="bg-slate-900/95 border border-indigo-500/40 rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">
+              <span>🔤 誤読防止・高精度ひらがな変換ツールバー</span>
+            </span>
+            <span id="kuromoji-status-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35">
+              📚 高精度解析辞書: 読込中...
+            </span>
+          </div>
+
+          <!-- 助詞発音変換オプション -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-200 font-semibold cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="chk-particle-pronunciation"
+                checked
+                class="w-4 h-4 accent-indigo-500 rounded cursor-pointer"
+              />
+              <span>助詞の「は→わ」「へ→え」も発音通りに変換する（歌い間違い防止）</span>
+            </label>
+            <button
+              type="button"
+              onclick="window.openCustomDictModal()"
+              class="text-[11px] font-bold text-indigo-400 hover:text-indigo-300 underline"
+            >
+              📖 マイ読み辞書 (<span id="custom-dict-count">0</span>語)
+            </button>
+          </div>
+
+          <!-- 3つの変換アクションボタン -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button
+              type="button"
+              id="btn-convert-all"
+              onclick="window.runHiraganaConversion('all')"
+              class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-md shadow-indigo-600/25 flex items-center justify-center gap-1.5 transition active:scale-[0.99]"
+            >
+              <span>🔤</span>
+              <span>高精度ひらがな変換（全文）</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-convert-hard"
+              onclick="window.runHiraganaConversion('hard')"
+              class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white shadow-md shadow-amber-600/25 flex items-center justify-center gap-1.5 transition active:scale-[0.99]"
+            >
+              <span>🎯</span>
+              <span>誤読しやすい難読・熟語だけ変換</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-restore-kanji"
+              onclick="window.restoreOriginalKanji()"
+              disabled
+              class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 flex items-center justify-center gap-1.5 transition active:scale-[0.99]"
+            >
+              <span>↩️</span>
+              <span>元の漢字に戻す</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 歌詞入力エリア -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="input-lyrics" class="block text-xs font-bold text-slate-200">🎤 歌詞（[Aメロ] [Bメロ] [サビ] [ブリッジ] [ラスサビ] 等を自動認識）</label>
+            <div class="flex items-center gap-3">
+              <span id="lyrics-stats" class="text-[11px] font-mono text-slate-400">0文字 / 0行</span>
+              <button
+                type="button"
+                onclick="window.clearLyrics()"
+                class="text-[11px] text-slate-400 hover:text-rose-300 transition"
+              >
+                クリア
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="input-lyrics"
+            rows="7"
+            oninput="window.handleLyricsInput()"
+            class="studio-input leading-relaxed text-[15px]"
+            placeholder="[Aメロ]&#10;真夜中の交差点で 昨日の記憶を辿る&#10;&#10;[サビ]&#10;明日へ向かう風に乗って 涙を笑顔に変えていこう..."
+          ></textarea>
+
+          <!-- 未変換漢字チェッカー表示バー -->
+          <div id="kanji-checker-bar" class="hidden rounded-xl p-3 text-xs border transition-all"></div>
+        </div>
+
+        <!-- 単語ごとの読み確認 ＆ クリック修正インスペクター -->
+        <div id="reading-inspector-panel" class="hidden bg-slate-900/95 border border-indigo-500/35 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+            <div>
+              <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                <span>🔍 単語ごとの読み確認 ＆ ワンクリック修正パネル</span>
+              </h3>
+              <p class="text-[11px] text-slate-400">読み方を直したい単語カードをクリックすると、別読み候補への切替・マイ辞書記憶ができます</p>
+            </div>
+            <button
+              type="button"
+              onclick="document.getElementById('reading-inspector-panel').classList.add('hidden')"
+              class="text-xs text-slate-400 hover:text-white px-2 py-1"
+            >
+              閉じる ✕
+            </button>
+          </div>
+
+          <!-- トークンチップ一覧 -->
+          <div id="token-chips-container" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto p-1"></div>
+
+          <!-- 選択中単語のクイック修正バー -->
+          <div id="token-quick-fix-bar" class="hidden bg-slate-950 border border-pink-500/40 rounded-xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-white">
+                選択中の単語：<span id="qf-surface" class="text-pink-300 text-sm font-extrabold px-1.5"></span>
+                <span class="text-slate-400 text-[11px]">（現在の読み：<span id="qf-current" class="text-indigo-300 font-mono"></span>）</span>
+              </div>
+            </div>
+
+            <!-- 別読み候補ボタン -->
+            <div id="qf-candidates" class="flex flex-wrap items-center gap-1.5"></div>
+
+            <!-- 自由入力 ＆ 適用・マイ辞書記憶 -->
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                id="qf-custom-input"
+                class="studio-input text-xs py-2 flex-1 min-w-[160px]"
+                placeholder="好きなひらがな読みを入力（例：とわ、さだめ）"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();window.applyQuickFixReading(false);}"
+              />
+              <button
+                type="button"
+                onclick="window.applyQuickFixReading(false)"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shrink-0"
+              >
+                歌詞に反映
+              </button>
+              <button
+                type="button"
+                onclick="window.applyQuickFixReading(true)"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shrink-0"
+              >
+                💾 この読みをマイ辞書に記憶
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- STEP 2: どんな曲スタイルにする？                       -->
+      <!-- ===================================================== -->
+      <section class="studio-panel p-5 space-y-5">
+        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+          <span class="step-badge bg-pink-600 text-white">2</span>
+          <div>
+            <h2 class="text-base font-extrabold text-white">どんな曲スタイルにする？</h2>
+            <p class="text-xs text-slate-400">ジャンル・〇〇風プリセット・コード進行・メイン楽器・BPMを選択</p>
+          </div>
+        </div>
+
+        <!-- 2-A. 全18ジャンル選択 -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-200">🎸 基本ジャンル（全18種類）</label>
+          <div id="genre-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- 2-B. 「〇〇風」クイックプリセット（12種） -->
+        <div class="space-y-2 pt-2 border-t border-slate-800/80">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-xs font-bold text-pink-300">✨ 「〇〇風」アーティストイメージ・プリセット（著作権ブロック自動回避）</label>
+            <button
+              type="button"
+              onclick="window.clearArtistPreset()"
+              class="text-[11px] text-slate-400 hover:text-white underline"
+            >
+              指定解除
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            ※ 実在アーティスト名はプロンプトに直接入れず、声質・歌唱法・楽器編成の特徴を英語タグへ自動翻訳します
+          </p>
+          <div id="artist-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-1"></div>
+        </div>
+
+        <!-- 2-C. コード進行（カノン進行など）＆ ラスサビ転調 -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-800/80">
+          <label class="block text-xs font-bold text-indigo-300">🎹 コード進行（カノン進行・王道進行など）</label>
+          <div id="chord-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+
+          <label class="flex items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 rounded-xl p-3 cursor-pointer transition mt-2">
+            <div>
+              <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span>🚀</span>
+                <span>ラスサビで半音/全音上に転調する</span>
+              </div>
+              <div class="text-[11px] text-slate-400">最後のサビでキーが上がり、一気に感動的なクライマックスを作ります</div>
+            </div>
+            <input
+              type="checkbox"
+              id="chk-modulation"
+              onchange="window.updateAllOutputs()"
+              class="w-5 h-5 accent-indigo-500 cursor-pointer shrink-0"
+            />
+          </label>
+        </div>
+
+        <!-- 2-D. メイン楽器の追加指定 -->
+        <div class="space-y-2 pt-2 border-t border-slate-800/80">
+          <label class="block text-xs font-bold text-slate-200">🎻 強調したいメイン楽器（複数選択OK）</label>
+          <div id="instruments-grid" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- 2-E. テンポ選択 ＆ 任意BPM入力 -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-800/80">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-xs font-bold text-slate-200">⏱️ 曲のテンポ（速さ）＆ BPM指定</label>
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5">
+              <span class="text-xs font-bold text-indigo-300">BPM:</span>
+              <input
+                type="number"
+                id="input-bpm"
+                min="40"
+                max="260"
+                value="140"
+                oninput="window.updateAllOutputs()"
+                class="w-16 bg-transparent text-white font-mono font-extrabold text-sm outline-none text-right"
+              />
+            </div>
+          </div>
+          <div id="tempo-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- STEP 3: ボーカルの性別・人数を選ぶ                     -->
+      <!-- ===================================================== -->
+      <section class="studio-panel p-5 space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+          <span class="step-badge bg-amber-500 text-slate-950">3</span>
+          <div>
+            <h2 class="text-base font-extrabold text-white">ボーカルの性別・人数を選ぶ</h2>
+            <p class="text-xs text-slate-400">ソロ・デュエット・ツインボーカル・合唱・ボカロをワンタップ選択</p>
+          </div>
+        </div>
+
+        <div id="vocal-setup-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- STEP 4: ボーカルの歌い方・声質（14種・複数選択OK）     -->
+      <!-- ===================================================== -->
+      <section class="studio-panel p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="step-badge bg-sky-500 text-slate-950">4</span>
+            <div>
+              <h2 class="text-base font-extrabold text-white">ボーカルの歌い方・声質（複数選択OK）</h2>
+              <p class="text-xs text-slate-400">声質ニュアンスや歌唱テクニックを好きなだけ組み合わせられます</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="window.clearDeliveries()"
+            class="text-xs text-slate-400 hover:text-white underline"
+          >
+            すべて解除
+          </button>
+        </div>
+
+        <div id="delivery-chips-wrap" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- STEP 5: コーラス（ハモリ・合いの手）の入れ方           -->
+      <!-- ===================================================== -->
+      <section class="studio-panel p-5 space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+          <span class="step-badge bg-emerald-500 text-slate-950">5</span>
+          <div>
+            <h2 class="text-base font-extrabold text-white">コーラス（ハモリ・合いの手）の入れ方</h2>
+            <p class="text-xs text-slate-400">右側の歌詞メタタグ（[Chorus] [Backing Vocals] など）にも自動で反映されます</p>
+          </div>
+        </div>
+
+        <div id="chorus-options-list" class="space-y-2.5"></div>
+      </section>
+
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- 右カラム：リアルタイム英語プロンプト出力（追従パネル）  -->
+    <!-- ======================================================= -->
+    <aside class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+      <div class="studio-panel p-5 space-y-4 border-indigo-500/40">
+
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>⚡</span>
+            <span>リアルタイム英語プロンプト出力</span>
+          </h2>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            LIVE SYNC
+          </span>
+        </div>
+
+        <!-- 出力モード切替タブ -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+          <button
+            type="button"
+            id="tab-suno"
+            onclick="window.switchOutputTab('suno')"
+            class="py-2 px-2 rounded-lg text-xs font-extrabold transition text-center"
+          >
+            🎵 Suno AI 用
+          </button>
+          <button
+            type="button"
+            id="tab-lyria"
+            onclick="window.switchOutputTab('lyria')"
+            class="py-2 px-2 rounded-lg text-xs font-extrabold transition text-center"
+          >
+            🎼 Google Lyria 用
+          </button>
+          <button
+            type="button"
+            id="tab-general"
+            onclick="window.switchOutputTab('general')"
+            class="py-2 px-2 rounded-lg text-xs font-extrabold transition text-center"
+          >
+            🌐 汎用英語
+          </button>
+        </div>
+
+        <!-- =================================================== -->
+        <!-- タブ1：Suno AI 用 (Custom Mode)                     -->
+        <!-- =================================================== -->
+        <div id="panel-suno" class="space-y-4">
+          <div class="text-xs text-indigo-200 bg-indigo-950/60 border border-indigo-500/30 rounded-xl p-3 leading-relaxed">
+            <strong>Suno AI Custom Mode 最適フォーマット：</strong><br />
+            「Style of Music」欄と「Lyrics」欄の2つに分けてそのまま貼り付けられます。
+          </div>
+
+          <!-- Box A: Style of Music -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="out-suno-style" class="text-xs font-bold text-indigo-300">
+                ① Style of Music（スタイル欄にコピー）
+              </label>
+              <span id="suno-char-count" class="text-[11px] font-mono text-slate-400">0 / 1000 chars</span>
+            </div>
+            <textarea
+              id="out-suno-style"
+              rows="5"
+              readonly
+              class="studio-input font-mono text-xs text-indigo-100 leading-relaxed"
+            ></textarea>
+            <button
+              type="button"
+              onclick="window.copyFromTextarea('out-suno-style', 'Suno Style プロンプト')"
+              class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+            >
+              <span>📋</span>
+              <span>① Style of Music をコピーする</span>
+            </button>
+          </div>
+
+          <!-- Box B: Lyrics -->
+          <div class="space-y-1.5 pt-2 border-t border-slate-800">
+            <div class="flex items-center justify-between gap-2">
+              <label for="out-suno-lyrics" class="text-xs font-bold text-pink-300">
+                ② Lyrics（歌詞欄にコピー・メタタグ＆コーラス指示自動挿入済み）
+              </label>
+            </div>
+            <textarea
+              id="out-suno-lyrics"
+              rows="11"
+              readonly
+              class="studio-input font-mono text-xs text-slate-100 leading-relaxed"
+            ></textarea>
+            <button
+              type="button"
+              onclick="window.copyFromTextarea('out-suno-lyrics', 'Suno Lyrics（タグ付き歌詞）')"
+              class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold bg-pink-600 hover:bg-pink-500 text-white shadow-md shadow-pink-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+            >
+              <span>📋</span>
+              <span>② Lyrics（タグ付き歌詞）をコピーする</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- =================================================== -->
+        <!-- タブ2：Google Lyria 用 (Lyria 3 / 3.5)              -->
+        <!-- =================================================== -->
+        <div id="panel-lyria" class="space-y-3 hidden">
+          <div class="text-xs text-emerald-200 bg-emerald-950/60 border border-emerald-500/30 rounded-xl p-3 leading-relaxed">
+            <strong>Google Lyria 3 / 3.5 統合フォーマット：</strong><br />
+            楽曲スタイル・ボーカル・楽器・コード進行・BPM・歌詞セクションを1つのプロンプトに統合しています。
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="out-lyria" class="block text-xs font-bold text-emerald-300">
+              Google Lyria 統合プロンプト
+            </label>
+            <textarea
+              id="out-lyria"
+              rows="17"
+              readonly
+              class="studio-input font-mono text-xs text-slate-100 leading-relaxed"
+            ></textarea>
+          </div>
+
+          <button
+            type="button"
+            onclick="window.copyFromTextarea('out-lyria', 'Google Lyria 統合プロンプト')"
+            class="w-full py-3 px-4 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+          >
+            <span>📋</span>
+            <span>Google Lyria プロンプトをコピーする</span>
+          </button>
+        </div>
+
+        <!-- =================================================== -->
+        <!-- タブ3：汎用英語プロンプト (Udio / General)          -->
+        <!-- =================================================== -->
+        <div id="panel-general" class="space-y-4 hidden">
+          <div class="text-xs text-sky-200 bg-sky-950/60 border border-sky-500/30 rounded-xl p-3 leading-relaxed">
+            <strong>Udio / 汎用音楽AI向けフォーマット：</strong><br />
+            自然な英語の楽曲説明文・構造化歌詞と、音質劣化を防ぐネガティブプロンプトを出力します。
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="out-general" class="block text-xs font-bold text-sky-300">
+              ① 汎用英語スタイル＆歌詞プロンプト
+            </label>
+            <textarea
+              id="out-general"
+              rows="12"
+              readonly
+              class="studio-input font-mono text-xs text-slate-100 leading-relaxed"
+            ></textarea>
+            <button
+              type="button"
+              onclick="window.copyFromTextarea('out-general', '汎用英語プロンプト')"
+              class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold bg-sky-600 hover:bg-sky-500 text-white shadow-md shadow-sky-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+            >
+              <span>📋</span>
+              <span>① 汎用英語プロンプトをコピーする</span>
+            </button>
+          </div>
+
+          <div class="space-y-1.5 pt-2 border-t border-slate-800">
+            <label for="out-negative" class="block text-xs font-bold text-amber-300">
+              ② Negative Prompt（除外したい要素・Udio等のNegative欄用）
+            </label>
+            <textarea
+              id="out-negative"
+              rows="3"
+              readonly
+              class="studio-input font-mono text-xs text-amber-100 leading-relaxed"
+            ></textarea>
+            <button
+              type="button"
+              onclick="window.copyFromTextarea('out-negative', 'Negative Prompt')"
+              class="w-full py-2 px-4 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+            >
+              <span>📋</span>
+              <span>② Negative Prompt をコピーする</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- マイ読み辞書管理モーダル -->
+  <div
+    id="custom-dict-modal"
+    style="display:none;"
+    class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm items-center justify-center p-4"
+    onclick="if(event.target === this) window.closeCustomDictModal()"
+  >
+    <div class="w-full max-w-lg bg-[#0f1626] border border-slate-700 rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-extrabold text-white">📖 マイ読み辞書（次回以降も自動でこの読みに変換）</h3>
+        <button type="button" onclick="window.closeCustomDictModal()" class="text-slate-400 hover:text-white px-2">✕</button>
+      </div>
+      <div id="custom-dict-list" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
+
+  <!-- トースト通知エリア -->
+  <div id="toast-area" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================
+      // 1. 歌詞専用優先読み辞書 ＆ 同形異音語（別読み候補）辞書
+      // =========================================================
+      const LYRIC_PRIORITY_READINGS = {
+        "明日": "あした",
+        "今日": "きょう",
+        "昨日": "きのう",
+        "今夜": "こんや",
+        "今宵": "こよい",
+        "一人": "ひとり",
+        "独り": "ひとり",
+        "二人": "ふたり",
+        "笑顔": "えがお",
+        "涙": "なみだ",
+        "瞳": "ひとみ",
+        "夜空": "よぞら",
+        "星空": "ほしぞら",
+        "青空": "あおぞら",
+        "真夜中": "まよなか",
+        "夕暮れ": "ゆうぐれ",
+        "朝焼け": "あさやけ",
+        "夕焼け": "ゆうやけ",
+        "黄昏": "たそがれ",
+        "木漏れ日": "こもれび",
+        "陽だまり": "ひだまり",
+        "流れ星": "ながれぼし",
+        "三日月": "みかづき",
+        "満月": "まんげつ",
+        "星屑": "ほしくず",
+        "向日葵": "ひまわり",
+        "紫陽花": "あじさい",
+        "線香花火": "せんこうはなび",
+        "花火": "はなび",
+        "雨上がり": "あめあがり",
+        "水たまり": "みずたまり",
+        "潮風": "しおかぜ",
+        "夜風": "よかぜ",
+        "春風": "はるかぜ",
+        "秋風": "あきかぜ",
+        "北風": "きたかぜ",
+        "季節": "きせつ",
+        "物語": "ものがたり",
+        "恋人": "こいびと",
+        "友達": "ともだち",
+        "仲間": "なかま",
+        "思い出": "おもいで",
+        "記憶": "きおく",
+        "約束": "やくそく",
+        "奇跡": "きせき",
+        "運命": "うんめい",
+        "宿命": "しゅくめい",
+        "秘密": "ひみつ",
+        "本音": "ほんね",
+        "強がり": "つよがり",
+        "弱音": "よわね",
+        "温もり": "ぬくもり",
+        "言葉": "ことば",
+        "気持ち": "きもち",
+        "心": "こころ",
+        "魂": "たましい",
+        "絆": "きずな",
+        "鼓動": "こどう",
+        "呼吸": "こきゅう",
+        "吐息": "といき",
+        "溜息": "ためいき",
+        "終電": "しゅうでん",
+        "改札": "かいさつ",
+        "交差点": "こうさてん",
+        "歩道橋": "ほどうきょう",
+        "街灯": "がいとう",
+        "片隅": "かたすみ",
+        "帰り道": "かえりみち",
+        "通学路": "つうがくろ",
+        "放課後": "ほうかご",
+        "時計": "とけい",
+        "秒針": "びょうしん",
+        "地図": "ちず",
+        "宝物": "たからもの",
+        "冒険": "ぼうけん",
+        "旅立ち": "たびだち",
+        "世界": "せかい",
+        "宇宙": "うちゅう",
+        "銀河": "ぎんが",
+        "翼": "つばさ",
+        "扉": "とびら",
+        "鍵": "かぎ",
+        "鏡": "かがみ",
+        "魔法": "まほう",
+        "閃光": "せんこう",
+        "漆黒": "しっこく",
+        "紅蓮": "ぐれん",
+        "僕ら": "ぼくら",
+        "僕たち": "ぼくたち",
+        "私たち": "わたしたち",
+        "君たち": "きみたち",
+        "貴方": "あなた",
+        "私": "わたし",
+        "僕": "ぼく",
+        "俺": "おれ",
+        "君": "きみ",
+        "夢": "ゆめ",
+        "恋": "こい",
+        "愛": "あい",
+        "空": "そら",
+        "海": "うみ",
+        "星": "ほし",
+        "花": "はな",
+        "風": "かぜ",
+        "雨": "あめ",
+        "雪": "ゆき",
+        "雲": "くも",
+        "光": "ひかり",
+        "影": "かげ",
+        "闇": "やみ",
+        "声": "こえ",
+        "歌": "うた",
+        "音": "おと",
+        "色": "いろ",
+        "道": "みち",
+        "街": "まち",
+        "駅": "えき",
+        "窓": "まど",
+        "部屋": "へや",
+        "朝": "あさ",
+        "昼": "ひる",
+        "夜": "よる",
+        "夏": "なつ",
+        "冬": "ふゆ",
+        "春": "はる",
+        "秋": "あき",
+        "手": "て",
+        "目": "め",
+        "耳": "みみ",
+        "口": "くち",
+        "胸": "むね",
+        "背中": "せなか"
+      };
+
+      // 歌詞でよく揺れる単語の別読み候補マップ（インスペクターでワンクリック切替）
+      const ALTERNATIVE_READINGS = {
+        "明日": ["あした", "あす", "みょうにち"],
+        "今日": ["きょう", "こんにち"],
+        "何": ["なに", "なん"],
+        "風": ["かぜ", "ふう"],
+        "空": ["そら", "から"],
+        "時間": ["じかん", "とき"],
+        "時": ["とき", "じ"],
+        "運命": ["うんめい", "さだめ"],
+        "永遠": ["えいえん", "とわ"],
+        "本気": ["ほんき", "まじ"],
+        "地球": ["ちきゅう", "ほし"],
+        "宇宙": ["うちゅう", "そら"],
+        "世界": ["せかい", "せけん"],
+        "恋人": ["こいびと", "こいひと"],
+        "私": ["わたし", "あたし", "わたくし"],
+        "一人": ["ひとり", "いちにん"],
+        "二人": ["ふたり", "ににん"],
+        "夜": ["よる", "よ"],
+        "星": ["ほし", "せい"],
+        "月": ["つき", "げつ"],
+        "夢": ["ゆめ", "む"],
+        "光": ["ひかり", "こう"],
+        "声": ["こえ", "せい"],
+        "心": ["こころ", "しん"],
+        "涙": ["なみだ", "るい"],
+        "言葉": ["ことば", "ことは"]
+      };
+
+      // オフライン時の単漢字フォールバックマップ
+      const FALLBACK_KANJI_MAP = {
+        "一": "いち", "二": "に", "三": "さん", "四": "よん", "五": "ご", "六": "ろく", "七": "なな", "八": "はち", "九": "きゅう", "十": "じゅう",
+        "日": "ひ", "月": "つき", "火": "ひ", "水": "みず", "木": "き", "金": "きん", "土": "つち", "年": "とし", "時": "とき", "今": "いま",
+        "春": "はる", "夏": "なつ", "秋": "あき", "冬": "ふゆ", "朝": "あさ", "昼": "ひる", "夕": "ゆう", "夜": "よる",
+        "天": "てん", "空": "そら", "雲": "くも", "雨": "あめ", "雪": "ゆき", "風": "かぜ", "星": "ほし", "光": "ひかり", "影": "かげ", "闇": "やみ",
+        "山": "やま", "川": "かわ", "海": "うみ", "波": "なみ", "森": "もり", "花": "はな", "桜": "さくら", "鳥": "とり", "猫": "ねこ", "犬": "いぬ",
+        "人": "ひと", "男": "おとこ", "女": "おんな", "子": "こ", "友": "とも", "神": "かみ", "魂": "たましい", "命": "いのち",
+        "顔": "かお", "目": "め", "瞳": "ひとみ", "耳": "みみ", "口": "くち", "手": "て", "指": "ゆび", "胸": "むね", "背": "せ", "足": "あし",
+        "心": "こころ", "愛": "あい", "恋": "こい", "夢": "ゆめ", "涙": "なみだ", "声": "こえ", "音": "おと", "歌": "うた", "色": "いろ",
+        "道": "みち", "街": "まち", "駅": "えき", "窓": "まど", "扉": "とびら", "鍵": "かぎ", "鏡": "かがみ", "橋": "はし", "町": "まち",
+        "白": "しろ", "黒": "くろ", "赤": "あか", "青": "あお", "緑": "みどり", "私": "わたし", "僕": "ぼく", "俺": "おれ", "君": "きみ"
+      };
+
+      // カタカナ→ひらがな変換ユーティリティ
+      function katakanaToHiragana(str) {
+        if (!str) return "";
+        return str.replace(/[\u30A1-\u30F6]/g, function (match) {
+          return String.fromCharCode(match.charCodeAt(0) - 0x60);
+        });
+      }
+
+      // =========================================================
+      // 2. kuromoji.js 形態素解析エンジンの非同期初期化
+      // =========================================================
+      let kuromojiTokenizer = null;
+      let kuromojiReadyPromise = null;
+      let kuromojiFailed = false;
+
+      function initKuromojiEngine() {
+        const badge = document.getElementById("kuromoji-status-badge");
+        if (typeof window.kuromoji === "undefined") {
+          kuromojiFailed = true;
+          if (badge) {
+            badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/35";
+            badge.textContent = "⚠️ オフライン簡易辞書モードで動作中";
+          }
+          return Promise.resolve(null);
+        }
+
+        kuromojiReadyPromise = new Promise(function (resolve) {
+          try {
+            window.kuromoji
+              .builder({ dicPath: "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict" })
+              .build(function (err, tokenizer) {
+                if (err || !tokenizer) {
+                  kuromojiFailed = true;
+                  if (badge) {
+                    badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35";
+                    badge.textContent = "⚠️ 辞書CDN未接続（内蔵辞書で動作）";
+                  }
+                  resolve(null);
+                  return;
+                }
+                kuromojiTokenizer = tokenizer;
+                if (badge) {
+                  badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35";
+                  badge.textContent = "✅ 高精度日本語解析エンジン準備完了 (約30万語辞書)";
+                }
+                resolve(tokenizer);
+              });
+          } catch (e) {
+            kuromojiFailed = true;
+            resolve(null);
+          }
+        });
+
+        return kuromojiReadyPromise;
+      }
+
+      // =========================================================
+      // 3. 音楽スタイル・アーティスト・コード・ボーカルマスターデータ
+      // =========================================================
+      const GENRES = [
+        { id: "jpop", icon: "🎵", label: "J-POP", en: "J-Pop, contemporary Japanese pop, bright acoustic piano, clean electric guitar, lush strings, tight pop drums" },
+        { id: "rock", icon: "🎸", label: "ギターロック", en: "Japanese guitar rock, J-Rock, overdriven electric guitars, punchy bassline, driving 8-beat rock drums" },
+        { id: "punk", icon: "⚡", label: "パンク/メロコア", en: "Japanese melodic hardcore punk, fast palm-muted guitars, rapid 2-beat snare drums, anthemic energy" },
+        { id: "metal", icon: "🔥", label: "メタル/V系", en: "Japanese symphonic gothic metal, visual kei rock, twin shred guitars, double bass drums, dramatic pipe organ" },
+        { id: "ballad", icon: "🎹", label: "バラード", en: "Japanese emotional ballad, expressive grand piano, sweeping orchestral strings, tender warm atmosphere" },
+        { id: "rnb", icon: "🎷", label: "R&B/ソウル", en: "Japanese R&B, neo-soul, warm Rhodes electric piano, deep sub bass, smooth 16-beat groove" },
+        { id: "citypop", icon: "🌃", label: "シティポップ", en: "Japanese City Pop, 80s urban funk, funky rhythm guitar, DX7 electric piano, slap bass, breezy nostalgic groove" },
+        { id: "vocaloid", icon: "💠", label: "ボカロ/電脳", en: "high-speed electronic J-pop, intricate synth arpeggios, energetic breakbeats, cybernetic pop rock" },
+        { id: "edm", icon: "🎧", label: "EDM/ハウス", en: "euphoric progressive house, festival EDM, supersaw lead synths, four-on-the-floor kick, energetic build-up" },
+        { id: "hiphop", icon: "🎤", label: "ヒップホップ/ラップ", en: "Japanese hip-hop, melodic boom bap, punchy drum break, deep 808 bassline, rhythmic groove" },
+        { id: "lofi", icon: "☕", label: "ローファイ・チル", en: "Japanese lo-fi hip hop, chillhop, warm dusty electric piano, vinyl crackle, lazy laid-back beat" },
+        { id: "anisong", icon: "⚔️", label: "アニソン/バトル", en: "heroic Japanese anime opening theme, symphonic J-rock, dramatic brass and strings, high-energy double-kick drums" },
+        { id: "enka", icon: "🏮", label: "演歌/昭和歌謡", en: "traditional Japanese enka, Showa kayokyoku ballad, emotional vibrato guitar, shamisen, dramatic brass and strings" },
+        { id: "idol", icon: "🎀", label: "アイドル/電波", en: "sparkling Japanese idol pop, upbeat energetic synths, bright brass hits, catchy dance-pop beat" },
+        { id: "game", icon: "🎮", label: "ゲームBGM/チップ", en: "JRPG adventure theme and chiptune fusion, orchestral fantasy pop, retro 8-bit synth leads, grand timpani" },
+        { id: "nursery", icon: "🧸", label: "童謡/キッズソング", en: "cheerful Japanese children's song, nursery rhyme, playful acoustic piano, glockenspiel, pizzicato strings, handclaps" },
+        { id: "orchestra", icon: "🎻", label: "オーケストラ", en: "cinematic orchestral score, sweeping strings, French horns, dramatic timpani, emotional film soundtrack" },
+        { id: "jazz", icon: "🥂", label: "ジャズ", en: "Japanese jazz fusion and bossa nova, upright walking bass, brushed snare drums, sophisticated acoustic piano" }
+      ];
+
+      const ARTIST_PRESETS = [
+        {
+          id: "southern",
+          label: "サザンオールスターズ風",
+          sub: "湘南ビーチロック＆歌謡",
+          genreId: "rock",
+          vocalId: "male_solo",
+          en: "Shonan beach rock and nostalgic kayokyoku pop fusion, lively brass horn section, energetic acoustic guitar strumming, warm seaside summer groove",
+          deliveries: ["husky", "emotional", "kobushi"]
+        },
+        {
+          id: "aimyon",
+          label: "あいみょん風",
+          sub: "等身大フォークロック",
+          genreId: "rock",
+          vocalId: "female_solo",
+          en: "earthy acoustic guitar-driven Japanese folk-rock, 90s J-rock warmth, steady mid-tempo live band drums and bass, earnest storytelling",
+          deliveries: ["emotional", "husky"]
+        },
+        {
+          id: "misia",
+          label: "MISIA風",
+          sub: "圧倒的ソウル・ディーババラード",
+          genreId: "ballad",
+          vocalId: "female_solo",
+          en: "lush gospel-infused Japanese R&B ballad, sweeping orchestral strings, grand piano, powerhouse soul diva arrangement",
+          deliveries: ["powerful", "falsetto", "vibrato", "emotional"]
+        },
+        {
+          id: "utada",
+          label: "宇多田ヒカル風",
+          sub: "切ないR&B・オルタナティブポップ",
+          genreId: "rnb",
+          vocalId: "female_solo",
+          en: "melancholic minor-key Japanese R&B and alternative electronic pop, syncopated 2-step garage beat, warm Rhodes electric piano",
+          deliveries: ["whisper", "emotional", "falsetto", "vibrato"]
+        },
+        {
+          id: "yonezu",
+          label: "米津玄師風",
+          sub: "緻密アートロック・ダークポップ",
+          genreId: "rock",
+          vocalId: "male_solo",
+          en: "intricate modern J-rock and art-pop arrangement, punchy slap bassline, angular distorted guitars, dramatic dynamic shifts",
+          deliveries: ["emotional", "falsetto", "edge"]
+        },
+        {
+          id: "cute_idol",
+          label: "めっちゃ可愛い声のアイドル風",
+          sub: "キラキラ王道キュートポップ",
+          genreId: "idol",
+          vocalId: "female_solo",
+          en: "sparkling idol pop synths, upbeat energetic beat, bright bell arpeggios, bubbly kawaii pop arrangement",
+          deliveries: ["super_cute"]
+        },
+        {
+          id: "yoasobi",
+          label: "YOASOBI風",
+          sub: "高速ピアノロック・物語ボカロ系",
+          genreId: "vocaloid",
+          vocalId: "female_solo",
+          en: "high-speed piano-driven electronic J-pop, intricate synth arpeggios, punchy dance-rock rhythm, vibrant nocturnal storytelling",
+          deliveries: ["clear", "emotional"]
+        },
+        {
+          id: "ado",
+          label: "Ado風",
+          sub: "圧倒的表現力・がなり＆シャウトロック",
+          genreId: "rock",
+          vocalId: "female_solo",
+          en: "explosive dark J-rock, aggressive distorted guitars, theatrical dynamic shifts, intense high-energy band arrangement",
+          deliveries: ["powerful", "edge", "emotional"]
+        },
+        {
+          id: "kinggnu",
+          label: "King Gnu風",
+          sub: "ミクスチャー・ファルセット＆重厚グルーヴ",
+          genreId: "rock",
+          vocalId: "duet",
+          en: "alternative mixture rock, funky syncopated groove, jazz-inflected chords, gritty bass and soaring melodic hooks",
+          deliveries: ["falsetto", "husky", "emotional"]
+        },
+        {
+          id: "ringo",
+          label: "椎名林檎風",
+          sub: "東京事変・ジャズロック＆艶めかしい歌唱",
+          genreId: "jazz",
+          vocalId: "female_solo",
+          en: "theatrical Japanese jazz-rock fusion, cabaret brass section, edgy syncopated rhythm, dramatic piano and upright bass",
+          deliveries: ["edge", "whisper", "kobushi"]
+        },
+        {
+          id: "showa_idol",
+          label: "昭和アイドル風",
+          sub: "80年代キラキラ歌謡・ブラス＆シンセ",
+          genreId: "citypop",
+          vocalId: "female_solo",
+          en: "1980s Japanese Showa idol kayokyoku pop, sparkling analog synths, bright orchestral brass hits, nostalgic upbeat dance rhythm",
+          deliveries: ["clear", "vibrato"]
+        },
+        {
+          id: "uta_oneesan",
+          label: "童謡のお姉さん風",
+          sub: "やさしく温かい子供向け歌唱",
+          genreId: "nursery",
+          vocalId: "female_solo",
+          en: "warm gentle Japanese children's song, bright acoustic piano and wooden xylophone, cheerful friendly sing-along arrangement",
+          deliveries: ["clear"]
+        }
+      ];
+
+      const CHORD_PROGRESSIONS = [
+        { id: "auto", label: "指定なし", sub: "ジャンル標準コード", en: "" },
+        { id: "canon", label: "✨ カノン進行", sub: "Canon chord progression", en: "Canon chord progression (I-V-VIm-IIIm-IV-I-IV-V), uplifting emotional harmonic movement" },
+        { id: "royal", label: "👑 王道進行", sub: "IV-V-IIIm-VIm / J-POP定番", en: "Royal road progression IV-V-IIIm-VIm, nostalgic soaring Japanese pop melody" },
+        { id: "komuro", label: "⚡ 小室進行", sub: "VIm-IV-V-I / 疾走ダンス", en: "Komuro progression VIm-IV-V-I, driving energetic dance momentum" },
+        { id: "marusa", label: "🍸 丸サ進行", sub: "Just the Two of Us progression", en: "Just the Two of Us progression (IVM7-III7-VIm7-Im7), stylish neo-soul jazz chords" },
+        { id: "punk", label: "🎸 ポップパンク進行", sub: "I-V-VIm-IV / 爽快ロック", en: "Pop punk progression I-V-VIm-IV, bright energetic band drive" },
+        { id: "minor", label: "🌑 切ないマイナー循環", sub: "VIm-IV-I-V / ドラマチック", en: "Melancholic minor progression VIm-IV-I-V, poignant dramatic tension" }
+      ];
+
+      const INSTRUMENTS = [
+        { id: "piano", icon: "🎹", label: "ピアノ", en: "expressive acoustic piano" },
+        { id: "acoustic_guitar", icon: "🪕", label: "アコギ", en: "warm acoustic guitar" },
+        { id: "electric_guitar", icon: "🎸", label: "エレキギター", en: "dynamic electric guitars" },
+        { id: "synthesizer", icon: "🎛️", label: "シンセサイザー", en: "lush layered synthesizers" },
+        { id: "strings", icon: "🎻", label: "ストリングス", en: "sweeping orchestral strings" },
+        { id: "brass", icon: "🎺", label: "ブラス/ホーン", en: "punchy brass and horn section" },
+        { id: "live_drums", icon: "🥁", label: "生ドラム", en: "tight live acoustic drums" },
+        { id: "bass_808", icon: "🔊", label: "808ベース", en: "deep 808 sub bass" }
+      ];
+
+      const TEMPOS = [
+        { id: "slow", label: "🐢 スロー", bpm: 75, en: "slow ballad tempo" },
+        { id: "medium", label: "🚶 ミディアム", bpm: 115, en: "steady mid-tempo groove" },
+        { id: "upbeat", label: "🏃 アップテンポ", bpm: 140, en: "upbeat driving tempo" },
+        { id: "fast", label: "⚡ 超高速", bpm: 180, en: "high-speed fast tempo" }
+      ];
+
+      const VOCAL_SETUPS = [
+        { id: "female_solo", icon: "👩", label: "女性ソロ", en: "solo Japanese female vocal", isInst: false },
+        { id: "male_solo", icon: "👨", label: "男性ソロ", en: "solo Japanese male vocal", isInst: false },
+        { id: "youth_voice", icon: "🧒", label: "少年/少女ボイス", en: "youthful Japanese boy and girl vocal", isInst: false },
+        { id: "children_choir", icon: "🧸", label: "子供たちの合唱", en: "Children's choir singing together in Japanese", isInst: false },
+        { id: "duet", icon: "👫", label: "男女デュエット", en: "male and female duet vocal harmonies", isInst: false },
+        { id: "female_twin", icon: "👯‍♀️", label: "女性ツインボーカル", en: "Japanese female twin vocals and harmonies", isInst: false },
+        { id: "mixed_choir", icon: "🎶", label: "混声クワイア", en: "grand mixed choir ensemble vocals", isInst: false },
+        { id: "vocaloid", icon: "🤖", label: "合成音声/ボカロ風", en: "synthesized Japanese Vocaloid-style vocal", isInst: false }
+      ];
+
+      const DELIVERIES = [
+        {
+          id: "super_cute",
+          icon: "🎀",
+          label: "めっちゃ可愛い・甘め",
+          en: "Youthful female light-register vocal, sweet bright bubbly tone, expressive phrasing, charming inflections, cute playful giggles, dynamic emotional delivery"
+        },
+        { id: "clear", icon: "✨", label: "透明感・クリア", en: "crystal clear, pure airy vocal tone" },
+        { id: "emotional", icon: "😢", label: "エモーショナル・切ない", en: "emotional, heartfelt, aching phrasing" },
+        { id: "powerful", icon: "🔥", label: "パワフル・力強い", en: "powerful belting, strong vocal projection" },
+        { id: "whisper", icon: "🌬️", label: "ウィスパー・囁き", en: "breathy, intimate whisper vocal delivery" },
+        { id: "husky", icon: "🎷", label: "ハスキー・掠れ声", en: "raspy, husky, soulful vocal grit" },
+        { id: "falsetto", icon: "🕊️", label: "ファルセット多用", en: "soaring falsetto, delicate head voice transitions" },
+        { id: "vibrato", icon: "〰️", label: "ビブラート豊か", en: "rich expressive vibrato, sustained melodic resonance" },
+        { id: "edge", icon: "⚡", label: "がなり・エッジボイス", en: "vocal fry, aggressive rasp and emotional growl" },
+        { id: "cool", icon: "🧊", label: "クール・淡々と", en: "cool, detached, understated vocal delivery" },
+        { id: "rap", icon: "🎤", label: "高速フロウ・ラップ調", en: "fast rhythmic Japanese rap flow, sharp articulation" },
+        { id: "spoken", icon: "💬", label: "語り・セリフ調", en: "spoken word interjections, dramatic narration" },
+        { id: "kobushi", icon: "🏮", label: "コブシ・演歌調", en: "traditional Japanese kobushi melisma and dramatic inflection" },
+        { id: "autotune", icon: "🎛️", label: "ケロケロ・オートチューン", en: "heavy autotune, vocoder pop vocal effect" }
+      ];
+
+      const CHORUS_MODES = [
+        {
+          id: "none",
+          icon: "🎙️",
+          label: "コーラスなし",
+          desc: "ハモリや合いの手を入れず、メインボーカルのみでストレートに聴かせます。",
+          en: "clean solo lead vocal without backing choir"
+        },
+        {
+          id: "chorus_only",
+          icon: "✨",
+          label: "サビだけコーラス追加",
+          desc: "Aメロ・Bメロはソロで聴かせ、サビに入った瞬間に美しいハモリが広がります。",
+          en: "lush backing vocals and harmonies entering exclusively in the chorus"
+        },
+        {
+          id: "pre_and_chorus",
+          icon: "🌊",
+          label: "Bメロ〜サビにハモリ追加",
+          desc: "Bメロの盛り上がりからハモリを重ね、サビへとドラマチックに繋げます。",
+          en: "building vocal harmonies from pre-chorus into full chorus"
+        },
+        {
+          id: "final_epic",
+          icon: "👑",
+          label: "ラスサビだけ大合唱クワイア",
+          desc: "最後のサビで一気に大合唱クワイアが爆発する感動的なクライマックスにします。",
+          en: "dramatic soaring choir harmonies exploding in the final chorus"
+        },
+        {
+          id: "whole_song",
+          icon: "🎶",
+          label: "全体を通して厚みのあるコーラス",
+          desc: "曲全体を通して厚みのあるコーラスやオクターブハモリを重ねます。",
+          en: "rich layered backing vocals and harmonies throughout the entire song"
+        },
+        {
+          id: "call_response",
+          icon: "📣",
+          label: "合いの手・コール＆レスポンス多め",
+          desc: "「ハイ！」「フワフワ！」のような掛け声や観客の合いの手を盛り込みます。",
+          en: "energetic call-and-response backing chants and crowd shouts"
+        }
+      ];
+
+      // =========================================================
+      // 4. アプリ状態管理 & ローカルストレージ（マイ辞書）
+      // =========================================================
+      const CUSTOM_DICT_KEY = "prompt_studio_custom_readings_v1";
+
+      function loadCustomDict() {
+        try {
+          const raw = window.localStorage.getItem(CUSTOM_DICT_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveCustomDict(dictObj) {
+        try {
+          window.localStorage.setItem(CUSTOM_DICT_KEY, JSON.stringify(dictObj));
+        } catch (e) {}
+      }
+
+      const state = {
+        originalKanjiBackup: null,
+        customReadings: loadCustomDict(),
+        inspectedTokens: [], // { id, surface, reading, hasKanji, isProtected }
+        selectedTokenIdx: -1,
+        genreId: "jpop",
+        artistId: null,
+        chordId: "canon",
+        instruments: new Set(["piano", "electric_guitar", "live_drums"]),
+        tempoId: "upbeat",
+        vocalId: "female_solo",
+        deliveries: new Set(["clear", "emotional"]),
+        chorusMode: "chorus_only",
+        activeTab: "suno"
+      };
+
+      // =========================================================
+      // 5. トースト通知
+      // =========================================================
+      function showToast(msg, type) {
+        const area = document.getElementById("toast-area");
+        if (!area) return;
+        const el = document.createElement("div");
+        const styleClass =
+          type === "warn"
+            ? "bg-amber-950/95 border-amber-500 text-amber-100"
+            : type === "info"
+            ? "bg-indigo-950/95 border-indigo-500 text-indigo-100"
+            : "bg-emerald-950/95 border-emerald-500 text-emerald-100";
+        el.className = styleClass + " border px-4 py-3 rounded-xl text-xs font-bold shadow-2xl transition-opacity duration-300";
+        el.textContent = msg;
+        area.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = "0";
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 300);
+        }, 2500);
+      }
+
+      // =========================================================
+      // 6. 高精度形態素解析 ＆ ひらがな変換コアエンジン
+      // =========================================================
+      function containsKanji(str) {
+        return /[\u4E00-\u9FFF]/.test(str);
+      }
+
+      function containsKatakana(str) {
+        return /[\u30A1-\u30F6]/.test(str);
+      }
+
+      // セクション見出しや歌唱指示タグ ([Aメロ], [Chorus], (whisper) 等) かどうか判定
+      function isProtectedTagToken(text) {
+        const t = text.trim();
+        return /^[\[【(][^\]】)]+[\]】)]$/.test(t);
+      }
+
+      // 優先辞書から最も長い一致を調べる
+      function getPriorityReading(surface) {
+        if (Object.prototype.hasOwnProperty.call(state.customReadings, surface)) {
+          return state.customReadings[surface];
+        }
+        if (Object.prototype.hasOwnProperty.call(LYRIC_PRIORITY_READINGS, surface)) {
+          return LYRIC_PRIORITY_READINGS[surface];
+        }
+        return null;
+      }
+
+      // 1行をトークン配列へ解析（kuromoji またはフォールバック）
+      function analyzeLineToTokens(line, mode, convertParticles) {
+        // 行内の [Aメロ] や (whisper) などのタグ部分を分離して保護
+        const segments = line.split(/(\[[^\]]+\]|【[^】]+】|\([^)]+\))/g);
+        const resultTokens = [];
+
+        segments.forEach(function (seg) {
+          if (!seg) return;
+          if (isProtectedTagToken(seg)) {
+            resultTokens.push({
+              surface: seg,
+              reading: seg,
+              hasKanji: false,
+              isProtected: true
+            });
+            return;
+          }
+
+          // kuromoji が利用可能な場合
+          if (kuromojiTokenizer) {
+            const rawTokens = kuromojiTokenizer.tokenize(seg);
+            let i = 0;
+            while (i < rawTokens.length) {
+              // まず連続2〜3トークン結合で優先辞書にヒットするか確認（例：「流れ」+「星」→「流れ星」、「真夜中」等）
+              let matchedSpan = 0;
+              let matchedSurface = "";
+              let matchedReading = null;
+
+              for (let span = 3; span >= 2; span--) {
+                if (i + span <= rawTokens.length) {
+                  const combined = rawTokens
+                    .slice(i, i + span)
+                    .map(function (t) { return t.surface_form; })
+                    .join("");
+                  const prio = getPriorityReading(combined);
+                  if (prio) {
+                    matchedSpan = span;
+                    matchedSurface = combined;
+                    matchedReading = prio;
+                    break;
+                  }
+                }
+              }
+
+              if (matchedSpan > 0) {
+                resultTokens.push({
+                  surface: matchedSurface,
+                  reading: matchedReading,
+                  hasKanji: containsKanji(matchedSurface),
+                  isProtected: false
+                });
+                i += matchedSpan;
+                continue;
+              }
+
+              const tok = rawTokens[i];
+              const surf = tok.surface_form;
+              const hasK = containsKanji(surf);
+              const hasKata = containsKatakana(surf);
+
+              // 助詞の発音変換（は→わ、へ→え）
+              if (convertParticles && tok.pos === "助詞") {
+                if (surf === "は") {
+                  resultTokens.push({ surface: surf, reading: "わ", hasKanji: false, isProtected: false });
+                  i++;
+                  continue;
+                }
+                if (surf === "へ") {
+                  resultTokens.push({ surface: surf, reading: "え", hasKanji: false, isProtected: false });
+                  i++;
+                  continue;
+                }
+              }
+
+              // 優先辞書チェック
+              const singlePrio = getPriorityReading(surf);
+              if (singlePrio) {
+                resultTokens.push({
+                  surface: surf,
+                  reading: singlePrio,
+                  hasKanji: hasK,
+                  isProtected: false
+                });
+                i++;
+                continue;
+              }
+
+              // 「hard（難読・熟語だけ変換）」モードの場合：1文字の簡単な漢字はそのまま残す
+              if (mode === "hard") {
+                const isSimpleSingleKanji = hasK && surf.length === 1 && !LYRIC_PRIORITY_READINGS[surf];
+                if (!hasK || isSimpleSingleKanji) {
+                  resultTokens.push({
+                    surface: surf,
+                    reading: surf,
+                    hasKanji: hasK,
+                    isProtected: false
+                  });
+                  i++;
+                  continue;
+                }
+              }
+
+              // kuromojiの読み（reading / pronunciation）をひらがな化
+              let rawReading = tok.reading || tok.pronunciation || "";
+              let hira = rawReading ? katakanaToHiragana(rawReading) : "";
+
+              // 長音符号「ー」の自然な調整（例：コーラス→こーらす、未知語フォールバック）
+              if (!hira && (hasK || hasKata)) {
+                if (hasKata) {
+                  hira = katakanaToHiragana(surf);
+                } else {
+                  hira = surf.replace(/[\u4E00-\u9FFF]/g, function (c) {
+                    return FALLBACK_KANJI_MAP[c] || c;
+                  });
+                }
+              }
+
+              // 全文変換モード時はカタカナもひらがなへ統一
+              if (mode === "all") {
+                if (!hira) hira = katakanaToHiragana(surf);
+                else hira = katakanaToHiragana(hira);
+              } else {
+                hira = hira || surf;
+              }
+
+              resultTokens.push({
+                surface: surf,
+                reading: hira,
+                hasKanji: hasK,
+                isProtected: false
+              });
+              i++;
+            }
+          } else {
+            // オフラインフォールバック（kuromoji未ロード時）
+            let out = seg;
+            // 優先辞書の長い順に置換
+            const allKeys = Object.keys(state.customReadings)
+              .concat(Object.keys(LYRIC_PRIORITY_READINGS))
+              .sort(function (a, b) { return b.length - a.length; });
+
+            allKeys.forEach(function (k) {
+              const r = getPriorityReading(k);
+              if (r && out.indexOf(k) !== -1) {
+                out = out.split(k).join(r);
+              }
+            });
+
+            if (mode === "all") {
+              out = katakanaToHiragana(out).replace(/[\u4E00-\u9FFF]/g, function (c) {
+                return FALLBACK_KANJI_MAP[c] || c;
+              });
+            }
+
+            resultTokens.push({
+              surface: seg,
+              reading: out,
+              hasKanji: containsKanji(seg),
+              isProtected: false
+            });
+          }
+        });
+
+        return resultTokens;
+      }
+
+      window.runHiraganaConversion = async function (mode) {
+        const ta = document.getElementById("input-lyrics");
+        if (!ta || !ta.value.trim()) {
+          showToast("先に歌詞を入力してください", "warn");
+          return;
+        }
+
+        const btnAll = document.getElementById("btn-convert-all");
+        const btnHard = document.getElementById("btn-convert-hard");
+        if (btnAll) btnAll.disabled = true;
+        if (btnHard) btnHard.disabled = true;
+
+        try {
+          // 辞書がまだロード中なら完了を待機
+          if (!kuromojiTokenizer && !kuromojiFailed && kuromojiReadyPromise) {
+            showToast("📚 高精度解析辞書の準備を待っています...", "info");
+            await kuromojiReadyPromise;
+          }
+
+          // 元テキストのバックアップを保存（未保存の場合、または漢字が含まれている場合）
+          if (state.originalKanjiBackup === null || containsKanji(ta.value)) {
+            state.originalKanjiBackup = ta.value;
+            updateRestoreButtonState();
+          }
+
+          const sourceText = state.originalKanjiBackup || ta.value;
+          const convertParticles = Boolean(document.getElementById("chk-particle-pronunciation")?.checked);
+          const lines = sourceText.split(/\r?\n/);
+
+          const newInspected = [];
+          const convertedLines = lines.map(function (line, lineIdx) {
+            if (!line.trim()) return line;
+            const tokens = analyzeLineToTokens(line, mode, convertParticles);
+            tokens.forEach(function (tk, tokIdx) {
+              if (!tk.isProtected && tk.surface.trim()) {
+                newInspected.push({
+                  id: "tk_" + lineIdx + "_" + tokIdx,
+                  surface: tk.surface,
+                  reading: tk.reading,
+                  hasKanji: tk.hasKanji,
+                  isProtected: false
+                });
+              }
+            });
+            return tokens.map(function (tk) { return tk.reading; }).join("");
+          });
+
+          ta.value = convertedLines.join("\n");
+          state.inspectedTokens = newInspected;
+          state.selectedTokenIdx = -1;
+
+          renderReadingInspector();
+          checkRemainingKanji();
+          updateLyricsStats();
+          window.updateAllOutputs();
+
+          showToast(
+            mode === "all"
+              ? "🔤 高精度形態素解析で全文ひらがな変換しました！"
+              : "🎯 誤読しやすい難読・熟語だけをひらがな変換しました！",
+            "success"
+          );
+        } finally {
+          if (btnAll) btnAll.disabled = false;
+          if (btnHard) btnHard.disabled = false;
+        }
+      };
+
+      window.restoreOriginalKanji = function () {
+        const ta = document.getElementById("input-lyrics");
+        if (!ta || state.originalKanjiBackup === null) return;
+        ta.value = state.originalKanjiBackup;
+        state.originalKanjiBackup = null;
+        state.inspectedTokens = [];
+        state.selectedTokenIdx = -1;
+
+        updateRestoreButtonState();
+        const inspector = document.getElementById("reading-inspector-panel");
+        if (inspector) inspector.classList.add("hidden");
+
+        checkRemainingKanji();
+        updateLyricsStats();
+        window.updateAllOutputs();
+        showToast("↩️ 元の漢字混じり歌詞に戻しました", "info");
+      };
+
+      function updateRestoreButtonState() {
+        const btn = document.getElementById("btn-restore-kanji");
+        if (btn) btn.disabled = state.originalKanjiBackup === null;
+      }
+
+      // =========================================================
+      // 7. 単語ごとの読み確認インスペクター ＆ クイック修正UI
+      // =========================================================
+      function renderReadingInspector() {
+        const panel = document.getElementById("reading-inspector-panel");
+        const container = document.getElementById("token-chips-container");
+        const qfBar = document.getElementById("token-quick-fix-bar");
+        if (!panel || !container) return;
+
+        if (state.inspectedTokens.length === 0) {
+          panel.classList.add("hidden");
+          return;
+        }
+
+        panel.classList.remove("hidden");
+        container.innerHTML = "";
+
+        state.inspectedTokens.forEach(function (tk, idx) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className =
+            "token-chip" +
+            (tk.hasKanji ? " is-kanji" : "") +
+            (state.selectedTokenIdx === idx ? " selected" : "");
+
+          const top = document.createElement("span");
+          top.className = "text-[10px] text-slate-400 leading-tight";
+          top.textContent = tk.surface;
+
+          const bottom = document.createElement("span");
+          bottom.className = "text-xs font-extrabold leading-tight " + (tk.hasKanji ? "text-indigo-200" : "text-slate-200");
+          bottom.textContent = tk.reading;
+
+          chip.appendChild(top);
+          chip.appendChild(bottom);
+
+          chip.onclick = function () {
+            state.selectedTokenIdx = idx;
+            renderReadingInspector();
+            openQuickFixForToken(idx);
+          };
+
+          container.appendChild(chip);
+        });
+
+        if (state.selectedTokenIdx < 0 && qfBar) {
+          qfBar.classList.add("hidden");
+        }
+      }
+
+      function openQuickFixForToken(idx) {
+        const tk = state.inspectedTokens[idx];
+        const qfBar = document.getElementById("token-quick-fix-bar");
+        const surfEl = document.getElementById("qf-surface");
+        const curEl = document.getElementById("qf-current");
+        const candWrap = document.getElementById("qf-candidates");
+        const inputEl = document.getElementById("qf-custom-input");
+
+        if (!tk || !qfBar) return;
+        qfBar.classList.remove("hidden");
+        if (surfEl) surfEl.textContent = tk.surface;
+        if (curEl) curEl.textContent = tk.reading;
+        if (inputEl) inputEl.value = tk.reading;
+
+        if (candWrap) {
+          candWrap.innerHTML = "";
+          const cands = new Set();
+          if (ALTERNATIVE_READINGS[tk.surface]) {
+            ALTERNATIVE_READINGS[tk.surface].forEach(function (r) { cands.add(r); });
+          }
+          if (LYRIC_PRIORITY_READINGS[tk.surface]) {
+            cands.add(LYRIC_PRIORITY_READINGS[tk.surface]);
+          }
+          if (state.customReadings[tk.surface]) {
+            cands.add(state.customReadings[tk.surface]);
+          }
+          cands.add(tk.reading);
+
+          if (cands.size > 0) {
+            const label = document.createElement("span");
+            label.className = "text-[11px] text-slate-400 mr-1";
+            label.textContent = "読み候補：";
+            candWrap.appendChild(label);
+
+            cands.forEach(function (candReading) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className =
+                "px-2.5 py-1 rounded-lg text-xs font-bold border transition " +
+                (candReading === tk.reading
+                  ? "bg-pink-600/30 border-pink-400 text-white"
+                  : "bg-slate-800 hover:bg-indigo-600/30 border-slate-700 text-indigo-200");
+              btn.textContent = candReading;
+              btn.onclick = function () {
+                if (inputEl) inputEl.value = candReading;
+                window.applyQuickFixReading(false);
+              };
+              candWrap.appendChild(btn);
+            });
+          }
+        }
+      }
+
+      window.applyQuickFixReading = function (saveToMyDict) {
+        const idx = state.selectedTokenIdx;
+        const tk = state.inspectedTokens[idx];
+        const inputEl = document.getElementById("qf-custom-input");
+        const ta = document.getElementById("input-lyrics");
+        if (!tk || !inputEl || !ta) return;
+
+        const newReading = inputEl.value.trim();
+        if (!newReading) return;
+
+        const oldReading = tk.reading;
+        tk.reading = newReading;
+
+        // テキストエリア内の該当読みを置換（同語が複数ある場合は全体または最初を置換）
+        if (oldReading && ta.value.indexOf(oldReading) !== -1) {
+          ta.value = ta.value.split(oldReading).join(newReading);
+        }
+
+        if (saveToMyDict) {
+          state.customReadings[tk.surface] = newReading;
+          saveCustomDict(state.customReadings);
+          updateCustomDictCount();
+          showToast("💾 「" + tk.surface + " → " + newReading + "」をマイ辞書に記憶しました！", "success");
+        } else {
+          showToast("✅ 読みを「" + newReading + "」に反映しました", "info");
+        }
+
+        renderReadingInspector();
+        openQuickFixForToken(idx);
+        checkRemainingKanji();
+        updateLyricsStats();
+        window.updateAllOutputs();
+      };
+
+      // =========================================================
+      // 8. マイ読み辞書モーダル ＆ 未変換漢字チェッカー
+      // =========================================================
+      function updateCustomDictCount() {
+        const el = document.getElementById("custom-dict-count");
+        if (el) el.textContent = String(Object.keys(state.customReadings).length);
+      }
+
+      window.openCustomDictModal = function () {
+        const modal = document.getElementById("custom-dict-modal");
+        const list = document.getElementById("custom-dict-list");
+        if (!modal || !list) return;
+
+        const keys = Object.keys(state.customReadings);
+        if (keys.length === 0) {
+          list.innerHTML = '<p class="text-slate-400 text-center py-6">まだ記憶された単語はありません。変換後の単語カードをクリックして「💾 この読みをマイ辞書に記憶」を押すと登録されます。</p>';
+        } else {
+          list.innerHTML = "";
+          keys.forEach(function (k) {
+            const row = document.createElement("div");
+            row.className = "flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-3 py-2";
+            row.innerHTML =
+              '<div><span class="font-bold text-white">' + k + '</span> <span class="text-slate-400">→</span> <span class="font-bold text-emerald-300">' + state.customReadings[k] + "</span></div>";
+
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "text-rose-400 hover:text-rose-300 font-bold px-2";
+            del.textContent = "削除";
+            del.onclick = function () {
+              delete state.customReadings[k];
+              saveCustomDict(state.customReadings);
+              updateCustomDictCount();
+              window.openCustomDictModal();
+            };
+            row.appendChild(del);
+            list.appendChild(row);
+          });
+        }
+
+        modal.style.display = "flex";
+      };
+
+      window.closeCustomDictModal = function () {
+        const modal = document.getElementById("custom-dict-modal");
+        if (modal) modal.style.display = "none";
+      };
+
+      function checkRemainingKanji() {
+        const bar = document.getElementById("kanji-checker-bar");
+        const lyricsEl = document.getElementById("input-lyrics");
+        if (!bar || !lyricsEl) return;
+
+        const raw = lyricsEl.value;
+        if (!raw.trim()) {
+          bar.classList.add("hidden");
+          return;
+        }
+
+        const bodyOnly = raw.replace(/\[[^\]]+\]/g, "").replace(/【[^】]+】/g, "");
+        const matches = bodyOnly.match(/[\u4E00-\u9FFF]/g);
+
+        bar.classList.remove("hidden");
+        if (!matches || matches.length === 0) {
+          bar.className = "rounded-xl p-2.5 text-xs border bg-emerald-950/60 border-emerald-500/40 text-emerald-200 flex items-center gap-2";
+          bar.innerHTML = '<span>✅</span><span><strong>漢字ゼロ！</strong>AIの読み間違いを防止できます</span>';
+        } else {
+          const uniqueKanji = [];
+          matches.forEach(function (ch) {
+            if (!uniqueKanji.includes(ch)) uniqueKanji.push(ch);
+          });
+
+          bar.className = "rounded-xl p-2.5 text-xs border bg-amber-950/70 border-amber-500/45 text-amber-200 flex flex-wrap items-center gap-1.5";
+          bar.innerHTML =
+            '<span>⚠️ 未変換の漢字が <strong>' + matches.length + '文字</strong> あります（クリックで選択）：</span>' +
+            uniqueKanji
+              .map(function (ch) {
+                return '<button type="button" data-kanji="' + ch + '" class="kanji-jump px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/45 border border-amber-400/50 text-white font-bold">' + ch + "</button>";
+              })
+              .join("");
+
+          bar.querySelectorAll(".kanji-jump").forEach(function (btn) {
+            btn.onclick = function () {
+              const target = btn.getAttribute("data-kanji");
+              const text = lyricsEl.value;
+              const idx = text.indexOf(target);
+              if (idx !== -1) {
+                lyricsEl.focus();
+                lyricsEl.setSelectionRange(idx, idx + 1);
+              }
+            };
+          });
+        }
+      }
+
+      function updateLyricsStats() {
+        const ta = document.getElementById("input-lyrics");
+        const stats = document.getElementById("lyrics-stats");
+        if (!ta || !stats) return;
+        const val = ta.value;
+        const chars = val.replace(/\s/g, "").length;
+        const lines = val.trim() ? val.trim().split(/\r?\n/).length : 0;
+        stats.textContent = chars + "文字 / " + lines + "行";
+      }
+
+      window.handleLyricsInput = function () {
+        checkRemainingKanji();
+        updateLyricsStats();
+        window.updateAllOutputs();
+      };
+
+      // =========================================================
+      // 9. UIレンダリング関数群（STEP 2 〜 STEP 5）
+      // =========================================================
+      function renderGenres() {
+        const grid = document.getElementById("genre-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        GENRES.forEach(function (g) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-tile flex items-center gap-2" + (state.genreId === g.id ? " active" : "");
+          btn.innerHTML = '<span class="text-base">' + g.icon + '</span><span class="text-xs font-bold truncate">' + g.label + "</span>";
+          btn.onclick = function () {
+            state.genreId = g.id;
+            renderGenres();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderArtists() {
+        const grid = document.getElementById("artist-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        ARTIST_PRESETS.forEach(function (a) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "artist-tile" + (state.artistId === a.id ? " active" : "");
+          btn.innerHTML =
+            '<div class="text-xs font-extrabold text-white">' + a.label + "</div>" +
+            '<div class="text-[10.5px] text-slate-400 mt-0.5 truncate">' + a.sub + "</div>";
+          btn.onclick = function () {
+            if (state.artistId === a.id) {
+              state.artistId = null;
+            } else {
+              state.artistId = a.id;
+              if (a.genreId) state.genreId = a.genreId;
+              if (a.vocalId) state.vocalId = a.vocalId;
+              if (Array.isArray(a.deliveries)) {
+                state.deliveries = new Set(a.deliveries);
+              }
+            }
+            renderAllSelectors();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderChords() {
+        const grid = document.getElementById("chord-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        CHORD_PROGRESSIONS.forEach(function (c) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-tile" + (state.chordId === c.id ? " active" : "");
+          btn.innerHTML =
+            '<div class="text-xs font-extrabold">' + c.label + "</div>" +
+            '<div class="text-[10.5px] text-slate-400 mt-0.5">' + c.sub + "</div>";
+          btn.onclick = function () {
+            state.chordId = c.id;
+            renderChords();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderInstruments() {
+        const grid = document.getElementById("instruments-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        INSTRUMENTS.forEach(function (inst) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "delivery-chip" + (state.instruments.has(inst.id) ? " active" : "");
+          btn.innerHTML = "<span>" + inst.icon + "</span><span>" + inst.label + "</span>";
+          btn.onclick = function () {
+            if (state.instruments.has(inst.id)) {
+              state.instruments.delete(inst.id);
+            } else {
+              state.instruments.add(inst.id);
+            }
+            renderInstruments();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderTempos() {
+        const grid = document.getElementById("tempo-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        TEMPOS.forEach(function (t) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-tile" + (state.tempoId === t.id ? " active" : "");
+          btn.innerHTML =
+            '<div class="text-xs font-extrabold">' + t.label + "</div>" +
+            '<div class="text-[10.5px] font-mono text-indigo-300 mt-0.5">目安 ' + t.bpm + " BPM</div>";
+          btn.onclick = function () {
+            state.tempoId = t.id;
+            const bpmInput = document.getElementById("input-bpm");
+            if (bpmInput) bpmInput.value = String(t.bpm);
+            renderTempos();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderVocalSetups() {
+        const grid = document.getElementById("vocal-setup-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        VOCAL_SETUPS.forEach(function (v) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-tile flex items-center gap-2" + (state.vocalId === v.id ? " active" : "");
+          btn.innerHTML = '<span class="text-base">' + v.icon + '</span><span class="text-xs font-bold leading-tight">' + v.label + "</span>";
+          btn.onclick = function () {
+            state.vocalId = v.id;
+            renderVocalSetups();
+            window.updateAllOutputs();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderDeliveries() {
+        const wrap = document.getElementById("delivery-chips-wrap");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        DELIVERIES.forEach(function (d) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "delivery-chip" + (state.deliveries.has(d.id) ? " active" : "");
+          btn.innerHTML = "<span>" + d.icon + "</span><span>" + d.label + "</span>";
+          btn.onclick = function () {
+            if (state.deliveries.has(d.id)) {
+              state.deliveries.delete(d.id);
+            } else {
+              state.deliveries.add(d.id);
+            }
+            renderDeliveries();
+            window.updateAllOutputs();
+          };
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderChorusOptions() {
+        const list = document.getElementById("chorus-options-list");
+        if (!list) return;
+        list.innerHTML = "";
+        CHORUS_MODES.forEach(function (cm) {
+          const card = document.createElement("div");
+          const isSelected = state.chorusMode === cm.id;
+          card.className = "chorus-card" + (isSelected ? " active" : "");
+          card.innerHTML =
+            '<div class="mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ' +
+            (isSelected ? "border-emerald-400 bg-emerald-400" : "border-slate-500") +
+            '">' +
+            (isSelected ? '<div class="w-1.5 h-1.5 rounded-full bg-slate-950"></div>' : "") +
+            "</div>" +
+            '<div class="min-w-0">' +
+            '<div class="text-xs font-extrabold text-white flex items-center gap-1.5">' +
+            "<span>" + cm.icon + "</span><span>" + cm.label + "</span>" +
+            "</div>" +
+            '<div class="text-[11px] text-slate-400 mt-0.5">' + cm.desc + "</div>" +
+            "</div>";
+          card.onclick = function () {
+            state.chorusMode = cm.id;
+            renderChorusOptions();
+            window.updateAllOutputs();
+          };
+          list.appendChild(card);
+        });
+      }
+
+      function renderAllSelectors() {
+        renderGenres();
+        renderArtists();
+        renderChords();
+        renderInstruments();
+        renderTempos();
+        renderVocalSetups();
+        renderDeliveries();
+        renderChorusOptions();
+      }
+
+      // =========================================================
+      // 10. 英語プロンプト ＆ 歌詞メタタグ自動合成エンジン
+      // =========================================================
+      function formatLyricsWithTags(rawLyrics) {
+        const text = (rawLyrics || "").trim();
+        if (!text) return "";
+
+        const isModulated = document.getElementById("chk-modulation")?.checked;
+        const cMode = state.chorusMode;
+        const lines = text.split(/\r?\n/);
+
+        const transformed = lines.map(function (line) {
+          const trimmed = line.trim();
+          if (!trimmed) return "";
+
+          if (/^[\[【(]?(イントロ|Intro)[\]】)]?$/i.test(trimmed)) {
+            return "[Intro]";
+          }
+          if (/^[\[【(]?(Aメロ|1番|Verse\s*1?)[\]】)]?$/i.test(trimmed)) {
+            return cMode === "whole_song" ? "[Verse 1] [Backing Vocals]" : "[Verse 1]";
+          }
+          if (/^[\[【(]?(2番|Verse\s*2)[\]】)]?$/i.test(trimmed)) {
+            return cMode === "whole_song" ? "[Verse 2] [Backing Vocals]" : "[Verse 2]";
+          }
+          if (/^[\[【(]?(Bメロ|Pre-?Chorus)[\]】)]?$/i.test(trimmed)) {
+            return cMode === "pre_and_chorus" || cMode === "whole_song"
+              ? "[Pre-Chorus] [Building Harmonies]"
+              : "[Pre-Chorus]";
+          }
+          if (/^[\[【(]?(Cメロ|ブリッジ|Bridge)[\]】)]?$/i.test(trimmed)) {
+            return "[Bridge]";
+          }
+          if (/^[\[【(]?(サビ|Chorus)[\]】)]?$/i.test(trimmed)) {
+            if (cMode === "chorus_only" || cMode === "pre_and_chorus" || cMode === "whole_song") {
+              return "[Chorus] [Backing Vocals] [Harmonies]";
+            }
+            if (cMode === "call_response") {
+              return "[Chorus] [Call and Response] [Backing Chants]";
+            }
+            return "[Chorus]";
+          }
+          if (/^[\[【(]?(ラスサビ|大サビ|Final\s*Chorus)[\]】)]?$/i.test(trimmed)) {
+            const tags = ["[Final Chorus]"];
+            if (isModulated) tags.push("[Key Change Up]");
+            if (cMode === "final_epic") tags.push("[Choir] [Epic Harmonies]");
+            else if (cMode === "chorus_only" || cMode === "pre_and_chorus" || cMode === "whole_song") tags.push("[Backing Vocals] [Harmonies]");
+            else if (cMode === "call_response") tags.push("[Call and Response]");
+            return tags.join(" ");
+          }
+          if (/^[\[【(]?(コール|合いの手|Chant)[\]】)]?$/i.test(trimmed)) {
+            return "[Call and Response] [Backing Chants]";
+          }
+          if (/^[\[【(]?(アウトロ|Outro)[\]】)]?$/i.test(trimmed)) {
+            return "[Outro]";
+          }
+
+          return line;
+        });
+
+        return transformed.join("\n");
+      }
+
+      function buildEnglishComponents() {
+        const genreObj = GENRES.find(function (g) { return g.id === state.genreId; }) || GENRES[0];
+        const artistObj = ARTIST_PRESETS.find(function (a) { return a.id === state.artistId; });
+        const chordObj = CHORD_PROGRESSIONS.find(function (c) { return c.id === state.chordId; });
+        const tempoObj = TEMPOS.find(function (t) { return t.id === state.tempoId; }) || TEMPOS[2];
+        const vocalObj = VOCAL_SETUPS.find(function (v) { return v.id === state.vocalId; }) || VOCAL_SETUPS[0];
+        const chorusObj = CHORUS_MODES.find(function (cm) { return cm.id === state.chorusMode; }) || CHORUS_MODES[1];
+        const isModulated = document.getElementById("chk-modulation")?.checked;
+        const bpmVal = (document.getElementById("input-bpm")?.value || String(tempoObj.bpm)).trim();
+
+        const styleParts = [];
+        styleParts.push(genreObj.en);
+
+        if (artistObj && artistObj.en) {
+          styleParts.push(artistObj.en);
+        }
+
+        INSTRUMENTS.forEach(function (inst) {
+          if (state.instruments.has(inst.id)) {
+            styleParts.push(inst.en);
+          }
+        });
+
+        if (chordObj && chordObj.en) {
+          styleParts.push(chordObj.en);
+        }
+
+        if (isModulated) {
+          styleParts.push("Key change modulation up in final chorus");
+        }
+
+        styleParts.push(tempoObj.en + ", " + bpmVal + " BPM");
+        styleParts.push(vocalObj.en);
+
+        DELIVERIES.forEach(function (d) {
+          if (state.deliveries.has(d.id)) {
+            styleParts.push(d.en);
+          }
+        });
+
+        if (chorusObj && chorusObj.en) {
+          styleParts.push(chorusObj.en);
+        }
+
+        styleParts.push("Japanese lyrics, high-fidelity studio master mix");
+
+        const stylePrompt = styleParts.join(", ");
+        const title = (document.getElementById("input-title")?.value || "").trim();
+        const rawLyrics = document.getElementById("input-lyrics")?.value || "";
+        const taggedLyrics = formatLyricsWithTags(rawLyrics);
+
+        return {
+          stylePrompt: stylePrompt,
+          title: title,
+          bpmVal: bpmVal,
+          taggedLyrics: taggedLyrics,
+          genreObj: genreObj,
+          artistObj: artistObj,
+          chordObj: chordObj,
+          tempoObj: tempoObj,
+          vocalObj: vocalObj,
+          chorusObj: chorusObj,
+          isModulated: isModulated
+        };
+      }
+
+      window.updateAllOutputs = function () {
+        const comp = buildEnglishComponents();
+
+        // 1. Suno AI 用
+        const sunoStyleEl = document.getElementById("out-suno-style");
+        const sunoCharEl = document.getElementById("suno-char-count");
+        const sunoLyricsEl = document.getElementById("out-suno-lyrics");
+
+        if (sunoStyleEl) sunoStyleEl.value = comp.stylePrompt;
+        if (sunoCharEl) {
+          const len = comp.stylePrompt.length;
+          sunoCharEl.textContent = len + " / 1000 chars";
+          sunoCharEl.className = len > 950 ? "text-[11px] font-mono text-rose-400 font-bold" : "text-[11px] font-mono text-slate-400";
+        }
+
+        const sunoLyricsLines = [];
+        if (comp.title) {
+          sunoLyricsLines.push("// Title: " + comp.title);
+        }
+        const vocalAnchor = [comp.vocalObj.en];
+        if (comp.chorusObj.id !== "none") vocalAnchor.push(comp.chorusObj.en);
+        sunoLyricsLines.push("[Vocal: " + vocalAnchor.join(", ") + ", Japanese]");
+        if (comp.taggedLyrics) {
+          sunoLyricsLines.push("");
+          sunoLyricsLines.push(comp.taggedLyrics);
+        } else {
+          sunoLyricsLines.push("");
+          sunoLyricsLines.push("[Verse 1]");
+          sunoLyricsLines.push("(左の歌詞欄に入力すると、自動でセクションタグが付与されます)");
+        }
+        if (sunoLyricsEl) sunoLyricsEl.value = sunoLyricsLines.join("\n");
+
+        // 2. Google Lyria 用
+        const lyriaEl = document.getElementById("out-lyria");
+        if (lyriaEl) {
+          const lyriaBlocks = [];
+          if (comp.title) {
+            lyriaBlocks.push("Song Title: " + comp.title);
+          }
+          lyriaBlocks.push("Style & Arrangement: " + comp.stylePrompt + ".");
+          if (comp.taggedLyrics) {
+            lyriaBlocks.push("");
+            lyriaBlocks.push("Lyrics:");
+            lyriaBlocks.push(comp.taggedLyrics);
+          }
+          lyriaEl.value = lyriaBlocks.join("\n");
+        }
+
+        // 3. 汎用英語プロンプト ＆ Negative Prompt
+        const generalEl = document.getElementById("out-general");
+        const negEl = document.getElementById("out-negative");
+        if (generalEl) {
+          const narrative = [];
+          narrative.push(
+            "Create a " + comp.tempoObj.en + " (" + comp.bpmVal + " BPM) track in the style of " + comp.genreObj.en +
+            (comp.artistObj ? ", featuring " + comp.artistObj.en : "") + "."
+          );
+          if (comp.chordObj && comp.chordObj.en) {
+            narrative.push("Harmonic progression: " + comp.chordObj.en + (comp.isModulated ? ", with a dramatic key change modulation up in the final chorus." : "."));
+          } else if (comp.isModulated) {
+            narrative.push("Features a dramatic key change modulation up in the final chorus.");
+          }
+
+          const delivList = [];
+          DELIVERIES.forEach(function (d) {
+            if (state.deliveries.has(d.id)) delivList.push(d.en);
+          });
+          narrative.push(
+            "Vocals: " + comp.vocalObj.en + " singing in Japanese" +
+            (delivList.length > 0 ? ", characterized by " + delivList.join(", ") : "") + "."
+          );
+          narrative.push("Chorus & Backing Arrangement: " + comp.chorusObj.en + ".");
+          narrative.push("");
+          narrative.push("Tags: " + comp.stylePrompt);
+
+          if (comp.taggedLyrics) {
+            narrative.push("");
+            narrative.push("--- Lyrics ---");
+            narrative.push(comp.taggedLyrics);
+          }
+          generalEl.value = narrative.join("\n");
+        }
+
+        if (negEl) {
+          negEl.value = [
+            "low quality", "muddy mix", "clipping distortion", "off-key vocals",
+            "garbled Japanese pronunciation", "muffled audio", "monotone delivery"
+          ].join(", ");
+        }
+      };
+
+      // =========================================================
+      // 11. その他アクションハンドラ
+      // =========================================================
+      window.switchOutputTab = function (tabName) {
+        state.activeTab = tabName;
+        ["suno", "lyria", "general"].forEach(function (t) {
+          const btn = document.getElementById("tab-" + t);
+          const panel = document.getElementById("panel-" + t);
+          if (!btn || !panel) return;
+          if (t === tabName) {
+            btn.className = "py-2 px-2 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow transition text-center";
+            panel.classList.remove("hidden");
+          } else {
+            btn.className = "py-2 px-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white transition text-center";
+            panel.classList.add("hidden");
+          }
+        });
+      };
+
+      window.copyFromTextarea = async function (textareaId, label) {
+        const el = document.getElementById(textareaId);
+        if (!el) return;
+        const text = el.value;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("📋 " + label + " をコピーしました！", "success");
+        } catch (e) {
+          el.select();
+          document.execCommand("copy");
+          showToast("📋 " + label + " をコピーしました！", "success");
+        }
+      };
+
+      window.insertSampleLyrics = function () {
+        state.originalKanjiBackup = null;
+        state.inspectedTokens = [];
+        state.selectedTokenIdx = -1;
+        updateRestoreButtonState();
+        document.getElementById("reading-inspector-panel")?.classList.add("hidden");
+
+        document.getElementById("input-title").value = "真夜中の流星と約束";
+        document.getElementById("input-lyrics").value =
+          "[Aメロ]\n" +
+          "真夜中の交差点で 昨日の記憶を辿っていた\n" +
+          "終電を逃した二人 星空の下へ歩き出す\n\n" +
+          "[Bメロ]\n" +
+          "言葉にできない秘密さえ 優しい夜風が包んでいく\n\n" +
+          "[サビ]\n" +
+          "明日へ向かう風に乗って 涙を笑顔に変えていこう\n" +
+          "小さな奇跡を信じて 終わらない物語を歌うよ\n\n" +
+          "[ラスサビ]\n" +
+          "永遠の約束を胸に 夢の扉を今開け放とう！";
+
+        checkRemainingKanji();
+        updateLyricsStats();
+        window.updateAllOutputs();
+        showToast("📝 サンプル歌詞を入れました！上の変換ボタンを試してみてください", "info");
+      };
+
+      window.clearLyrics = function () {
+        state.originalKanjiBackup = null;
+        state.inspectedTokens = [];
+        state.selectedTokenIdx = -1;
+        updateRestoreButtonState();
+        document.getElementById("reading-inspector-panel")?.classList.add("hidden");
+        document.getElementById("input-lyrics").value = "";
+        checkRemainingKanji();
+        updateLyricsStats();
+        window.updateAllOutputs();
+      };
+
+      window.clearArtistPreset = function () {
+        state.artistId = null;
+        renderArtists();
+        window.updateAllOutputs();
+      };
+
+      window.clearDeliveries = function () {
+        state.deliveries.clear();
+        renderDeliveries();
+        window.updateAllOutputs();
+      };
+
+      window.randomizeAll = function () {
+        const randGenre = GENRES[Math.floor(Math.random() * GENRES.length)];
+        const randArtist = Math.random() > 0.35 ? ARTIST_PRESETS[Math.floor(Math.random() * ARTIST_PRESETS.length)] : null;
+        const randChord = CHORD_PROGRESSIONS[Math.floor(Math.random() * CHORD_PROGRESSIONS.length)];
+        const randTempo = TEMPOS[Math.floor(Math.random() * TEMPOS.length)];
+        const randVocal = VOCAL_SETUPS[Math.floor(Math.random() * VOCAL_SETUPS.length)];
+        const randChorus = CHORUS_MODES[Math.floor(Math.random() * CHORUS_MODES.length)];
+
+        state.genreId = randArtist ? randArtist.genreId : randGenre.id;
+        state.artistId = randArtist ? randArtist.id : null;
+        state.chordId = randChord.id;
+        state.tempoId = randTempo.id;
+        state.vocalId = randVocal.id;
+        state.chorusMode = randChorus.id;
+
+        const bpmInput = document.getElementById("input-bpm");
+        if (bpmInput) bpmInput.value = String(randTempo.bpm);
+
+        state.deliveries.clear();
+        const d1 = DELIVERIES[Math.floor(Math.random() * DELIVERIES.length)];
+        const d2 = DELIVERIES[Math.floor(Math.random() * DELIVERIES.length)];
+        state.deliveries.add(d1.id);
+        state.deliveries.add(d2.id);
+
+        document.getElementById("chk-modulation").checked = Math.random() > 0.5;
+
+        renderAllSelectors();
+        window.updateAllOutputs();
+        showToast("🎲 ランダムなスタイル・歌唱設定を作成しました！", "success");
+      };
+
+      window.resetAll = function () {
+        state.originalKanjiBackup = null;
+        state.inspectedTokens = [];
+        state.selectedTokenIdx = -1;
+        updateRestoreButtonState();
+        document.getElementById("reading-inspector-panel")?.classList.add("hidden");
+
+        document.getElementById("input-title").value = "";
+        document.getElementById("input-lyrics").value = "";
+        document.getElementById("input-bpm").value = "140";
+        document.getElementById("chk-modulation").checked = false;
+
+        state.genreId = "jpop";
+        state.artistId = null;
+        state.chordId = "canon";
+        state.instruments = new Set(["piano", "electric_guitar", "live_drums"]);
+        state.tempoId = "upbeat";
+        state.vocalId = "female_solo";
+        state.deliveries = new Set(["clear", "emotional"]);
+        state.chorusMode = "chorus_only";
+
+        renderAllSelectors();
+        checkRemainingKanji();
+        updateLyricsStats();
+        window.updateAllOutputs();
+        showToast("🔄 初期状態にリセットしました", "info");
+      };
+
+      // =========================================================
+      // 12. 初期化
+      // =========================================================
+      function init() {
+        updateCustomDictCount();
+        renderAllSelectors();
+        window.switchOutputTab("suno");
+        checkRemainingKanji();
+        updateLyricsStats();
+        window.updateAllOutputs();
+        initKuromojiEngine();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
