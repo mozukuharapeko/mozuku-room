@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lyric Studio Offline | 全17ジャンル対応・完全オフライン日本語歌詞ジェネレーター</title>
+  <title>Lyric Studio Offline 2 | 全17ジャンル超大容量語彙・Suno & Lyria対応作詞DAW</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg-main: #090d16;
-      --bg-panel: #111827;
-      --bg-card: #182136;
-      --bg-input: #0c1220;
-      --border-color: #26324d;
+      --bg-main: #080c14;
+      --bg-panel: #101726;
+      --bg-card: #162035;
+      --bg-input: #0b111e;
+      --border-color: #25314b;
       --accent: #6366f1;
-      --accent-hover: #4f46e5;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -25,14 +24,14 @@
       background-color: var(--bg-main);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(9, 13, 22, 0.94);
+      background: rgba(8, 12, 20, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-color);
     }
@@ -63,11 +62,11 @@
     }
 
     .chip-btn {
-      background: #182238;
+      background: #172136;
       border: 1px solid #2b3854;
       color: #cbd5e1;
       border-radius: 9999px;
-      padding: 6px 13px;
+      padding: 6px 12px;
       font-size: 12px;
       transition: all 0.15s;
       display: inline-flex;
@@ -78,7 +77,7 @@
     .chip-btn:hover {
       border-color: #818cf8;
       color: #ffffff;
-      background: #212e4a;
+      background: #202d48;
       transform: translateY(-1px);
     }
 
@@ -90,10 +89,9 @@
       box-shadow: 0 2px 10px rgba(99, 102, 241, 0.25);
     }
 
-    /* 構成カード */
     .preset-card {
-      background: #141c2e;
-      border: 1.5px solid #26324d;
+      background: #131b2e;
+      border: 1.5px solid #25314b;
       border-radius: 12px;
       padding: 10px 12px;
       text-align: left;
@@ -102,7 +100,7 @@
 
     .preset-card:hover {
       border-color: #6366f1;
-      background: #19243b;
+      background: #18233b;
     }
 
     .preset-card.active {
@@ -111,21 +109,19 @@
       box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.2);
     }
 
-    /* ラインロック時の黄金ハイライト */
     .line-row.is-locked {
       background: rgba(245, 158, 11, 0.14) !important;
       border-color: rgba(245, 158, 11, 0.65) !important;
       box-shadow: inset 3px 0 0 #f59e0b;
     }
 
-    /* モーダル（hidden競合防止） */
     .studio-modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(2, 6, 23, 0.84);
-      backdrop-filter: blur(4px);
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(5px);
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -140,13 +136,13 @@
       position: relative;
       z-index: 10000;
       width: 100%;
-      max-width: 580px;
-      max-height: 90vh;
+      max-width: 720px;
+      max-height: 92vh;
       overflow-y: auto;
-      background: #111827;
+      background: #101726;
       border: 1px solid #334155;
       border-radius: 18px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
       padding: 24px;
     }
 
@@ -154,11 +150,11 @@
       0% { opacity: 0.35; transform: translateY(3px); }
       100% { opacity: 1; transform: translateY(0); }
     }
-    .animate-pop { animation: popIn 0.22s ease-out; }
+    .animate-pop { animation: popIn 0.2s ease-out; }
 
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #090d16; }
-    ::-webkit-scrollbar-thumb { background: #26324d; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: #080c14; }
+    ::-webkit-scrollbar-thumb { background: #25314b; border-radius: 4px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -167,20 +163,20 @@
   <header class="px-4 py-3 md:px-6">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-lg text-white shadow-lg shadow-indigo-500/30">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-600 flex items-center justify-center font-bold text-lg text-white shadow-lg shadow-indigo-500/30">
           ♪
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-white">Lyric Studio Offline</h1>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-white">Lyric Studio Offline 2</h1>
             <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">⚡ 100% OFFLINE</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/40">Suno v5/v6 &amp; Lyria 3.5 対応</span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block">通信ゼロ・待ち時間ゼロ・全17ジャンル対応の直感作詞スタジオ</p>
+          <p class="text-xs text-slate-400 hidden sm:block">通信ゼロ・全17ジャンル超大容量語彙・音楽生成AI用プロンプト自動変換搭載</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <!-- 1つ前に戻す（Undo） -->
         <button
           type="button"
           id="btn-undo"
@@ -194,7 +190,6 @@
           <span id="undo-count" class="text-[10px] font-mono text-slate-400">(0)</span>
         </button>
 
-        <!-- お気に入り履歴 -->
         <button
           type="button"
           onclick="window.openHistoryModal()"
@@ -208,22 +203,22 @@
     </div>
   </header>
 
-  <!-- メインワークスペース -->
+  <!-- メイン2カラム -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
     <!-- ========================================================= -->
-    <!-- 左パネル：迷わない2ステップ＋こだわり設定                  -->
+    <!-- 左パネル：3秒生成UI ＋ こだわり設定                       -->
     <!-- ========================================================= -->
     <aside class="lg:col-span-5 space-y-4">
 
-      <!-- STEP 1：テーマ・ジャンル＆生成ボタン（主役カード） -->
-      <div class="daw-panel p-5 space-y-4 border-indigo-500/30 shadow-xl">
+      <!-- STEP 1：テーマ・ジャンル＆生成ボタン -->
+      <div class="daw-panel p-5 space-y-4 border-indigo-500/35 shadow-xl">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
             <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] flex items-center justify-center font-bold">1</span>
             テーマとジャンルを選んで押すだけ！
           </span>
-          <button type="button" onclick="window.randomTheme()" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">
+          <button type="button" onclick="window.randomTheme()" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">
             🎲 テーマおまかせ
           </button>
         </div>
@@ -236,23 +231,22 @@
             placeholder="好きな言葉・情景を入力（例：うさぎ、真夜中のドライブ）"
             value="真夜中のドライブ"
           />
-          <!-- ワンタップテーマボタン -->
           <div class="flex flex-wrap gap-1.5 pt-2.5">
             <button type="button" class="chip-btn" onclick="window.applyQuickTheme('真夜中のドライブ', 'citypop')">🚗 真夜中のドライブ</button>
             <button type="button" class="chip-btn" onclick="window.applyQuickTheme('夏の終わりの線香花火', 'jpop')">🎇 夏の終わりの線香花火</button>
             <button type="button" class="chip-btn" onclick="window.applyQuickTheme('うさぎのぴょんぴょん散歩', 'nursery')">🐰 うさぎのぴょんぴょん散歩</button>
             <button type="button" class="chip-btn" onclick="window.applyQuickTheme('決戦のバトルフィールド', 'anisong')">⚔️ 決戦のバトルフィールド</button>
             <button type="button" class="chip-btn" onclick="window.applyQuickTheme('冷蔵庫のプリン消失事件', 'chaos')">🍮 冷蔵庫のプリン消失事件</button>
-            <button type="button" class="chip-btn" onclick="window.applyQuickTheme('雨上がりの交差点', 'ballad')">☔ 雨上がりの交差点</button>
+            <button type="button" class="chip-btn" onclick="window.applyQuickTheme('古びた地図と始まりの村', 'game')">🗡️ 古びた地図と始まりの村</button>
           </div>
         </div>
 
         <!-- 全17ジャンル選択 -->
         <div class="space-y-1.5 pt-1">
-          <label for="select-genre" class="block text-xs font-bold text-slate-200">🎵 音楽ジャンル（全17ジャンル）</label>
+          <label for="select-genre" class="block text-xs font-bold text-slate-200">🎵 音楽ジャンル（全17ジャンル・超大容量語彙）</label>
           <select id="select-genre" onchange="window.onGenreChange()" class="daw-input font-medium">
             <optgroup label="🧸 童謡・子供の歌">
-              <option value="nursery">童謡・手遊び歌（オノマトペ・やさしい言葉・繰り返しフック）</option>
+              <option value="nursery">童謡 / みんなのうた・手遊び歌</option>
             </optgroup>
             <optgroup label="🎸 王道・バンド系">
               <option value="jpop" selected>J-POP / 王道ポップス</option>
@@ -265,21 +259,21 @@
               <option value="citypop">シティポップ / チル・夜系</option>
               <option value="vocaloid">ボカロ / ハイスピード・電脳</option>
               <option value="edm">EDM / ハウス</option>
-              <option value="hiphop">ヒップホップ / ラップ</option>
+              <option value="hiphop">ヒップホップ / ラップ（韻踏み強化）</option>
               <option value="lofi">ローファイ・チル</option>
             </optgroup>
             <optgroup label="🎭 コンセプト・世界観系">
               <option value="anisong">アニソン / バトル</option>
               <option value="metal">メタル / V系</option>
               <option value="enka">演歌 / 昭和歌謡</option>
-              <option value="idol">アイドル / 電波</option>
+              <option value="idol">アイドル / 電波（コール強化）</option>
               <option value="game">ゲームBGM / ファンタジー</option>
               <option value="chaos">ネタ / カオス・電波系</option>
             </optgroup>
           </select>
         </div>
 
-        <!-- 巨大生成ボタン -->
+        <!-- 生成ボタン -->
         <button
           type="button"
           id="btn-generate"
@@ -291,36 +285,47 @@
         </button>
       </div>
 
-      <!-- STEP 2：折りたたみ式・こだわり設定パネル -->
-      <details id="advanced-panel" class="daw-panel group">
+      <!-- STEP 2：こだわり設定（デフォルト開・折りたたみ可能） -->
+      <details id="advanced-panel" open class="daw-panel group">
         <summary class="p-4 cursor-pointer list-none flex items-center justify-between text-xs font-bold text-slate-200 hover:text-white select-none">
           <span class="flex items-center gap-2">
-            <span>🎛️ こだわり設定を開く / 閉じる（構成ビルダー・韻踏み・音数・マイ単語帳）</span>
+            <span>🎛️ こだわり設定（曲構成ビルダー・ムード・一人称・作風・韻踏み・マイ単語帳）</span>
           </span>
           <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
         </summary>
 
         <div class="px-5 pb-5 pt-3 border-t border-slate-800 space-y-5">
-          <!-- ムード選択 -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
+          <!-- ムード＆作風 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1.5">
               <label for="select-mood" class="block text-xs font-bold text-slate-200">🎭 ムード・雰囲気</label>
-              <button type="button" onclick="window.resetAllSettings()" class="text-[11px] text-slate-400 hover:text-white">設定リセット</button>
+              <select id="select-mood" class="daw-input text-xs">
+                <option value="auto">ジャンルにおまかせ</option>
+                <option value="emotional">😢 切ない・エモーショナル</option>
+                <option value="bright">☀️ 爽やか・前向き</option>
+                <option value="dark">🌑 ダーク・内省的</option>
+                <option value="passionate">🔥 情熱的・アツい</option>
+                <option value="humorous">🤣 コミカル・遊び心</option>
+                <option value="kids">🧸 やさしい・ほのぼの</option>
+              </select>
             </div>
-            <select id="select-mood" class="daw-input text-xs">
-              <option value="auto">ジャンルにおまかせ（自動最適化）</option>
-              <option value="emotional">😢 切ない・エモーショナル</option>
-              <option value="bright">☀️ 爽やか・前向き</option>
-              <option value="dark">🌑 ダーク・内省的</option>
-              <option value="passionate">🔥 情熱的・アツい</option>
-              <option value="humorous">🤣 コミカル・遊び心</option>
-              <option value="kids">🧸 やさしい・ほのぼの</option>
-            </select>
+
+            <div class="space-y-1.5">
+              <label for="select-style-approach" class="block text-xs font-bold text-slate-200">🖋️ 作風アプローチ</label>
+              <select id="select-style-approach" class="daw-input text-xs">
+                <option value="story">📖 ストーリー情景重視</option>
+                <option value="poetic">🌙 比喩・詩的表現重視</option>
+                <option value="direct">⚡ ストレート・フック重視</option>
+              </select>
+            </div>
           </div>
 
-          <!-- 一人称選択チップ -->
+          <!-- 一人称選択 -->
           <div class="space-y-1.5">
-            <label class="block text-xs font-bold text-slate-200">👤 一人称の指定</label>
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold text-slate-200">👤 一人称の指定</label>
+              <button type="button" onclick="window.resetAllSettings()" class="text-[11px] text-slate-400 hover:text-white">設定リセット</button>
+            </div>
             <div id="pronoun-chips" class="flex flex-wrap gap-1.5">
               <button type="button" class="chip-btn active" data-val="僕" onclick="window.selectChip('pronoun-chips', this)">僕</button>
               <button type="button" class="chip-btn" data-val="私" onclick="window.selectChip('pronoun-chips', this)">私</button>
@@ -330,28 +335,29 @@
             </div>
           </div>
 
-          <!-- 自動韻踏みON/OFFトグル -->
-          <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl p-3">
-            <div>
-              <div class="text-xs font-bold text-white">🎤 自動韻踏み（母音ライム）</div>
-              <div class="text-[11px] text-slate-400">行末の母音（a/i/u/e/o）を揃えて韻を踏ませます</div>
+          <!-- 自動韻踏み＆目標音数レンジ -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <div>
+                <div class="text-xs font-bold text-white">🎤 自動韻踏み</div>
+                <div class="text-[10px] text-slate-400">行末母音を揃えてライム</div>
+              </div>
+              <input type="checkbox" id="chk-rhyme-mode" checked class="w-5 h-5 accent-indigo-600 cursor-pointer" />
             </div>
-            <input type="checkbox" id="chk-rhyme-mode" checked class="w-5 h-5 accent-indigo-600 cursor-pointer" />
+
+            <div class="space-y-1">
+              <label for="select-mora-range" class="block text-xs font-bold text-slate-200">📏 目標音数レンジ</label>
+              <select id="select-mora-range" class="daw-input text-xs py-2">
+                <option value="any">指定なし（自然）</option>
+                <option value="short">短め 6〜9音（童謡・手遊び）</option>
+                <option value="medium">標準 10〜14音（J-POP）</option>
+                <option value="long">長め 15〜20音（ボカロ/ラップ）</option>
+                <option value="shichigo">七五調リズム（7音・5音）</option>
+              </select>
+            </div>
           </div>
 
-          <!-- 目標音数レンジ -->
-          <div class="space-y-1.5">
-            <label for="select-mora-range" class="block text-xs font-bold text-slate-200">📏 目標音数レンジ（1行あたりのリズム）</label>
-            <select id="select-mora-range" class="daw-input text-xs">
-              <option value="any">指定なし（自然な長さ）</option>
-              <option value="short">短め 6〜9音（童謡・手遊び・歯切れよいテンポ）</option>
-              <option value="medium">標準 10〜14音（J-POP・歌いやすい標準バランス）</option>
-              <option value="long">長め 15〜20音（早口・情報量多め・ボカロ/ラップ向け）</option>
-              <option value="shichigo">七五調リズム（7音・5音の和風・童謡調）</option>
-            </select>
-          </div>
-
-          <!-- マイ単語帳（追加・削除チップUI） -->
+          <!-- マイ単語帳 -->
           <div class="space-y-2">
             <label for="input-new-word" class="block text-xs font-bold text-slate-200">📖 マイ単語帳（歌詞に織り込む好きな単語）</label>
             <div class="flex gap-2">
@@ -373,7 +379,7 @@
             <div id="custom-words-list" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <!-- 色ブロック構成ビルダーUI -->
+          <!-- 色ブロック構成ビルダー -->
           <div class="space-y-3 pt-2 border-t border-slate-800">
             <div class="flex items-center justify-between">
               <label class="block text-xs font-bold text-slate-200">🧩 曲の型（構成プリセット）</label>
@@ -382,7 +388,7 @@
 
             <div id="preset-cards-grid" class="grid grid-cols-2 gap-2"></div>
 
-            <!-- パズル式構成ブロック列 -->
+            <!-- 構成ブロック編集エリア -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold text-slate-200">🧱 構成ブロック編集</span>
@@ -402,20 +408,17 @@
                 <button type="button" onclick="window.addStructureBlock('Aメロ')" class="text-[11px] px-2 py-1 rounded-md bg-blue-500/20 hover:bg-blue-500/35 text-blue-200 border border-blue-500/30">+ Aメロ</button>
                 <button type="button" onclick="window.addStructureBlock('Bメロ')" class="text-[11px] px-2 py-1 rounded-md bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-500/30">+ Bメロ</button>
                 <button type="button" onclick="window.addStructureBlock('サビ')" class="text-[11px] px-2 py-1 rounded-md bg-purple-500/25 hover:bg-purple-500/40 text-purple-200 border border-purple-500/40 font-bold">+ サビ</button>
-                <button type="button" onclick="window.addStructureBlock('Cメロ')" class="text-[11px] px-2 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-500/30">+ Cメロ</button>
                 <button type="button" onclick="window.addStructureBlock('ブリッジ')" class="text-[11px] px-2 py-1 rounded-md bg-orange-500/25 hover:bg-orange-500/40 text-orange-200 border border-orange-500/45 font-semibold">+ ブリッジ</button>
+                <button type="button" onclick="window.addStructureBlock('Cメロ')" class="text-[11px] px-2 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-500/30">+ Cメロ</button>
                 <button type="button" onclick="window.addStructureBlock('ラスサビ')" class="text-[11px] px-2 py-1 rounded-md bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 border border-rose-500/45 font-bold">+ ラスサビ</button>
                 <button type="button" onclick="window.addStructureBlock('1番')" class="text-[11px] px-2 py-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-500/30">+ 1番</button>
                 <button type="button" onclick="window.addStructureBlock('2番')" class="text-[11px] px-2 py-1 rounded-md bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 border border-teal-500/30">+ 2番</button>
-                <button type="button" onclick="window.addStructureBlock('3番')" class="text-[11px] px-2 py-1 rounded-md bg-lime-500/20 hover:bg-lime-500/35 text-lime-200 border border-lime-500/30">+ 3番</button>
                 <button type="button" onclick="window.addStructureBlock('コール/手遊び')" class="text-[11px] px-2 py-1 rounded-md bg-pink-500/20 hover:bg-pink-500/35 text-pink-200 border border-pink-500/30">+ コール/手遊び</button>
                 <button type="button" onclick="window.addStructureBlock('アウトロ')" class="text-[11px] px-2 py-1 rounded-md bg-slate-700/60 hover:bg-slate-700 text-slate-200 border border-slate-600">+ アウトロ</button>
               </div>
 
-              <!-- 並び替え・種類切替ブロック列 -->
               <div id="structure-blocks-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
 
-              <!-- マイ構成プリセット一覧 -->
               <div id="my-structures-wrap" class="hidden pt-2 border-t border-slate-800 space-y-1.5">
                 <div class="text-[11px] text-indigo-300 font-semibold">★ 保存したマイ構成プリセット：</div>
                 <div id="my-structures-list" class="flex flex-wrap gap-1.5"></div>
@@ -427,7 +430,7 @@
     </aside>
 
     <!-- ========================================================= -->
-    <!-- 右パネル：歌詞ノート＆ワンタップ調整                    -->
+    <!-- 右パネル：歌詞ノート＆音楽生成AI変換バー                  -->
     <!-- ========================================================= -->
     <section class="lg:col-span-7 space-y-4">
 
@@ -436,7 +439,7 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="flex-1 min-w-[220px]">
             <label for="project-title" class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">
-              SONG TITLE（直接書き換え・下の候補からワンクリック適用）
+              SONG TITLE（直接編集・下の候補からワンクリック適用）
             </label>
             <input
               type="text"
@@ -469,13 +472,11 @@
           </div>
         </div>
 
-        <!-- タイトル候補3案 -->
         <div class="space-y-1.5">
           <div class="text-[11px] text-slate-400">提案タイトル候補（タップで適用）：</div>
           <div id="title-candidates" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- コード進行＆アレンジガイド -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-900/90 border border-slate-800 rounded-xl p-3">
           <div>
             <div class="text-[10px] font-mono uppercase text-indigo-300">🎹 おすすめコード進行</div>
@@ -488,16 +489,47 @@
         </div>
       </div>
 
-      <!-- ワンタップ雰囲気チェンジ ＆ 出力バー -->
-      <div class="daw-panel p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-200">ワンタップ雰囲気チェンジ（🔒ロック中の行は絶対キープ！）</span>
+      <!-- アクションバー（音楽生成AI用変換ボタン ＋ 雰囲気チェンジ ＋ 書き出し） -->
+      <div class="daw-panel p-4 space-y-3.5">
+
+        <!-- 音楽生成AI用調整ボタン（Suno AI / Google Lyria） -->
+        <div class="bg-gradient-to-r from-indigo-950/80 via-slate-900 to-emerald-950/70 border border-indigo-500/35 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-white flex items-center gap-1.5">
+              <span>🎛️ 音楽生成AI用プロンプト自動変換（2026最新仕様準拠）</span>
+            </span>
+            <span class="text-[10px] font-mono text-slate-400">メタタグ・スタイル文を自動生成</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onclick="window.openAiExportModal('suno')"
+              class="py-2.5 px-4 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-md shadow-indigo-600/25 flex items-center justify-center gap-2 transition"
+            >
+              <span class="text-base">🎵</span>
+              <span>Suno AI用に調整（v5/v6形式）</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="window.openAiExportModal('lyria')"
+              class="py-2.5 px-4 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/25 flex items-center justify-center gap-2 transition"
+            >
+              <span class="text-base">🎼</span>
+              <span>Google Lyria用に調整（Lyria 3.5）</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ワンタップ雰囲気チェンジ -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span class="text-xs font-bold text-slate-200">ワンタップ雰囲気チェンジ（🔒ロック行は保護）</span>
           <span id="total-counter" class="text-xs font-mono text-indigo-300 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
             合計: 0文字 / 0音
           </span>
         </div>
 
-        <!-- 直感的な4つの雰囲気ボタン -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button type="button" onclick="window.transformMood('emotional')" class="py-2 px-3 rounded-xl text-xs font-bold bg-blue-950/70 hover:bg-blue-900/80 border border-blue-700/50 text-blue-200 transition">
             😢 もっと切なく
@@ -513,7 +545,7 @@
           </button>
         </div>
 
-        <!-- 出口ボタン（コピー・保存） -->
+        <!-- 出口ボタン -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
           <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
             <input type="checkbox" id="chk-export-headers" checked class="w-4 h-4 accent-indigo-600 rounded" />
@@ -524,7 +556,7 @@
             <button
               type="button"
               onclick="window.copyAllLyrics()"
-              class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition flex items-center gap-1.5"
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white shadow transition flex items-center gap-1.5"
             >
               <span>📋</span>
               <span>丸ごとコピー</span>
@@ -544,7 +576,6 @@
       <!-- セクション一覧 -->
       <div id="sections-container" class="space-y-4"></div>
 
-      <!-- セクション追加ボタン -->
       <button
         type="button"
         onclick="window.addEmptySection()"
@@ -559,7 +590,170 @@
   <!-- トースト通知 -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-[11000] pointer-events-none flex flex-col gap-2"></div>
 
-  <!-- 保存履歴モーダル -->
+  <!-- ========================================================= -->
+  <!-- モーダル1：音楽生成AI用エクスポート（Suno AI / Google Lyria） -->
+  <!-- ========================================================= -->
+  <div
+    id="ai-export-modal"
+    class="studio-modal-backdrop"
+    onclick="if(event.target === this) window.closeAiExportModal()"
+  >
+    <div class="studio-modal-box space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="tab-btn-suno"
+            onclick="window.switchAiExportTab('suno')"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition"
+          >
+            🎵 Suno AI (v5/v6)
+          </button>
+          <button
+            type="button"
+            id="tab-btn-lyria"
+            onclick="window.switchAiExportTab('lyria')"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition"
+          >
+            🎼 Google Lyria (3.5 / Clip)
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onclick="window.closeAiExportModal()"
+          class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Suno AI パネル -->
+      <div id="panel-suno" class="space-y-4">
+        <div class="bg-indigo-950/50 border border-indigo-500/35 rounded-xl p-3 text-xs text-indigo-200 leading-relaxed">
+          <strong>Suno AI v5 / v6 Custom Mode 最適化フォーマット：</strong><br />
+          重み付けの高い順（ジャンル → ムード → 主要楽器2〜3種 → ボーカル特性＆日本語指定 → BPM・音質）で構造化した英語スタイル文と、冒頭ボーカルアンカー＋歌唱ディレクション括弧タグ付き歌詞を出力します。
+        </div>
+
+        <!-- オプション -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl p-3">
+          <div>
+            <div class="text-xs font-bold text-white">🔤 Sunoの読み間違い防止（ひらがな補助モード）</div>
+            <div class="text-[11px] text-slate-400">ONにすると漢字の後に（よみがな）や読みやすい表記を補助します</div>
+          </div>
+          <input
+            type="checkbox"
+            id="chk-suno-hiragana"
+            onchange="window.refreshAiExportContent()"
+            class="w-5 h-5 accent-indigo-600 cursor-pointer"
+          />
+        </div>
+
+        <!-- 1) Style of Music 欄 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="out-suno-style" class="text-xs font-bold text-indigo-300">1. 「Style of Music」欄に貼るプロンプト（英語）</label>
+            <button
+              type="button"
+              onclick="window.copyTextarea('out-suno-style', 'Suno Style プロンプト')"
+              class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white"
+            >
+              📋 Styleをコピー
+            </button>
+          </div>
+          <textarea
+            id="out-suno-style"
+            rows="3"
+            readonly
+            class="daw-input font-mono text-xs text-indigo-100 leading-relaxed"
+          ></textarea>
+        </div>
+
+        <!-- 2) Lyrics 欄 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="out-suno-lyrics" class="text-xs font-bold text-indigo-300">2. 「Lyrics」欄に貼るメタタグ付き歌詞</label>
+            <button
+              type="button"
+              onclick="window.copyTextarea('out-suno-lyrics', 'Suno Lyrics メタタグ付き歌詞')"
+              class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white"
+            >
+              📋 Lyricsをコピー
+            </button>
+          </div>
+          <textarea
+            id="out-suno-lyrics"
+            rows="11"
+            readonly
+            class="daw-input font-mono text-xs text-slate-100 leading-relaxed"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Google Lyria パネル -->
+      <div id="panel-lyria" class="space-y-4 hidden">
+        <div class="bg-emerald-950/50 border border-emerald-500/35 rounded-xl p-3 text-xs text-emerald-200 leading-relaxed">
+          <strong>Google Lyria 3.5 / Lyria 3 Clip 統合プロンプトフレームワーク：</strong><br />
+          Google推奨の単一テキスト構成（<code class="text-emerald-300">[Genre &amp; style] + [Mood] + [Instrumentation] + [Tempo &amp; rhythm] + [Vocal style &amp; language]</code> ＋ <code class="text-emerald-300">Lyrics:</code> セクション展開）へ自動変換します。
+        </div>
+
+        <!-- オプション（目標尺 & タイムスタンプ） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-900 border border-slate-800 rounded-xl p-3">
+          <div class="space-y-1">
+            <label for="select-lyria-duration" class="block text-xs font-bold text-white">⏱️ 曲の目標尺</label>
+            <select
+              id="select-lyria-duration"
+              onchange="window.refreshAiExportContent()"
+              class="daw-input text-xs py-2"
+            >
+              <option value="30">30秒 (Lyria 3 Clip 標準)</option>
+              <option value="60">60秒 (ショートサイズ)</option>
+              <option value="120" selected>120秒 (2分・標準サイズ)</option>
+              <option value="180">180秒 (3分・フルサイズ)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between sm:px-2">
+            <div>
+              <div class="text-xs font-bold text-white">🕒 タイムスタンプ付与</div>
+              <div class="text-[10px] text-slate-400">例: [0:00 - 0:15] [Intro]</div>
+            </div>
+            <input
+              type="checkbox"
+              id="chk-lyria-timestamps"
+              checked
+              onchange="window.refreshAiExportContent()"
+              class="w-5 h-5 accent-emerald-500 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <!-- 統合プロンプト出力 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="out-lyria-prompt" class="text-xs font-bold text-emerald-300">Google Lyria 統合プロンプト（そのまま貼り付け）</label>
+            <button
+              type="button"
+              onclick="window.copyTextarea('out-lyria-prompt', 'Google Lyria 統合プロンプト')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white"
+            >
+              📋 統合プロンプトをコピー
+            </button>
+          </div>
+          <textarea
+            id="out-lyria-prompt"
+            rows="14"
+            readonly
+            class="daw-input font-mono text-xs text-slate-100 leading-relaxed"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- モーダル2：お気に入り履歴                                 -->
+  <!-- ========================================================= -->
   <div
     id="history-modal"
     class="studio-modal-backdrop"
@@ -607,216 +801,840 @@
       }
 
       // =========================================================
-      // 2. 全17ジャンル・大規模語彙データベース＆パーツ合成辞書
+      // 2. 全17ジャンル・超大容量語彙データベース
+      //    各ジャンルに専用プール（intro / verse / pre / chorus / bridge / final / outro / motifs / ono / enStyle）を完備
       // =========================================================
       const GENRES = {
         nursery: {
-          name: "童謡・手遊び歌",
+          name: "童謡 / みんなのうた・手遊び歌",
           bpm: "112",
           chords: "C → G → Am → F（明るい童謡進行）",
           note: "手拍子や振り付けと一緒に、明るくハキハキと元気に歌うのがおすすめ！",
           defaultMood: "kids",
-          onomatopoeia: ["きらきら", "ぴょんぴょん", "とんとん", "ふわふわ", "ニコニコ", "ぱちぱち", "くるくる", "ルンルン", "ぽかぽか", "もぐもぐ"],
-          scenes: ["おひさま笑う朝に", "おそらの雲の上で", "緑の野原のすみっこで", "お月さまが顔を出したら", "みんなで輪になって", "小さなポケットの中で"],
-          motifs: ["{KW}", "ことりさん", "おほしさま", "ちょうちょ", "おにぎり", "虹のすべりだい", "どんぐりころころ", "赤い長ぐつ"],
-          actions: ["手をつないで歩こう", "おててをたたこう", "いっしょに踊ろうよ", "げんきにおへんじしよう", "空までジャンプしよう", "みんなで笑っちゃおう"],
-          hooks: ["ららら みんなでうたおうよ", "{KW}といっしょに {ONO} だいぼうけん！", "手をたたこう ぱんぱんぱん！", "もういっかい あそぼうよ！"]
+          enGenre: "Japanese Children's Song, Nursery Rhyme, Playful Kids Pop",
+          enMood: "cheerful, innocent, heartwarming, bouncy",
+          enInstruments: "glockenspiel, acoustic piano, pizzicato strings, handclaps",
+          enVocal: "bright clear Japanese children and gentle singer vocals, crisp diction",
+          onomatopoeia: ["きらきら", "ぴょんぴょん", "とんとん", "ふわふわ", "ニコニコ", "ぱちぱち", "くるくる", "ルンルン", "ぽかぽか", "もぐもぐ", "ころころ", "ぷかぷか"],
+          motifs: ["{KW}", "ことりさん", "おほしさま", "ちょうちょ", "おにぎり", "虹のすべりだい", "どんぐりころころ", "赤い長ぐつ", "おひさま", "白い雲", "タンポポ", "小さなポケット"],
+          intro: [
+            "{ONO} {ONO} おひさま笑うよ",
+            "みんなでいっしょに {KW}のうた！",
+            "おててをたたこう ぱんぱんぱん！"
+          ],
+          verse: [
+            "おひさま笑う朝に {KW}が顔を出したよ",
+            "緑の野原のすみっこで {ONO} ステップ踏もう",
+            "おそらの雲の上まで {KW}といっしょに飛んでいこう",
+            "小さなポケットの中で 宝物が {ONO} 光ってる",
+            "お月さまが顔を出したら おほしさまも集まってきたよ",
+            "ことりさんもちょうちょさんも みんなで輪になって踊りだす",
+            "ぽかぽかお天気の日は 赤い長ぐつでお出かけしよう",
+            "どんぐりころころ転がって 森の音楽会が始まるよ"
+          ],
+          pre: [
+            "さあ じゅんびはいいかな？ せーのっ！",
+            "おててをつないで 輪になったら",
+            "大きな声で おへんじしよう はーい！",
+            "くるくる回って ジャンプの合図！"
+          ],
+          chorus: [
+            "{ONO} {ONO} {KW}といっしょに だいぼうけん！",
+            "ららら みんなでうたおうよ 空までとどけこのメロディ",
+            "手をたたこう ぱちぱちぱち！ 笑顔がいっぱい咲いちゃうね",
+            "ぴょんぴょん跳ねたら 雲にもタッチできそうだよ",
+            "ニコニコ笑えば 毎日がすてきな宝物になる",
+            "もういっかい あそぼうよ！ 明日もずっとともだちだね"
+          ],
+          bridge: [
+            "おひさまが沈んだら おやすみなさいの合図だね",
+            "そっと目を閉じて ゆめの中でも {KW}とあそぼう",
+            "きらきらおほしさまが やさしく見守ってくれてるよ"
+          ],
+          final: [
+            "せーのでジャンプ！ {KW}といっしょに どこまでも！",
+            "ららら みんなでうたおうよ 世界じゅうが笑顔になる！",
+            "ばんざーい！ 今日も最高にたのしかったね！"
+          ],
+          outro: [
+            "{ONO} {ONO} またあしたね♪",
+            "バイバイ バイバイ おててをふろう♪"
+          ]
         },
+
         jpop: {
           name: "J-POP / 王道ポップス",
           bpm: "128",
           chords: "F → G → Em → Am（王道進行）",
-          note: "Aメロは語りかけるように、サビで一気に視界が開けるメロディライン。",
+          note: "Aメロは日常の情景を語りかけるように、サビで一気に視界が開けるメロディライン。",
           defaultMood: "emotional",
-          onomatopoeia: ["ふわり", "そっと", "きらり", "じんわり", "ゆらゆら"],
-          scenes: ["改札を抜けた夕暮れに", "コンビニの白い明かりの下で", "イヤホンを外した瞬間に", "信号待ちの交差点で", "見慣れた通学路の途中で", "ベランダの夜風に吹かれながら"],
-          motifs: ["{KW}", "ポケットのスマホ", "言えなかった言葉", "白い息", "未送信のメッセージ", "あの日くれた笑顔"],
-          actions: ["立ち止まって空を見上げた", "ポケットの中で握りしめた", "歩き出す理由を探していた", "強がりの笑顔を浮かべた", "思い出のページをめくった"],
-          hooks: ["{KW}の向こう側へ 今すぐ駆け出そう", "どんな明日が来ても {1P}は歌い続ける", "さよならの代わりに ありがとうを叫ぶよ", "何度でもやり直せる ここから始めよう"]
+          enGenre: "J-Pop, Contemporary Japanese Pop Rock",
+          enMood: "emotional, uplifting, nostalgic, hopeful",
+          enInstruments: "bright acoustic piano, clean electric guitar, lush strings, tight pop drums",
+          enVocal: "expressive Japanese vocals, clear falsetto transitions, heartfelt delivery",
+          onomatopoeia: ["ふわり", "そっと", "きらり", "じんわり", "ゆらゆら", "さらさら", "ひらり"],
+          motifs: ["{KW}", "ポケットのスマホ", "言えなかった言葉", "白い息", "未送信のメッセージ", "あの日くれた笑顔", "改札前の人混み", "夕焼けのグラデーション", "駅までの坂道", "古いイヤホン"],
+          intro: [
+            "いつもの帰り道で ふと立ち止まった",
+            "{KW}の記憶が そっと目を覚ます"
+          ],
+          verse: [
+            "改札を抜けた夕暮れに {KW}の影を探していた",
+            "コンビニの白い明かりの下で 缶コーヒーの温もりを分け合った",
+            "片方ずつのイヤホンから 同じメロディが流れていたね",
+            "信号待ちの交差点で 見上げた空がやけに広くて",
+            "見慣れた通学路の途中で 季節が変わる匂いに気づいた",
+            "ベランダの夜風に吹かれながら 消せない履歴を何度も見返した",
+            "人混みの中で立ち止まるたび 君の声が背中を押してくれる",
+            "何気ない毎日の隙間に {KW}がずっと息をしていた"
+          ],
+          pre: [
+            "ねえ どうして大事なことほど 言葉にできないんだろう",
+            "あと一歩だけ踏み出せたなら 景色は変わるのかな",
+            "立ち止まるたびに 胸の奥がぎゅっと締めつけられる",
+            "強がりの笑顔の裏側に 隠した本音を今解き放つよ"
+          ],
+          chorus: [
+            "{KW}の向こう側へ 今すぐ駆け出そう 風を切って",
+            "どんな明日が来ても {1P}は歌い続ける 君に届くまで",
+            "さよならの代わりに ありがとうを叫ぶよ この空の下で",
+            "何度でもやり直せる ここから始めよう 涙を拭いて",
+            "不器用なままでもいい 昨日より少しだけ好きになれるから",
+            "光と影を抱きしめて まだ見ぬ未来へ手を伸ばそう"
+          ],
+          bridge: [
+            "もしも時間を巻き戻せるとしても {1P}はきっと同じ道を選ぶ",
+            "遠回りした日々さえ すべて今日に繋がっていたんだ",
+            "静かな夜が明けるころ 新しい朝日が街を染めていく"
+          ],
+          final: [
+            "何度でも名前を呼ぶよ {KW}が照らすこの場所で！",
+            "涙の跡さえ明日への地図になる もう迷わない！",
+            "最高の笑顔で 未来のドアを今開け放とう！"
+          ],
+          outro: [
+            "{KW}のメロディが いつまでも響いてる",
+            "そっと歩き出す 新しい季節の中へ"
+          ]
         },
+
         rock: {
           name: "ギターロック / 疾走バンド",
-          bpm: "172",
-          chords: "Am → F → C → G（小室・ロック進行）",
-          note: "歪んだギターリフと8ビートの疾走感。語尾を言い切るストレートな歌唱。",
+          bpm: "174",
+          chords: "Am → F → C → G（疾走マイナーロック進行）",
+          note: "歪んだギターリフと8ビートの疾走感。語尾を言い切るストレートで熱量の高い歌唱。",
           defaultMood: "passionate",
-          onomatopoeia: ["ガンガン", "ビリビリ", "バチバチ", "ドクドク", "ズキズキ"],
-          scenes: ["錆びついたフェンス越しに", "アスファルトを蹴り上げて", "真夜中のスタジオの隅で", "向かい風が吹きつけるホームで", "破り捨てたノートの前で"],
-          motifs: ["{KW}", "擦り切れたスニーカー", "歪んだギターの音", "鳴り止まない心臓", "ちっぽけなプライド", "未完成の地図"],
-          actions: ["答えのない空を睨みつけた", "震える拳を突き上げた", "誰かのルールを飛び越えた", "喉が枯れるまで叫び続けた", "ゼロから全部書き換えた"],
-          hooks: ["突き抜けろ {KW}の壁をぶち壊して！", "{1P}の鼓動が鳴り止むその日まで走れ！", "限界なんて言葉は 今ここで焼き捨てろ！", "最高速のスピードで 未来を掴み取れ！"]
+          enGenre: "Japanese Guitar Rock, J-Rock, Alternative Band",
+          enMood: "energetic, driving, rebellious, passionate",
+          enInstruments: "overdriven electric guitars, punchy bassline, fast 8-beat acoustic drums",
+          enVocal: "raw passionate Japanese vocals, powerful chest voice, energetic shouts",
+          onomatopoeia: ["ガンガン", "ビリビリ", "バチバチ", "ドクドク", "ズキズキ", "ガツンと"],
+          motifs: ["{KW}", "擦り切れたスニーカー", "歪んだギターの音", "鳴り止まない心臓", "ちっぽけなプライド", "未完成の地図", "錆びついたフェンス", "破り捨てたノート"],
+          intro: [
+            "ワン・ツー・スリー・フォー！ 鳴らせディストーション！",
+            "鼓動が刻むカウントゼロで 走り出せ！"
+          ],
+          verse: [
+            "錆びついたフェンス越しに 答えのない空を睨みつけた",
+            "アスファルトを蹴り上げて 擦り切れたスニーカーで駆け抜ける",
+            "真夜中のスタジオの隅で 歪んだギターが本音を叫んだ",
+            "向かい風が吹きつけるホームで 握りしめた拳が震えていた",
+            "破り捨てたノートの切れ端に 消えない衝動が焼き付いている",
+            "誰かが決めた正解なんて 最初から興味もなかったんだ",
+            "時計の針がゼロを指す前に {KW}の残像を追い越していく",
+            "不器用な呼吸のまま 泥だらけの明日へ飛び込んでやる"
+          ],
+          pre: [
+            "加速していく鼓動が もう誰にも止められない",
+            "言い訳ばかり並べるのは 今日で終わりにするんだ",
+            "胸の奥でくすぶる火花に 今すぐ火をつけろ",
+            "限界の境界線を 目の前で塗り替えてやる"
+          ],
+          chorus: [
+            "突き抜けろ！ {KW}の壁をぶち壊してその先へ！",
+            "{1P}の鼓動が鳴り止むその日まで 全速力で走れ！",
+            "限界なんて言葉は 今ここで焼き捨てろ！",
+            "最高速のスピードで 誰にも奪えない未来を掴み取れ！",
+            "喉が枯れるまで叫べ！ この声が届く場所まで！",
+            "ゼロから全部書き換えろ！ {1P}たちの時代を始めるんだ！"
+          ],
+          bridge: [
+            "暗闇の中で立ち尽くす夜も ギターの音だけは嘘をつかなかった",
+            "傷跡の数だけ 強くなれると信じていたから",
+            "静寂を切り裂くスネアの合図で もう一度立ち上がる！"
+          ],
+          final: [
+            "ぶち抜け！ {KW}の向こうに広がる光の中へ！",
+            "終わらないロックンロールを 魂の限りかき鳴らせ！",
+            "今この瞬間が すべての始まりだ！"
+          ],
+          outro: [
+            "鳴り止まないフィードバックの余韻の中で",
+            "俺たちはまだ 走り続ける！"
+          ]
         },
+
         punk: {
           name: "パンク / メロコア",
-          bpm: "194",
-          chords: "C → G → Am → F（高速2ビート）",
+          bpm: "196",
+          chords: "C → G → Am → F（高速2ビート・メロコア進行）",
           note: "2分台で駆け抜けるショート＆ストレート！シンガロングできる掛け声を重視。",
           defaultMood: "passionate",
-          onomatopoeia: ["ワン・ツー", "オイ！オイ！", "ガンガン", "ぶっ飛ばせ"],
-          scenes: ["退屈な教室を飛び出して", "ボロボロのチャリにまたがって", "深夜のガード下で", "雨に打たれながら"],
-          motifs: ["{KW}", "3コードのロックンロール", "ボロボロのTシャツ", "熱い衝動", "自由のチケット"],
-          actions: ["全部笑い飛ばしてやる", "真っ直ぐ前だけ見て走る", "理屈なんてゴミ箱へ放り投げた", "仲間と肩を組んで歌う"],
-          hooks: ["オーライ！{KW}があれば何もいらない！", "立ち上がれ！何度転んだって関係ない！", "今夜だけは すべて忘れて飛び跳ねろ！", "声を上げろ！世界を変えるのは{1P}たちだ！"]
+          enGenre: "Melodic Hardcore, Japanese Skate Punk, Pop Punk",
+          enMood: "explosive, fast, anthemic, carefree",
+          enInstruments: "fast palm-muted punk guitars, rapid snare 2-beat drums, driving bass",
+          enVocal: "energetic fast Japanese vocals, gang vocals, anthemic sing-along chorus",
+          onomatopoeia: ["ワン・ツー！", "オイ！オイ！", "ガンガン", "ぶっ飛ばせ", "ドカンと"],
+          motifs: ["{KW}", "3コードのロックンロール", "ボロボロのTシャツ", "熱い衝動", "自由のチケット", "深夜のガード下", "ボロボロのチャリ"],
+          intro: [
+            "オイ！オイ！オイ！ 準備はいいか！？",
+            "1, 2, 3, GO! ぶっ飛ばしていくぜ！"
+          ],
+          verse: [
+            "退屈な教室を飛び出して 自由のチケットをポケットに詰めた",
+            "ボロボロのチャリにまたがって 深夜のガード下を全速力で抜ける",
+            "理屈なんてゴミ箱へ放り投げた 3コードがあればそれでいい",
+            "雨に打たれながら笑い飛ばした 濡れたTシャツさえ勲章だ",
+            "教科書に載っていない答えを 俺たちはストリートで見つけたんだ",
+            "難しい顔して悩むより まずはデカい音でかき鳴らせ"
+          ],
+          pre: [
+            "誰に笑われたって 構うもんか！",
+            "拳を上げろ！ 仲間たちが待ってるぜ！"
+          ],
+          chorus: [
+            "オーライ！ {KW}があれば何もいらない！",
+            "立ち上がれ！ 何度転んだって関係ない！",
+            "今夜だけは すべて忘れて飛び跳ねろ！",
+            "声を上げろ！ 世界を変えるのは{1P}たちだ！",
+            "シンガロング！ 肩を組んで朝まで歌い明かせ！"
+          ],
+          bridge: [
+            "もしも明日が来なくても 後悔なんてひとつもない",
+            "全力で駆け抜けた今日が すべてだから！"
+          ],
+          final: [
+            "ラストスパート！ {KW}と一緒に限界を超えろ！",
+            "オイ！オイ！ 最後まで全力で飛び跳ねろ！"
+          ],
+          outro: [
+            "サンキュー！ またライブハウスで会おうぜ！"
+          ]
         },
+
         ballad: {
           name: "バラード / エモーショナル",
-          bpm: "76",
+          bpm: "74",
           chords: "C → G/B → Am → Em → F → C/E → Dm7 → G（カノン進行）",
-          note: "ピアノとストリングスが寄り添う構成。語尾の余韻とブレスを大切に。",
+          note: "ピアノとストリングスが寄り添う構成。語尾の余韻と息遣いを大切に。",
           defaultMood: "emotional",
-          onomatopoeia: ["しとしと", "ほろり", "そっと", "静かに", "じんわり"],
-          scenes: ["窓ガラスを伝う雨粒を見ながら", "時計の針だけが響く部屋で", "駅前のイルミネーションが消える頃", "季節がひとつ過ぎ去ったあとで", "最後のバスを見送った夜に"],
-          motifs: ["{KW}", "冷めたマグカップ", "古びた写真", "優しすぎた声", "こぼれ落ちた涙", "約束の指輪"],
-          actions: ["名前を小さく呟いた", "戻らない日々を抱きしめた", "強がる癖をやっと手放した", "同じ夜空を見上げていた", "さよならの意味を知った"],
-          hooks: ["愛してる ただそれだけが言えなくて", "{KW}の記憶が 今も{1P}を温めるから", "離れていても 同じ空の下で繋がってる", "ありがとう あなたに出会えて本当によかった"]
+          enGenre: "Japanese Piano Ballad, Orchestral J-Pop Ballad",
+          enMood: "tearful, tender, nostalgic, deeply emotional",
+          enInstruments: "solo grand piano, sweeping orchestral strings, soft brushed drums, warm bass",
+          enVocal: "intimate breathy Japanese vocals, emotional vibrato, soaring climax",
+          onomatopoeia: ["しとしと", "ほろり", "そっと", "静かに", "じんわり", "はらり"],
+          motifs: ["{KW}", "冷めたマグカップ", "古びた写真", "優しすぎた声", "こぼれ落ちた涙", "約束の指輪", "窓ガラスの雨粒", "最後のバス"],
+          intro: [
+            "静かなピアノの音色だけが 部屋に溶けていく",
+            "{KW}の記憶を そっと辿るように"
+          ],
+          verse: [
+            "窓ガラスを伝う雨粒を ただ黙って数えていた",
+            "時計の針だけが響く部屋で 君の温もりを探している",
+            "駅前のイルミネーションが消える頃 最後のバスを見送った",
+            "季節がひとつ過ぎ去ったあとで 古びた写真の笑顔に気づいた",
+            "冷めたマグカップに残った香りが 今でも胸を締めつける",
+            "優しすぎた君の声を思い出すたび 強がる癖がほどけていく"
+          ],
+          pre: [
+            "言葉にすれば壊れてしまいそうで ずっと飲み込んでいた",
+            "さよならの意味さえ まだ受け止めきれずにいるよ",
+            "会いたいと願うほど 夜の静けさが深くなる"
+          ],
+          chorus: [
+            "愛してる ただそれだけが言えなくて 涙がこぼれた",
+            "{KW}の記憶が 今も{1P}を温めるから 歩いていける",
+            "離れていても 同じ夜空の下で 確かに繋がってる",
+            "ありがとう あなたに出会えて本当によかった 心から",
+            "いくつ季節が巡っても この想いだけは色褪せない"
+          ],
+          bridge: [
+            "もしも願いがひとつ叶うなら もう一度だけ名前を呼びたい",
+            "あなたの幸せを 誰よりも遠くから祈っているよ"
+          ],
+          final: [
+            "ありがとう あなたのくれた光が 永遠に照らしてる",
+            "{KW}の空へ この愛の歌が どうか届きますように"
+          ],
+          outro: [
+            "静かに降り止む雨のあと 朝日が差し込む",
+            "おやすみ 大切な人よ"
+          ]
         },
+
         rnb: {
           name: "R&B / ソウル",
           bpm: "92",
-          chords: "FM7 → Em7 → Dm7 → CM7（メロウ・セブンス）",
+          chords: "FM7 → Em7 → Dm7 → CM7（メロウ・セブンス進行）",
           note: "16ビートのハネたグルーヴとフェイク。大人びた余裕と余韻を重視。",
           defaultMood: "emotional",
-          onomatopoeia: ["ゆらり", "とろける", "しっとりと", "ふっと"],
-          scenes: ["キャンドルが揺れるミッドナイト", "グラスの氷が溶ける音の中で", "雨上がりの舗道に映るネオン", "深夜のレコード針が回る部屋で"],
-          motifs: ["{KW}", "甘い香水の余韻", "ジャズの旋律", "深夜のメッセージ", "絡み合う指先", "ベルベットの夜"],
-          actions: ["言葉よりも深く見つめ合った", "ビートに身を委ねて踊った", "駆け引きさえも楽しんでいた", "素顔のままで寄り添った"],
-          hooks: ["Slow down... {KW}に溶けていく夜", "言葉はいらない ただそばにいてほしい", "Midnight groove 君のすべてを感じてる", "朝が来るまで この夢を終わらせないで"]
+          enGenre: "Japanese R&B, Neo-Soul, Urban Contemporary",
+          enMood: "sensual, smooth, laid-back, soulful",
+          enInstruments: "Rhodes electric piano, deep sub bass, crisp 16-beat rimshot drums, silky synth pads",
+          enVocal: "smooth soulful Japanese vocals, melismatic runs, intimate falsetto",
+          onomatopoeia: ["ゆらり", "とろける", "しっとりと", "ふっと", "メロウに"],
+          motifs: ["{KW}", "甘い香水の余韻", "ジャズの旋律", "深夜のメッセージ", "絡み合う指先", "ベルベットの夜", "グラスの氷"],
+          intro: [
+            "Yeah... Midnight vibe, just you and me",
+            "グラスの氷が溶ける音に 耳を澄ませて"
+          ],
+          verse: [
+            "キャンドルが揺れるミッドナイト 甘い香水の余韻が漂う",
+            "グラスの氷が溶ける音の中で 言葉よりも深く見つめ合った",
+            "雨上がりの舗道に映るネオンが ふたりの影を優しく揺らす",
+            "深夜のレコード針が回る部屋で 素顔のままで寄り添っていた",
+            "駆け引きさえも楽しんでいた 曖昧な距離が心地よくて"
+          ],
+          pre: [
+            "時計の針なんて もう気にしなくていいよ",
+            "ビートに身を委ねて 心のままに近づいて"
+          ],
+          chorus: [
+            "Slow down... {KW}に溶けていく夜 離したくない",
+            "言葉はいらない ただそばにいてほしい 今夜だけは",
+            "Midnight groove 君のすべてを感じてる 鼓動の奥で",
+            "朝が来るまで この夢を終わらせないで Baby"
+          ],
+          bridge: [
+            "誰にも見せない弱さも すべて受け止めるから",
+            "絡み合う指先から 確かな愛が伝わってくる"
+          ],
+          final: [
+            "Forever in this groove {KW}の中で踊り続けよう",
+            "夜が明けても 消えないメロディを君に捧ぐよ"
+          ],
+          outro: [
+            "Stay with me... 甘い余韻を残したまま"
+          ]
         },
+
         citypop: {
           name: "シティポップ / チル・夜系",
           bpm: "106",
           chords: "FM7 → E7 → Am7 → Gm7 C7（丸サ・アーバン進行）",
           note: "カッティングギターとエレピの心地よい浮遊感。80年代風の都会的な情景。",
           defaultMood: "bright",
-          onomatopoeia: ["きらめく", "ゆらゆら", "さらり", "メロウに"],
-          scenes: ["午前二時の湾岸ハイウェイで", "オレンジ色の街灯が流れる車窓", "ビルの屋上から見下ろす夜景", "海沿いのパーキングエリアで", "FMラジオが途切れるトンネルで"],
-          motifs: ["{KW}", "赤いテールランプ", "プラスチックの恋", "真夜中のカセットテープ", "潮風の香り", "都会の三日月"],
-          actions: ["アクセルを少しだけ緩めた", "ミラー越しに過去を追い越した", "言葉にできない距離を楽しんだ", "夜明けのブルーを待っていた"],
-          hooks: ["Midnight Cruise {KW}を抜けてどこまでも", "ネオンの海を泳ぐように 君と走りたい", "時計の針を止めて 夢の続きを踊ろう", "トワイライトに染まる街で {1P}は恋をする"]
+          enGenre: "Japanese City Pop, 80s Urban Funk, Shibuya-kei Chill",
+          enMood: "nostalgic, breezy, stylish, midnight romantic",
+          enInstruments: "funky rhythm electric guitar, DX7 electric piano, slap bass, crisp snare groove",
+          enVocal: "breezy effortless Japanese vocals, 80s retro pop elegance",
+          onomatopoeia: ["きらめく", "ゆらゆら", "さらり", "メロウに", "きらり"],
+          motifs: ["{KW}", "赤いテールランプ", "プラスチックの恋", "真夜中のカセットテープ", "潮風の香り", "都会の三日月", "湾岸ハイウェイ"],
+          intro: [
+            "FMラジオから流れる 80年代のメロウなビート",
+            "深夜のハイウェイへ アクセルを踏み込む"
+          ],
+          verse: [
+            "午前二時の湾岸ハイウェイで 赤いテールランプが川のように流れる",
+            "オレンジ色の街灯が車窓を掠め 都会の三日月が微笑んでいる",
+            "ビルの屋上から見下ろす夜景は まるで宝石箱をひっくり返したみたい",
+            "海沿いのパーキングエリアで 少しだけ開けた窓から潮風が滑り込む",
+            "FMラジオが途切れるトンネルで 真夜中のカセットテープが回り続ける",
+            "冷めたカフェラテのグラスに ネオンサインがゆらゆら揺れている"
+          ],
+          pre: [
+            "ミラー越しに昨日までの迷いを そっと追い越していく",
+            "言葉にできない距離さえ ドラマチックな魔法に変わる"
+          ],
+          chorus: [
+            "Midnight Cruise {KW}を抜けてどこまでも走ろう",
+            "ネオンの海を泳ぐように 君とふたりで踊りたい",
+            "時計の針を止めて 夢の続きを今夜も描こう",
+            "トワイライトに染まる街で {1P}はもう一度恋をする",
+            "Plastic Love みたいに甘くて切ない風のメロディ"
+          ],
+          bridge: [
+            "夜明けのブルーが水平線を染め始めるころ",
+            "この魔法が解けても 君の笑顔だけは消えない"
+          ],
+          final: [
+            "どこまでも続くハイウェイ {KW}の輝きを抱きしめて！",
+            "朝日が昇るその瞬間まで ミッドナイト・クルーズは終わらない！"
+          ],
+          outro: [
+            "波音とカッティングギターが 朝焼けに溶けていく"
+          ]
         },
+
         vocaloid: {
           name: "ボカロ / ハイスピード・電脳",
-          bpm: "190",
+          bpm: "192",
           chords: "F#m → D → E → C#m（高速マイナー進行）",
           note: "息継ぎなしの高速メロディと詰め込み語彙。シニカルかつエモーショナルに。",
           defaultMood: "dark",
-          onomatopoeia: ["チクタク", "0と1", "パラパラ", "ぐるぐる", "バグる"],
-          scenes: ["モニターの青白い光の中で", "秒針が狂ったように回る部屋で", "電子の海を彷徨う深夜0時", "矛盾だらけのタイムラインで", "白紙のキャンバスを前にして"],
-          motifs: ["{KW}", "未定義の感情", "壊れたメトロノーム", "存在証明のコード", "逆説のアルゴリズム", "透明な仮面"],
-          actions: ["正解率ゼロの賭けに出た", "感情の回路をショートさせた", "言葉のナイフで現実を切り裂いた", "ループする世界から脱走した"],
-          hooks: ["回れ回れ万華鏡 {KW}が砕け散る音の中で！", "不完全なメロディで 世界をバグらせてしまえ！", "ゼロとイチの狭間で {1P}は確かに生きている！", "さあカウントゼロで すべてを塗り替えろ！"]
+          enGenre: "Vocaloid Rock, Denpa J-Pop, High-Speed Electronic Pop",
+          enMood: "frenetic, cybernetic, cynical, hyper-emotional",
+          enInstruments: "rapid arpeggiated synths, distorted guitar, hyper-fast breakbeat drums, chiptune leads",
+          enVocal: "high-pitched crystal-clear Japanese Vocaloid style vocals, rapid-fire syllables",
+          onomatopoeia: ["チクタク", "0と1", "パラパラ", "ぐるぐる", "バグる", "カチカチ"],
+          motifs: ["{KW}", "未定義の感情", "壊れたメトロノーム", "存在証明のコード", "逆説のアルゴリズム", "透明な仮面", "モニターの青白い光"],
+          intro: [
+            "システム起動 0と1の境界線でエラー発生！",
+            "カウントダウン 3, 2, 1... 思考回路が暴走する！"
+          ],
+          verse: [
+            "モニターの青白い光の中で 未定義の感情がノイズを吐き出す",
+            "秒針が狂ったように回る部屋で 壊れたメトロノームが拍子を刻む",
+            "電子の海を彷徨う深夜0時 矛盾だらけのタイムラインをスクロールする",
+            "白紙のキャンバスを前にして 存在証明のコードを必死に打ち込んだ",
+            "透明な仮面を被ったまま 誰かの期待通りのアルゴリズムを演じてる",
+            "{KW}という名のバグが 論理回路のすべてを埋め尽くしていく"
+          ],
+          pre: [
+            "正解率ゼロの賭けに出る準備はできてるか？",
+            "感情の回路をショートさせて リミッターを解除しろ！"
+          ],
+          chorus: [
+            "回れ回れ万華鏡 {KW}が砕け散る音の中で！",
+            "不完全なメロディで 退屈な世界をバグらせてしまえ！",
+            "ゼロとイチの狭間で {1P}は確かにここで生きている！",
+            "さあカウントゼロで すべての常識を塗り替えろ！",
+            "言葉のナイフで現実を切り裂いて 未来へダイブしろ！"
+          ],
+          bridge: [
+            "もしもこの世界が誰かの作ったシミュレーションだとしても",
+            "胸の奥で鳴り響くこの痛みだけは 本物なんだ！"
+          ],
+          final: [
+            "オーバーフロー！ {KW}の閃光で夜空を焼き尽くせ！",
+            "最後まで息継ぎなしで 魂のコードを叫び続けろ！"
+          ],
+          outro: [
+            "再起動完了…… 新しい世界へようこそ"
+          ]
         },
+
         edm: {
           name: "EDM / ハウス",
           bpm: "128",
-          chords: "Am → F → C → G（アンセム・ビルドアップ）",
+          chords: "Am → F → C → G（アンセム・ビルドアップ進行）",
           note: "短いフレーズの反復で高揚感を高め、ドロップで一気に爆発させる構成。",
           defaultMood: "bright",
-          onomatopoeia: ["Hands up!", "Boom!", "キラキラ", "ドキドキ"],
-          scenes: ["レーザーが交差するフロアの真ん中で", "朝日が昇るビーチフェスで", "重低音が床を揺らす瞬間に", "星空の下のダンスフロアで"],
-          motifs: ["{KW}", "ミラーボールの光", "最高潮のビート", "止まらないパルス", "無限のエネルギー"],
-          actions: ["両手を空へ突き上げた", "リズムとひとつに溶け合った", "重力を忘れて飛び跳ねた", "夜明けまで踊り明かした"],
-          hooks: ["Put your hands up! {KW}の波に乗れ！", "Feel the beat! 今この瞬間がすべて！", "Drop the bass! どこまでも高く飛べるさ！", "朝日が昇るまで 止まらないパーティー！"]
+          enGenre: "Progressive House, Festival EDM, J-Dance Pop",
+          enMood: "euphoric, uplifting, festival anthem, energetic",
+          enInstruments: "supersaw lead synths, heavy four-on-the-floor kick, risers, sidechained bass",
+          enVocal: "soaring bright Japanese festival vocals, anthemic hooks, vocal chops",
+          onomatopoeia: ["Hands up!", "Boom!", "キラキラ", "ドキドキ", "Jump!"],
+          motifs: ["{KW}", "ミラーボールの光", "最高潮のビート", "止まらないパルス", "無限のエネルギー", "朝日のビーチ"],
+          intro: [
+            "Feel the pulse... 鼓動がビートと重なる",
+            "1, 2, 3, Let's go!"
+          ],
+          verse: [
+            "レーザーが交差するフロアの真ん中で すべての迷いが光に溶けていく",
+            "重低音が床を揺らす瞬間に 昨日までの憂鬱は吹き飛んだ",
+            "星空の下のダンスフロアで 知らない誰かと笑顔を交わした",
+            "ミラーボールの光が降り注ぐたび 新しい自分に出会える気がする"
+          ],
+          pre: [
+            "高鳴るリズムが 頂点へと駆け上がる！",
+            "Put your hands up! 準備はいいか！？ 3, 2, 1, Drop!"
+          ],
+          chorus: [
+            "Put your hands up! {KW}の波に乗ってどこまでも！",
+            "Feel the beat! 今この瞬間が人生のすべて！",
+            "Drop the bass! 重力を忘れて空高く飛び跳ねろ！",
+            "朝日が昇るまで 終わらない最高のパーティー！",
+            "無限のエネルギーを解き放って 世界を揺らせ！"
+          ],
+          bridge: [
+            "静かなブレイクの中で みんなの息遣いがひとつになる",
+            "もう一度最高潮のビートへ 駆け上がるよ！"
+          ],
+          final: [
+            "Climax! {KW}の光を浴びて 全力でジャンプしろ！",
+            "We are unstoppable! 夜明けの空へ手を突き上げろ！"
+          ],
+          outro: [
+            "Echoes of the night... 最高の余韻を抱いて"
+          ]
         },
+
         hiphop: {
-          name: "ヒップホップ / ラップ",
+          name: "ヒップホップ / ラップ（韻踏み強化）",
           bpm: "94",
-          chords: "Dm7 → Gm7 → Am7 → Dm7（ローファイ・ブームバップ）",
+          chords: "Dm7 → Gm7 → Am7 → Dm7（ローファイ・ブームバップ進行）",
           note: "行末の母音とリズムのハネを強調。語り口調からパンチラインへの緩急。",
           defaultMood: "passionate",
-          onomatopoeia: ["Yo!", "Check it", "カチカチ", "ズンズン"],
-          scenes: ["コンクリートジャングルの片隅で", "深夜のコンビニ前のストリート", "ヘッドフォンで世界をミュートして", "誰もいない公園のベンチで", "朝焼けが滲む歩道橋の上で"],
-          motifs: ["{KW}", "ノートに刻んだライム", "ボロボロのキックス", "本物のリアル", "逆転のシナリオ", "街のノイズ"],
-          actions: ["自分のペースでビートを刻んだ", "雑音だらけの外野を黙らせた", "昨日までの失敗を武器に変えた", "マイク一本で未来を切り開いた"],
-          hooks: ["Keep on moving {KW}を背負って走るミッドナイト", "{1P}の言葉が空気を揺らすまで止まらない", "ゼロから這い上がる これが{1P}のスタイル", "曇り空を突き破って 必ず掴むサンライズ"]
+          enGenre: "Japanese Hip-Hop, Boom Bap Rap, Melodic Trap",
+          enMood: "confident, gritty, rhythmic, introspective",
+          enInstruments: "punchy boom-bap drum break, deep 808 bassline, jazzy sample loop",
+          enVocal: "rhythmic Japanese rap flow, tight internal rhymes, confident delivery",
+          onomatopoeia: ["Yo!", "Check it", "カチカチ", "ズンズン", "Yeah"],
+          motifs: ["{KW}", "ノートに刻んだライム", "ボロボロのキックス", "本物のリアル", "逆転のシナリオ", "街のノイズ", "マイク一本"],
+          intro: [
+            "Yo, check one two... 深夜のストリートから発信中",
+            "ビートが鳴り出せば そこが俺のステージだ"
+          ],
+          verse: [
+            "コンクリートジャングルの片隅で ノートに刻んだライムを研ぎ澄ます",
+            "深夜のコンビニ前のストリート ボロボロのキックスで未来へ踏み出す",
+            "ヘッドフォンで雑音をミュートして 自分だけのリアルを音に変える",
+            "誰もいない公園のベンチで 逆転のシナリオを何度も書き直した",
+            "朝焼けが滲む歩道橋の上で 昨日までの後悔をすべて置き去りにする",
+            "{KW}を背負って歩くミッドナイト 誰の真似でもないオリジナルのスタイル"
+          ],
+          pre: [
+            "外野のノイズなんて 全部ビートでかき消す",
+            "マイク一本握りしめて 今ここから証明するぜ"
+          ],
+          chorus: [
+            "Keep on moving {KW}を胸に走るミッドナイト",
+            "{1P}の言葉が空気を揺らすまで 絶対に止まらない",
+            "ゼロから這い上がる これが{1P}の生き様とスタイル",
+            "曇り空を突き破って 必ず掴み取るサンライズ",
+            "踏み鳴らせリズム 限界なんて最初から存在しない"
+          ],
+          bridge: [
+            "失敗の数だけ歌詞が深くなる 傷跡さえもフロウの一部に変わる",
+            "静かな夜を越えた者だけが 見られる景色がある"
+          ],
+          final: [
+            "最終章のパンチライン {KW}と共に頂点へ駆け上がれ！",
+            "鳴り響くベースライン 俺たちの物語はまだ始まったばかりだ！"
+          ],
+          outro: [
+            "Yeah... Peace out. 明日もまたビートの上で会おう"
+          ]
         },
+
         lofi: {
           name: "ローファイ・チル",
-          bpm: "82",
-          chords: "CM7 → Am7 → Dm7 → G7（ジャジー・ループ）",
+          bpm: "80",
+          chords: "CM7 → Am7 → Dm7 → G7（ジャジー・チルループ）",
           note: "レコードノイズと雨音に溶けるような、力を抜いたウィスパーボイス。",
           defaultMood: "emotional",
-          onomatopoeia: ["ぽつぽつ", "ゆらり", "ふわっと", "まったり"],
-          scenes: ["深夜2時のデスクランプの下で", "雨音をBGMにページをめくる夜", "湯気の立つマグカップを両手で包んで", "猫が丸くなるソファの隅で"],
-          motifs: ["{KW}", "書きかけの日記", "古いレコードのノイズ", "夜更けのハーブティー", "ゆるやかな時間"],
-          actions: ["深呼吸ひとつして肩の力を抜いた", "急がない幸せを噛みしめた", "明日の予定をそっと閉じた", "静かな夜に身を委ねた"],
-          hooks: ["急がなくていいよ {KW}のようにゆるやかに", "雨音が優しく 今日の疲れを溶かしていく", "眠りにつく前の 小さな深呼吸", "また明日が来たら 少しだけ笑えるように"]
+          enGenre: "Lo-Fi Hip Hop, Japanese Chillhop, Bedroom Pop",
+          enMood: "cozy, sleepy, peaceful, nostalgic",
+          enInstruments: "warm dusty electric piano, vinyl crackle, soft muted trumpet, lazy chill drums",
+          enVocal: "soft whispered Japanese vocals, intimate close-mic bedroom style",
+          onomatopoeia: ["ぽつぽつ", "ゆらり", "ふわっと", "まったり", "しとしと"],
+          motifs: ["{KW}", "書きかけの日記", "古いレコードのノイズ", "夜更けのハーブティー", "ゆるやかな時間", "デスクランプの光"],
+          intro: [
+            "レコードの針が落ちる音と 静かな雨のメロディ",
+            "深呼吸ひとつして 肩の力を抜こう"
+          ],
+          verse: [
+            "深夜2時のデスクランプの下で 書きかけの日記をそっと閉じた",
+            "雨音をBGMにページをめくる夜 急がない幸せを噛みしめている",
+            "湯気の立つマグカップを両手で包んで 夜更けのハーブティーをひと口",
+            "猫が丸くなるソファの隅で 古いレコードのノイズに耳を傾ける",
+            "{KW}の記憶が 温かい毛布みたいに心を包んでくれる"
+          ],
+          pre: [
+            "完璧じゃなくていい 今日はもう十分頑張ったから",
+            "明日の予定は 朝日が昇ってから考えよう"
+          ],
+          chorus: [
+            "急がなくていいよ {KW}のようにゆるやかに流れていこう",
+            "雨音が優しく 今日の疲れをすべて溶かしていくから",
+            "眠りにつく前の 小さな深呼吸とやさしいメロディ",
+            "また明日が来たら 少しだけ笑えるように おやすみ"
+          ],
+          bridge: [
+            "窓の外で揺れる街灯も そろそろ眠りにつく時間",
+            "静かな夜が あなたの心を優しく癒やしてくれる"
+          ],
+          final: [
+            "ゆるやかなリズムに揺られて {KW}の夢の中へ",
+            "おやすみなさい 素敵な明日が待っているよ"
+          ],
+          outro: [
+            "ぽつぽつと響く雨音と共に フェードアウト…"
+          ]
         },
+
         anisong: {
           name: "アニソン / バトル",
-          bpm: "178",
-          chords: "Em → C → D → G（王道アニソン進行）",
+          bpm: "180",
+          chords: "Em → C → D → G（王道アニソン・エモ進行）",
           note: "イントロから全開！絆・覚醒・宿命などドラマチックなキーワードを配置。",
           defaultMood: "passionate",
-          onomatopoeia: ["閃光", "轟音", "メラメラ", "バチバチ"],
-          scenes: ["暗雲が立ち込める決戦の荒野で", "傷だらけで膝をついたその瞬間に", "仲間たちの声が背中を押す時", "運命の扉が開かれる夜明けに", "絶望の淵で光を見つけた時"],
-          motifs: ["{KW}", "折れない剣", "交わした約束", "覚醒する力", "未来への希望", "絆の証"],
-          actions: ["運命の鎖を断ち切った", "涙を拭って前を向いた", "すべての力を一点に込めた", "大切な人を守ると誓った"],
-          hooks: ["解き放て！{KW}に宿る奇跡の力を！", "何度倒れても 必ず立ち上がってみせる！", "この絆がある限り {1P}たちは絶対に負けない！", "切り裂け闇を！新しい時代を創るために！"]
+          enGenre: "Japanese Anime Opening Song, Symphonic J-Rock, Battle Anthem",
+          enMood: "heroic, dramatic, triumphant, intense",
+          enInstruments: "soaring electric guitars, orchestral brass and strings, double-kick rock drums",
+          enVocal: "powerful heroic Japanese anime vocals, dramatic high notes, passionate vibrato",
+          onomatopoeia: ["閃光", "轟音", "メラメラ", "バチバチ", "疾風"],
+          motifs: ["{KW}", "折れない剣", "交わした約束", "覚醒する力", "未来への希望", "絆の証", "決戦の荒野"],
+          intro: [
+            "運命の扉が今 開かれる！",
+            "闇を切り裂く閃光となれ！"
+          ],
+          verse: [
+            "暗雲が立ち込める決戦の荒野で 折れない剣を大地に突き立てた",
+            "傷だらけで膝をついたその瞬間に 仲間たちの声が背中を押した",
+            "絶望の淵で光を見つけた時 眠っていた力が覚醒を始める",
+            "交わした約束だけは決して忘れない どんな宿命が立ち塞がろうとも",
+            "{KW}を胸に秘めて 誰も辿り着けない頂へと駆け上がる"
+          ],
+          pre: [
+            "限界を超えたその先に 守るべき未来がある！",
+            "すべての想いを一点に込めて 今解き放て！"
+          ],
+          chorus: [
+            "解き放て！ {KW}に宿る奇跡の力を今ここに！",
+            "何度倒れても 必ず立ち上がってみせる 絆を信じて！",
+            "この想いがある限り {1P}たちは絶対に負けない！",
+            "切り裂け闇を！ 新しい時代をその手で創り出すために！",
+            "轟け魂の叫び！ 希望の光が世界を照らすまで！"
+          ],
+          bridge: [
+            "ひとりでは届かない場所も 君となら越えていける",
+            "流した涙のすべてが 勝利への翼に変わる！"
+          ],
+          final: [
+            "最終決戦！ {KW}の輝きと共に限界を突破しろ！",
+            "勝利の旗を掲げろ！ 俺たちの伝説はここから始まる！"
+          ],
+          outro: [
+            "夜明けの空に 勝利のファンファーレが鳴り響く！"
+          ]
         },
+
         metal: {
           name: "メタル / V系",
-          bpm: "165",
-          chords: "Em → C → Am → B7（ハーモニックマイナー）",
+          bpm: "168",
+          chords: "Em → C → Am → B7（ハーモニックマイナー進行）",
           note: "耽美で重厚な世界観とシャウト。劇的な比喩と荘厳なメロディ。",
           defaultMood: "dark",
-          onomatopoeia: ["紅蓮", "漆黒", "慟哭", "崩壊"],
-          scenes: ["紅い月が照らす廃墟の教会で", "漆黒の闇がすべてを飲み込む夜に", "薔薇の棘が指先を傷つける時", "永遠の眠りから目覚める刻に"],
-          motifs: ["{KW}", "砕け散った鏡", "紅い涙", "宿命の十字架", "堕天使の羽根", "終わらないレクイエム"],
-          actions: ["絶望の淵で牙を剥いた", "呪われた運命さえ愛し抜いた", "魂の叫びを夜空へ放った", "灰の中から再び蘇った"],
-          hooks: ["燃え上がれ紅蓮の炎 {KW}を灰に変えるまで！", "漆黒の翼を広げ 絶望の空へ舞い上がれ！", "永遠の闇を切り裂く 慟哭のシンフォニー！", "この命尽きるとも 魂は決して屈しない！"]
+          enGenre: "Japanese Visual Kei Metal, Symphonic Gothic Metal",
+          enMood: "dark, theatrical, gothic, intense",
+          enInstruments: "twin shred guitars, double bass pedal drums, gothic pipe organ, dramatic strings",
+          enVocal: "theatrical dramatic Japanese baritone and soaring high vocals, intense screams",
+          onomatopoeia: ["紅蓮", "漆黒", "慟哭", "崩壊", "終焉"],
+          motifs: ["{KW}", "砕け散った鏡", "紅い涙", "宿命の十字架", "堕天使の羽根", "終わらないレクイエム", "廃墟の教会"],
+          intro: [
+            "鐘の音が響く終焉の夜に 紅い月が目を覚ます",
+            "漆黒の闇よ すべてを飲み込め"
+          ],
+          verse: [
+            "紅い月が照らす廃墟の教会で 砕け散った鏡に真実を問う",
+            "漆黒の闇がすべてを飲み込む夜に 紅い涙が頬を伝い落ちる",
+            "薔薇の棘が指先を傷つける時 痛みが生きている証を刻む",
+            "永遠の眠りから目覚める刻に 宿命の十字架を背負い歩み出す",
+            "{KW}という名の呪縛さえも 耽美なる芸術へと昇華させて"
+          ],
+          pre: [
+            "絶望の淵で牙を剥け 運命に抗う者よ",
+            "崩壊の序曲が鳴り響く 魂を燃やし尽くせ！"
+          ],
+          chorus: [
+            "燃え上がれ紅蓮の炎 {KW}を灰に変えるその時まで！",
+            "漆黒の翼を広げ 絶望の空へ美しく舞い上がれ！",
+            "永遠の闇を切り裂く 慟哭のシンフォニーを奏でよ！",
+            "この命尽きるとも 誇り高き魂は決して屈しない！"
+          ],
+          bridge: [
+            "終わらないレクイエムの旋律に 祈りを捧げて",
+            "灰の中から蘇る不死鳥のように 再び羽ばたく！"
+          ],
+          final: [
+            "終焉を越えて！ {KW}の紅蓮の中で永遠となれ！",
+            "漆黒の空を貫く 最後の咆哮を響かせろ！"
+          ],
+          outro: [
+            "静寂に還る廃墟に 紅い薔薇が一輪咲き誇る"
+          ]
         },
+
         enka: {
           name: "演歌 / 昭和歌謡",
-          bpm: "74",
+          bpm: "72",
           chords: "Am → Dm → E7 → Am（ヨナ抜き演歌進行）",
           note: "こぶしとビブラートを効かせた情念の歌唱。港・酒場・雨・旅情の情緒。",
           defaultMood: "emotional",
-          onomatopoeia: ["しとしと", "ほろり", "ゆらり", "しんみり"],
-          scenes: ["霧笛が遠くに聞こえる北の港で", "路地裏の小さな暖簾をくぐれば", "最終列車が雪を蹴って走る夜", "グラスの酒に面影が揺れるたび"],
-          motifs: ["{KW}", "港の灯り", "未練の傘", "昭和の路地裏", "涙の盃", "帰らぬ人"],
-          actions: ["ひとり手酌で夜を明かした", "あなたの幸せを陰から祈った", "凍える指先を息で温めた", "過ぎた月日を指折り数えた"],
-          hooks: ["ああ {KW}よ なぜに心を泣かせるの", "未練ひとつを道連れに ひとり旅立つ北の宿", "惚れた数だけ 涙が重くなるけれど", "いつか春が来ると信じて 今日も生きる"]
+          enGenre: "Traditional Japanese Enka, Showa Kayokyoku Ballad",
+          enMood: "melancholic, soulful, nostalgic, dramatic",
+          enInstruments: "vibrato electric guitar, shamisen, shakuhachi flute, dramatic brass and strings",
+          enVocal: "traditional Japanese enka vocals with deep kobushi melisma and emotional vibrato",
+          onomatopoeia: ["しとしと", "ほろり", "ゆらり", "しんみり", "ひゅるり"],
+          motifs: ["{KW}", "港の灯り", "未練の傘", "昭和の路地裏", "涙の盃", "帰らぬ人", "北の宿", "最終列車"],
+          intro: [
+            "霧笛が遠くに泣いている 北の港の夜更け酒",
+            "ああ… {KW}の面影が揺れる"
+          ],
+          verse: [
+            "霧笛が遠くに聞こえる北の港で ひとり手酌の酒を傾ける",
+            "路地裏の小さな暖簾をくぐれば 昭和の歌が優しく迎えてくれる",
+            "最終列車が雪を蹴って走る夜 未練の傘をそっと畳んだ",
+            "グラスの酒に面影が揺れるたび 過ぎた月日を指折り数える",
+            "凍える指先を吐息で温めながら 帰らぬ人の幸せを祈る"
+          ],
+          pre: [
+            "忘れたくても 忘れられない恋がある",
+            "胸の奥で燃える情念の灯が 消えることはない"
+          ],
+          chorus: [
+            "ああ {KW}よ なぜにこの心を泣かせるの",
+            "未練ひとつを道連れに ひとり旅立つ北の宿",
+            "惚れた数だけ 涙の盃が重くなるけれど",
+            "いつか春が来ると信じて 今日も人生を生き抜くよ"
+          ],
+          bridge: [
+            "雨よ降れ降れ 悲しみを洗い流すまで",
+            "明日の朝には 凛と咲く花のように前を向く"
+          ],
+          final: [
+            "ああ {KW}の空に 魂の歌よ響き渡れ！",
+            "涙を越えて 笑顔で生きるそれが人生さ！"
+          ],
+          outro: [
+            "遠ざかる汽笛の音に 明日への希望を乗せて"
+          ]
         },
+
         idol: {
-          name: "アイドル / 電波",
-          bpm: "164",
-          chords: "C → G/B → Am → Em → F → C → Dm7 → G（王道キラキラ進行）",
+          name: "アイドル / 電波（コール強化）",
+          bpm: "166",
+          chords: "C → G/B → Am → Em → F → C → Dm7 → G（王道キラキラアイドル進行）",
           note: "合いの手・コール満載！最高に可愛く元気いっぱいのステージパフォーマンス。",
           defaultMood: "bright",
-          onomatopoeia: ["キラキラ", "ドキドキ", "キュンキュン", "ぴょんぴょん", "L・O・V・E！"],
-          scenes: ["スポットライトが弾けるステージで", "ペンライトの海が揺れる会場で", "放課後の教室を飛び出して", "鏡の前でウィンクの練習をして"],
-          motifs: ["{KW}", "とびきりの笑顔", "ハートの魔法", "夢のチケット", "一番星のティアラ"],
-          actions: ["君の視線をひとりじめした", "全力スマイルでハートを撃ち抜いた", "みんなで一緒にコールを叫んだ", "夢のステージへ駆け上がった"],
-          hooks: ["世界一かわいい {KW}にキュンとしちゃって！", "せーのでジャンプ！みんなで一緒にハイタッチ！", "大好きが止まらない 1000パーセントの愛を届けるよ！", "キラキラ輝く 夢のステージへ連れてって！"]
+          enGenre: "Japanese Idol Pop, Denpa Kawaii Pop, Upbeat J-Pop",
+          enMood: "sparkling, hyper-cute, joyful, energetic",
+          enInstruments: "bright brass hits, sparkling synth bells, upbeat pop rock guitars, energetic drums",
+          enVocal: "cute bright Japanese idol group vocals, unison chorus, energetic crowd chants",
+          onomatopoeia: ["キラキラ", "ドキドキ", "キュンキュン", "ぴょんぴょん", "L・O・V・E！", "わっしょい！"],
+          motifs: ["{KW}", "とびきりの笑顔", "ハートの魔法", "夢のチケット", "一番星のティアラ", "ペンライトの海"],
+          intro: [
+            "（タイガー！ファイヤー！サイバー！ファイバー！）",
+            "みんな準備はいいー！？ せーのっ！ {KW}スタート！"
+          ],
+          verse: [
+            "スポットライトが弾けるステージで とびきりの笑顔を届けたいの",
+            "ペンライトの海が揺れる会場で 君の視線をひとりじめしちゃうよ",
+            "鏡の前でウィンクの練習をして 夢のチケットを握りしめた朝",
+            "放課後の教室を飛び出して 一番星のティアラを探しに行こう",
+            "{KW}の魔法がかかったら 毎日がキラキラ輝きだすよ"
+          ],
+          pre: [
+            "（ハイ！ハイ！ハイ！ハイ！） ハートの鼓動が止まらない！",
+            "せーのでジャンプ！ みんな一緒に声出してー！（イェッタイガー！）"
+          ],
+          chorus: [
+            "世界一かわいい {KW}に キュンとしちゃって！（フワフワ！）",
+            "せーのでジャンプ！ みんなで一緒にハイタッチ！（L・O・V・E！）",
+            "大好きが止まらない 1000パーセントの愛を届けるよ！",
+            "キラキラ輝く 夢のステージへ連れてって！",
+            "君の推しでいさせてね ずっとずっと宝物だよ！"
+          ],
+          bridge: [
+            "もしも元気が出ない日は いつでもこの歌を思い出して",
+            "私たちが 何度でも笑顔の魔法をかけてあげる！"
+          ],
+          final: [
+            "ラストスパート！ {KW}と一緒に宇宙一盛り上がろう！（オーーッ！）",
+            "大好きだよ！ 最高のステージをありがとう！"
+          ],
+          outro: [
+            "（ありがとうー！また会おうねー！） チュッ♪"
+          ]
         },
+
         game: {
           name: "ゲームBGM / ファンタジー",
           bpm: "136",
-          chords: "Am → G → F → G → Am（RPG冒険進行）",
+          chords: "Am → G → F → G → Am（RPGフィールド冒険進行）",
           note: "広大なフィールドや遺跡、旅立ちのワクワク感を想起させる壮大な歌詞。",
           defaultMood: "bright",
-          onomatopoeia: ["きらり", "ざわざわ", "ワクワク", "ドドン！"],
-          scenes: ["朝霧に包まれた始まりの村を出て", "古びた地図を広げた旅の途中で", "星空が降るキャンプの焚き火の前で", "伝説の遺跡の扉を開ける時"],
-          motifs: ["{KW}", "古びたコンパス", "回復のポーション", "勇気の紋章", "未知なる大陸", "仲間の背中"],
-          actions: ["まだ見ぬ冒険へ一歩踏み出した", "レベルを上げて強敵に挑んだ", "宝箱の鍵をそっと回した", "世界の果てまで旅を続けた"],
-          hooks: ["さあ冒険の始まりだ {KW}を胸に秘めて！", "未知なる世界へ 地図にない道を進もう！", "仲間と力を合わせれば どんなダンジョンも越えられる！", "伝説のメロディが 今ここから鳴り響く！"]
+          enGenre: "JRPG Adventure Theme, Orchestral Fantasy Pop, Celtic Rock",
+          enMood: "adventurous, wondrous, heroic, nostalgic",
+          enInstruments: "orchestral strings, Celtic tin whistle, acoustic guitar, timpani and snare drums",
+          enVocal: "clear inspiring Japanese vocals, grand adventure chorus",
+          onomatopoeia: ["きらり", "ざわざわ", "ワクワク", "ドドン！", "ひゅるり"],
+          motifs: ["{KW}", "古びたコンパス", "回復のポーション", "勇気の紋章", "未知なる大陸", "仲間の背中", "始まりの村"],
+          intro: [
+            "朝霧が晴れる始まりの村 冒険の鐘が鳴り響く",
+            "古びた地図を広げて 未知なる世界へ！"
+          ],
+          verse: [
+            "朝霧に包まれた始まりの村を出て 古びたコンパスを手に取った",
+            "広大な草原を渡る風に吹かれ まだ見ぬ大陸へと歩みを進める",
+            "星空が降るキャンプの焚き火の前で 仲間と明日の作戦を語り合った",
+            "伝説の遺跡の扉を開ける時 勇気の紋章が淡く光りだす",
+            "{KW}の導きに従って 地図にない秘境へと足を踏み入れた"
+          ],
+          pre: [
+            "どんな強敵が待ち受けていても 恐れはしない",
+            "絆という名の魔法が 僕らを強くするから！"
+          ],
+          chorus: [
+            "さあ冒険の始まりだ {KW}を胸に秘めて旅立とう！",
+            "未知なる世界へ 地図にない道を切り開いていこう！",
+            "仲間と力を合わせれば どんなダンジョンも越えられる！",
+            "伝説のメロディが 今ここから世界の果てまで響く！"
+          ],
+          bridge: [
+            "長い旅路の途中で 傷つき立ち止まる夜もあるけれど",
+            "見上げた夜空の星々が 進むべき方角を照らしてくれる"
+          ],
+          final: [
+            "クライマックス！ {KW}の奇跡と共に新しい伝説を刻め！",
+            "世界の果てまで 終わらない冒険の旅へ！"
+          ],
+          outro: [
+            "セーブポイントに灯りがともり 物語は次の章へ続く…"
+          ]
         },
+
         chaos: {
           name: "ネタ / カオス・電波系",
-          bpm: "160",
-          chords: "C → F# → G → C（予測不能転調）",
+          bpm: "162",
+          chords: "C → F# → G → C（予測不能カオス転調）",
           note: "真面目なメロディにシュールな歌詞を乗せるギャップが命！ツッコミ待ちの展開。",
           defaultMood: "humorous",
-          onomatopoeia: ["ズコーッ", "ピコーン！", "もぐもぐ", "バグった", "どっかん！"],
-          scenes: ["冷蔵庫のドアを開けた瞬間に", "Wi-Fiが突然1本になった深夜に", "靴下の左右が違うと気づいた朝に", "レジ前でポイントカードを探している時", "二度寝から目覚めた午後3時に"],
-          motifs: ["{KW}", "消えたプリン", "謎の宇宙交信", "期限切れのクーポン", "AIの反乱", "空飛ぶたこ焼き"],
-          actions: ["重力に逆らって宙に浮いた", "現実逃避のボタンを押した", "なぜか全力疾走を始めた", "地球の平和よりおやつを守った"],
-          hooks: ["ちょっと待って！{KW}が世界を支配する！？", "どうにかなるさ 明日やろうはバカヤロウ！", "カオスな展開でも リズムに乗れば大優勝！", "説明不要のエンターテインメント 脳みそ空っぽで踊れ！"]
+          enGenre: "Comedic Denpa J-Pop, Absurdist Chaotic Electro Pop",
+          enMood: "absurd, comedic, hyperactive, unpredictable",
+          enInstruments: "quirky synth leads, slapstick percussion, sudden tempo shifts, dramatic orchestra hits",
+          enVocal: "over-dramatic theatrical Japanese vocals, deadpan spoken interjections, chaotic shouts",
+          onomatopoeia: ["ズコーッ", "ピコーン！", "もぐもぐ", "バグった", "どっかん！", "なんでやねん！"],
+          motifs: ["{KW}", "消えたプリン", "謎の宇宙交信", "期限切れのクーポン", "AIの反乱", "空飛ぶたこ焼き", "左右違う靴下"],
+          intro: [
+            "緊急速報！ 地球最大の危機が今ここに！（※個人の感想です）",
+            "ピコーン！ 脳内会議が全会一致で可決されました！"
+          ],
+          verse: [
+            "冷蔵庫のドアを開けた瞬間に 昨日買ったはずのプリンが消えていた",
+            "Wi-Fiが突然1本になった深夜に 謎の宇宙人と交信に成功した",
+            "靴下の左右が違うと気づいた朝に なぜか全速力でダッシュを決めた",
+            "レジ前でポイントカードを探している間に 後ろの行列が地球を一周した",
+            "二度寝から目覚めた午後3時に {KW}が世界を救うと悟ったんだ"
+          ],
+          pre: [
+            "ちょっと待って！ 計算が1ミリも合わないんだけど！？",
+            "重力さえも味方につけて いざ現実逃避の彼方へ！"
+          ],
+          chorus: [
+            "ちょっと待って！ {KW}が世界を支配する！？（どっかん！）",
+            "どうにかなるさ 明日やろうはバカヤロウ！ でも今日は寝よう！",
+            "カオスな展開でも リズムに乗ればすべて大優勝！",
+            "説明不要のエンターテインメント 脳みそ空っぽで踊り明かせ！",
+            "地球の平和より おやつのプリンを全力で守り抜け！"
+          ],
+          bridge: [
+            "（ここで突然の壮大なギターソロ＆哲学的な沈黙……）",
+            "……で、結局何が言いたかったんだっけ？（ズコーッ！）"
+          ],
+          final: [
+            "フィナーレだ！ {KW}と空飛ぶたこ焼きが銀河を駆ける！",
+            "意味なんてなくていい！ 笑ったもん勝ちの人生だ！"
+          ],
+          outro: [
+            "本日の営業は終了しました。また来週！（チャンチャン♪）"
+          ]
         }
       };
 
-      // テーマ連想辞書（キーワードに応じて自動展開）
+      // テーマ連想辞書
       const THEME_ASSOCIATIONS = [
         { keys: ["うさぎ", "兎", "ウサギ"], words: ["お月さま", "長いおみみ", "ぴょんぴょん", "しろいしっぽ", "にんじん"] },
         { keys: ["ドライブ", "車", "ハイウェイ"], words: ["テールランプ", "深夜のラジオ", "ヘッドライト", "風のスピード", "助手席"] },
@@ -825,10 +1643,11 @@
         { keys: ["夜", "星", "月", "ミッドナイト"], words: ["星屑", "三日月", "午前二時", "ネオンサイン", "夜風"] },
         { keys: ["バトル", "戦", "剣", "勇者"], words: ["逆転の一撃", "燃える闘志", "宿命のライバル", "限界突破", "勝利の旗"] },
         { keys: ["プリン", "おやつ", "食", "ラーメン"], words: ["カラメルソース", "冷蔵庫の奥", "スプーンひとさじ", "深夜の誘惑", "満腹の幸せ"] },
-        { keys: ["恋", "愛", "好き", "君"], words: ["胸の鼓動", "未送信のLINE", "ふたりだけの秘密", "優しい笑顔", "赤い糸"] }
+        { keys: ["恋", "愛", "好き", "君"], words: ["胸の鼓動", "未送信のLINE", "ふたりだけの秘密", "優しい笑顔", "赤い糸"] },
+        { keys: ["地図", "村", "冒険", "旅"], words: ["古びたコンパス", "未知なる大陸", "始まりの鐘", "勇気の紋章", "仲間の背中"] }
       ];
 
-      // 構成プリセット8種（色分けミニ図解付き）
+      // 構成プリセット8種
       const STRUCTURE_PRESETS = [
         {
           id: "full_royal",
@@ -877,25 +1696,13 @@
         },
         {
           id: "teasobi",
-          name: "手遊び・コール＆レスポンス",
+          name: "手遊び・コール",
           desc: "掛け合いと手拍子で盛り上がる構成",
           blocks: [
             { type: "イントロ", lines: 2 },
             { type: "1番", lines: 3 },
             { type: "コール/手遊び", lines: 3 },
             { type: "サビ", lines: 4 }
-          ]
-        },
-        {
-          id: "story_tale",
-          name: "おはなし構成",
-          desc: "導入から物語が進む絵本・ボカロ物語型",
-          blocks: [
-            { type: "イントロ", lines: 2 },
-            { type: "Aメロ", lines: 4 },
-            { type: "Cメロ", lines: 4 },
-            { type: "ラスサビ", lines: 4 },
-            { type: "アウトロ", lines: 2 }
           ]
         },
         {
@@ -912,7 +1719,7 @@
         },
         {
           id: "ballad_climax",
-          name: "バラード大サビ構成",
+          name: "ドラマチックバラード",
           desc: "静かな語りからブリッジ経由で感動解放",
           blocks: [
             { type: "Aメロ", lines: 4 },
@@ -922,11 +1729,23 @@
             { type: "ラスサビ", lines: 4 },
             { type: "アウトロ", lines: 2 }
           ]
+        },
+        {
+          id: "story_tale",
+          name: "おはなし構成",
+          desc: "導入から物語が進む絵本・ボカロ物語型",
+          blocks: [
+            { type: "イントロ", lines: 2 },
+            { type: "Aメロ", lines: 4 },
+            { type: "Cメロ", lines: 4 },
+            { type: "ラスサビ", lines: 4 },
+            { type: "アウトロ", lines: 2 }
+          ]
         }
       ];
 
       const BLOCK_CYCLE_TYPES = [
-        "イントロ", "Aメロ", "Bメロ", "サビ", "Cメロ", "ブリッジ", "ラスサビ", "1番", "2番", "3番", "コール/手遊び", "アウトロ"
+        "イントロ", "Aメロ", "Bメロ", "サビ", "ブリッジ", "Cメロ", "ラスサビ", "1番", "2番", "3番", "コール/手遊び", "アウトロ"
       ];
 
       const BLOCK_COLORS = {
@@ -934,8 +1753,8 @@
         "Aメロ": { bg: "bg-blue-500/20 border-blue-500/40 text-blue-200" },
         "Bメロ": { bg: "bg-cyan-500/20 border-cyan-500/40 text-cyan-200" },
         "サビ": { bg: "bg-purple-500/25 border-purple-500/50 text-purple-200" },
-        "Cメロ": { bg: "bg-amber-500/20 border-amber-500/40 text-amber-200" },
         "ブリッジ": { bg: "bg-orange-500/25 border-orange-500/50 text-orange-200" },
+        "Cメロ": { bg: "bg-amber-500/20 border-amber-500/40 text-amber-200" },
         "ラスサビ": { bg: "bg-rose-500/25 border-rose-500/50 text-rose-200" },
         "1番": { bg: "bg-emerald-500/20 border-emerald-500/40 text-emerald-200" },
         "2番": { bg: "bg-teal-500/20 border-teal-500/40 text-teal-200" },
@@ -945,11 +1764,11 @@
       };
 
       // =========================================================
-      // 3. アプリ状態 & Undoスタック
+      // 3. アプリ状態 & Undo
       // =========================================================
-      const STORAGE_FAV = "lyric_studio_offline_favorites_v2";
-      const STORAGE_MY_STRUCT = "lyric_studio_offline_my_structures_v2";
-      const STORAGE_CUSTOM_WORDS = "lyric_studio_offline_custom_words_v1";
+      const STORAGE_FAV = "lyric_studio_offline_favorites_v3";
+      const STORAGE_MY_STRUCT = "lyric_studio_offline_my_structures_v3";
+      const STORAGE_CUSTOM_WORDS = "lyric_studio_offline_custom_words_v2";
 
       const state = {
         selectedPresetId: "full_royal",
@@ -959,7 +1778,8 @@
         sections: [],
         titleCandidates: [],
         favorites: [],
-        undoStack: []
+        undoStack: [],
+        activeAiTab: "suno"
       };
 
       try {
@@ -1044,7 +1864,7 @@
       }
 
       // =========================================================
-      // 5. 日本語モーラ（音数）＆ 行末母音（ライム）解析エンジン
+      // 5. 日本語モーラ（音数）＆ 行末母音（ライム）解析
       // =========================================================
       function countMora(text) {
         if (!text) return 0;
@@ -1121,7 +1941,7 @@
       }
 
       // =========================================================
-      // 7. パーツ合成・歌詞生成エンジン（完全オフライン）
+      // 7. 超大容量パーツ合成・歌詞生成エンジン（完全オフライン）
       // =========================================================
       function pick(arr) {
         return arr[Math.floor(Math.random() * arr.length)];
@@ -1156,70 +1976,42 @@
         return out;
       }
 
-      function buildSingleLine(genreId, sectionType, mood, themeWords, pronoun, targetVowel, moraRange, usedSet) {
+      function buildSingleLine(genreId, sectionType, mood, themeWords, pronoun, targetVowel, moraRange, styleApproach, usedSet) {
         const g = GENRES[genreId] || GENRES.jpop;
         const activeMood = mood === "auto" ? g.defaultMood : mood;
         const candidates = [];
 
-        for (let attempt = 0; attempt < 24; attempt++) {
+        for (let attempt = 0; attempt < 28; attempt++) {
           const kw = pick(themeWords);
           const ono = pick(g.onomatopoeia);
           let raw = "";
 
           if (sectionType.includes("ラスサビ")) {
-            if (attempt % 3 === 0) {
-              raw = "もう一度！ " + pick(g.hooks);
-            } else if (attempt % 3 === 1) {
-              raw = "夜が明けるまで " + pick(g.hooks);
-            } else {
-              raw = ono + " 最高潮の " + pick(g.motifs) + "と" + pick(g.actions);
-            }
+            raw = attempt % 2 === 0 ? pick(g.final) : pick(g.chorus);
           } else if (sectionType.includes("サビ")) {
-            if (attempt % 3 === 0) {
-              raw = pick(g.hooks);
-            } else if (attempt % 3 === 1) {
-              raw = pick(g.motifs) + "を抱きしめて " + pick(g.actions);
-            } else {
-              raw = ono + " " + pick(g.actions);
-            }
+            raw = attempt % 4 === 3 ? pick(g.final) : pick(g.chorus);
           } else if (sectionType.includes("手遊び") || sectionType.includes("コール")) {
             if (attempt % 3 === 0) {
-              raw = "せーのっ！ " + ono + " " + pick(g.actions) + "♪";
+              raw = "せーのっ！ {ONO} " + pick(g.motifs) + "といっしょに ぱんぱんぱん！";
             } else if (attempt % 3 === 1) {
-              raw = pick(g.motifs) + "といっしょに ぱんぱんぱん！";
+              raw = pick(g.pre);
             } else {
-              raw = "みんなもいっしょに 「" + ono + "！」";
+              raw = "みんなもいっしょに 「{ONO}！」 もういっかい！";
             }
-          } else if (sectionType.includes("ブリッジ")) {
-            if (attempt % 3 === 0) {
-              raw = "静まり返る一瞬のあとで " + pick(g.motifs) + "が光る";
-            } else if (attempt % 3 === 1) {
-              raw = "もしもすべてが消えてしまっても " + pick(g.actions);
-            } else {
-              raw = "息を吸い込んで 今 景色が変わり始める";
-            }
-          } else if (sectionType.includes("Cメロ")) {
-            if (attempt % 2 === 0) {
-              raw = "もしもあの日に戻れるとしても " + pick(g.actions);
-            } else {
-              raw = "遠回りした日々さえ " + pick(g.motifs) + "に変わる";
-            }
+          } else if (sectionType.includes("ブリッジ") || sectionType.includes("Cメロ")) {
+            raw = pick(g.bridge);
           } else if (sectionType.includes("Bメロ")) {
-            if (attempt % 2 === 0) {
-              raw = "ねえ どうして " + pick(g.motifs) + "が揺れるたび";
-            } else {
-              raw = pick(g.scenes) + " " + pick(g.actions);
-            }
-          } else if (sectionType.includes("イントロ") || sectionType.includes("アウトロ")) {
-            raw = ono + "… " + pick(g.motifs) + "のメロディ";
+            raw = pick(g.pre);
+          } else if (sectionType.includes("イントロ")) {
+            raw = pick(g.intro);
+          } else if (sectionType.includes("アウトロ")) {
+            raw = pick(g.outro);
           } else {
             // Aメロ・1番・2番・3番
-            if (attempt % 3 === 0) {
-              raw = pick(g.scenes) + " " + pick(g.actions);
-            } else if (attempt % 3 === 1) {
-              raw = pick(g.motifs) + "と " + pick(g.motifs) + "が重なる";
+            if (styleApproach === "poetic" && attempt % 2 === 0) {
+              raw = pick(g.motifs) + "のように " + pick(g.verse);
             } else {
-              raw = ono + "と響く " + pick(g.scenes);
+              raw = pick(g.verse);
             }
           }
 
@@ -1232,38 +2024,37 @@
             line = line.replace(/！$/, "…");
           } else if (activeMood === "passionate" && !line.endsWith("！") && !line.endsWith("♪")) {
             line = line + "！";
-          } else if (activeMood === "humorous" && attempt % 3 === 0) {
-            line = line + "（なんでやねん）";
+          } else if (activeMood === "humorous" && attempt % 4 === 0 && genreId !== "chaos") {
+            line = line + "（…ってなんでやねん！）";
           }
 
           // 音数レンジ調整
           const m = countMora(line);
           if (moraRange === "shichigo") {
-            const p1 = replaceSlots(pick(g.motifs), kw, pronoun, ono).slice(0, 6);
-            const p2 = ono.slice(0, 4);
+            const p1 = replaceSlots(pick(g.motifs), kw, pronoun, ono).slice(0, 7);
+            const p2 = ono.slice(0, 5);
             line = p1 + " " + p2;
-          } else if (moraRange === "short" && m > 10) {
+          } else if (moraRange === "short" && m > 11) {
             line = replaceSlots(pick(g.motifs) + " " + ono, kw, pronoun, ono);
           }
 
           candidates.push(line);
         }
 
-        // スコアリングしてベスト1行を選出
         let bestLine = candidates[0];
         let bestScore = -999;
 
         candidates.forEach(function (cand) {
           let score = 0;
-          if (!usedSet || !usedSet.has(cand)) score += 20;
+          if (!usedSet || !usedSet.has(cand)) score += 25;
 
           const m = countMora(cand);
-          if (moraRange === "short" && m >= 6 && m <= 9) score += 18;
-          if (moraRange === "medium" && m >= 10 && m <= 14) score += 18;
-          if (moraRange === "long" && m >= 15 && m <= 20) score += 18;
+          if (moraRange === "short" && m >= 6 && m <= 9) score += 20;
+          if (moraRange === "medium" && m >= 10 && m <= 14) score += 20;
+          if (moraRange === "long" && m >= 15 && m <= 20) score += 20;
 
           if (targetVowel && getTrailingVowel(cand) === targetVowel) {
-            score += 28; // 母音ライム一致ボーナス
+            score += 30;
           }
 
           if (score > bestScore) {
@@ -1287,6 +2078,7 @@
 
         const useRhyme = document.getElementById("chk-rhyme-mode")?.checked;
         const moraRange = document.getElementById("select-mora-range")?.value || "any";
+        const styleApproach = document.getElementById("select-style-approach")?.value || "story";
         const moodSel = moodOverride || document.getElementById("select-mood")?.value || "auto";
 
         const usedSet = new Set();
@@ -1305,7 +2097,7 @@
             }
 
             const targetVowel = useRhyme && lIdx % 2 === 1 ? prevVowel : "";
-            const text = buildSingleLine(genreId, blk.type, moodSel, themeWords, pronoun, targetVowel, moraRange, usedSet);
+            const text = buildSingleLine(genreId, blk.type, moodSel, themeWords, pronoun, targetVowel, moraRange, styleApproach, usedSet);
             prevVowel = getTrailingVowel(text);
 
             lines.push({
@@ -1340,7 +2132,195 @@
       }
 
       // =========================================================
-      // 8. 画面操作アクション
+      // 8. Suno AI (v5/v6) ＆ Google Lyria (3.5 / Clip) プロンプト変換
+      // =========================================================
+      const SECTION_META_MAP = {
+        "イントロ": { sunoTag: "[Intro]", sunoDir: "(Instrumental build-up)", lyriaTag: "[Intro]" },
+        "Aメロ": { sunoTag: "[Verse 1]", sunoDir: "(Intimate storytelling)", lyriaTag: "[Verse]" },
+        "Bメロ": { sunoTag: "[Pre-Chorus]", sunoDir: "(Building tension, Crescendo)", lyriaTag: "[Pre-Chorus]" },
+        "サビ": { sunoTag: "[Chorus]", sunoDir: "(Emotional peak, Catchy hook)", lyriaTag: "[Chorus]" },
+        "ブリッジ": { sunoTag: "[Bridge]", sunoDir: "(Dynamic shift, Atmospheric)", lyriaTag: "[Bridge]" },
+        "Cメロ": { sunoTag: "[Bridge]", sunoDir: "(Emotional breakdown)", lyriaTag: "[Bridge]" },
+        "ラスサビ": { sunoTag: "[Final Chorus]", sunoDir: "(Anthemic climax, Full instrumentation)", lyriaTag: "[Final Chorus]" },
+        "1番": { sunoTag: "[Verse 1]", sunoDir: "(Bright, playful)", lyriaTag: "[Verse 1]" },
+        "2番": { sunoTag: "[Verse 2]", sunoDir: "(Energetic continuation)", lyriaTag: "[Verse 2]" },
+        "3番": { sunoTag: "[Verse 3]", sunoDir: "(Joyful climax)", lyriaTag: "[Verse 3]" },
+        "コール/手遊び": { sunoTag: "[Chant / Call & Response]", sunoDir: "(Group chants, Handclaps)", lyriaTag: "[Interlude / Call & Response]" },
+        "アウトロ": { sunoTag: "[Outro]", sunoDir: "(Fade out, Lingering melody)", lyriaTag: "[Outro]" }
+      };
+
+      const KANJI_READING_HINTS = [
+        ["真夜中", "まよなか"], ["記憶", "きおく"], ["改札", "かいさつ"], ["夕暮れ", "ゆうぐれ"],
+        ["交差点", "こうさてん"], ["季節", "きせつ"], ["夜風", "よかぜ"], ["鼓動", "こどう"],
+        ["限界", "げんかい"], ["未来", "みらい"], ["涙", "なみだ"], ["笑顔", "えがお"],
+        ["運命", "うんめい"], ["奇跡", "きせき"], ["閃光", "せんこう"], ["漆黒", "しっこく"],
+        ["紅蓮", "ぐれん"], ["慟哭", "どうこく"], ["未練", "みれん"], ["冒険", "ぼうけん"],
+        ["遺跡", "いせき"], ["大陸", "たいりく"], ["冷蔵庫", "れいぞうこ"], ["現実逃避", "げんじつとうひ"]
+      ];
+
+      function applyHiraganaAssist(text) {
+        let out = text;
+        KANJI_READING_HINTS.forEach(function (pair) {
+          if (out.indexOf(pair[0]) !== -1) {
+            out = out.split(pair[0]).join(pair[0] + "（" + pair[1] + "）");
+          }
+        });
+        return out;
+      }
+
+      function formatSeconds(sec) {
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return m + ":" + String(s).padStart(2, "0");
+      }
+
+      function buildSunoOutputs() {
+        const genreId = document.getElementById("select-genre")?.value || "jpop";
+        const g = GENRES[genreId] || GENRES.jpop;
+        const bpm = (document.getElementById("project-bpm")?.value || g.bpm).trim();
+        const useHiragana = document.getElementById("chk-suno-hiragana")?.checked;
+
+        // Suno v5/v6 重み付け順：Genre -> Mood -> Instruments -> Vocal & Japanese -> Tempo & Production
+        const stylePrompt =
+          g.enGenre + ", " +
+          g.enMood + ", " +
+          g.enInstruments + ", " +
+          g.enVocal + ", Japanese lyrics, " +
+          bpm + " BPM, studio master quality, crisp mix";
+
+        let verseCounter = 0;
+        const linesOut = [
+          "[Vocal: " + g.enVocal + ", Japanese language]",
+          "[Tempo: " + bpm + " BPM]",
+          ""
+        ];
+
+        state.sections.forEach(function (sec) {
+          let meta = SECTION_META_MAP[sec.name] || { sunoTag: "[" + sec.name + "]", sunoDir: "(Expressive delivery)" };
+          let tag = meta.sunoTag;
+          if (sec.name === "Aメロ" || sec.name === "1番" || sec.name === "2番") {
+            verseCounter++;
+            tag = "[Verse " + verseCounter + "]";
+          }
+          linesOut.push(tag + " " + meta.sunoDir);
+          sec.lines.forEach(function (l) {
+            const raw = (l.text || "").trim();
+            if (!raw) return;
+            linesOut.push(useHiragana ? applyHiraganaAssist(raw) : raw);
+          });
+          linesOut.push("");
+        });
+
+        return {
+          style: stylePrompt,
+          lyrics: linesOut.join("\n").trim()
+        };
+      }
+
+      function buildLyriaOutput() {
+        const genreId = document.getElementById("select-genre")?.value || "jpop";
+        const g = GENRES[genreId] || GENRES.jpop;
+        const bpm = (document.getElementById("project-bpm")?.value || g.bpm).trim();
+        const durationSec = parseInt(document.getElementById("select-lyria-duration")?.value || "120", 10);
+        const withTimestamps = document.getElementById("chk-lyria-timestamps")?.checked;
+
+        // Google Lyria 3.5 / Clip 推奨フレームワーク：
+        // [Genre & style] + [Mood] + [Instrumentation] + [Tempo & rhythm] + [Vocal style & language] + Lyrics:
+        const header =
+          g.enGenre + ", " +
+          g.enMood + " atmosphere, featuring " +
+          g.enInstruments + ", " +
+          bpm + " BPM rhythmic groove, " +
+          g.enVocal + " singing in Japanese.\n\nLyrics:";
+
+        const totalSecs = Math.max(1, state.sections.length);
+        const slotSec = durationSec / totalSecs;
+        const bodyLines = [header];
+
+        state.sections.forEach(function (sec, idx) {
+          const meta = SECTION_META_MAP[sec.name] || { lyriaTag: "[" + sec.name + "]" };
+          if (withTimestamps) {
+            const start = formatSeconds(idx * slotSec);
+            const end = formatSeconds((idx + 1) * slotSec);
+            bodyLines.push("[" + start + " - " + end + "] " + meta.lyriaTag);
+          } else {
+            bodyLines.push(meta.lyriaTag);
+          }
+          sec.lines.forEach(function (l) {
+            const raw = (l.text || "").trim();
+            if (raw) bodyLines.push(raw);
+          });
+          bodyLines.push("");
+        });
+
+        return bodyLines.join("\n").trim();
+      }
+
+      window.refreshAiExportContent = function () {
+        const suno = buildSunoOutputs();
+        const lyria = buildLyriaOutput();
+
+        const sunoStyleEl = document.getElementById("out-suno-style");
+        const sunoLyricsEl = document.getElementById("out-suno-lyrics");
+        const lyriaEl = document.getElementById("out-lyria-prompt");
+
+        if (sunoStyleEl) sunoStyleEl.value = suno.style;
+        if (sunoLyricsEl) sunoLyricsEl.value = suno.lyrics;
+        if (lyriaEl) lyriaEl.value = lyria;
+      };
+
+      window.switchAiExportTab = function (tab) {
+        state.activeAiTab = tab;
+        const sunoBtn = document.getElementById("tab-btn-suno");
+        const lyriaBtn = document.getElementById("tab-btn-lyria");
+        const sunoPanel = document.getElementById("panel-suno");
+        const lyriaPanel = document.getElementById("panel-lyria");
+
+        if (tab === "suno") {
+          sunoBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow";
+          lyriaBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800 text-slate-300 hover:text-white";
+          sunoPanel.classList.remove("hidden");
+          lyriaPanel.classList.add("hidden");
+        } else {
+          lyriaBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow";
+          sunoBtn.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800 text-slate-300 hover:text-white";
+          lyriaPanel.classList.remove("hidden");
+          sunoPanel.classList.add("hidden");
+        }
+      };
+
+      window.openAiExportModal = function (initialTab) {
+        window.refreshAiExportContent();
+        window.switchAiExportTab(initialTab || "suno");
+        const modal = document.getElementById("ai-export-modal");
+        if (!modal) return;
+        modal.classList.add("is-open");
+        modal.style.display = "flex";
+      };
+
+      window.closeAiExportModal = function () {
+        const modal = document.getElementById("ai-export-modal");
+        if (!modal) return;
+        modal.classList.remove("is-open");
+        modal.style.display = "none";
+      };
+
+      window.copyTextarea = async function (textareaId, labelName) {
+        const el = document.getElementById(textareaId);
+        if (!el) return;
+        const text = el.value;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("📋 " + labelName + " をコピーしました！", "success");
+        } catch (e) {
+          el.select();
+          document.execCommand("copy");
+          showToast("📋 " + labelName + " をコピーしました！", "success");
+        }
+      };
+
+      // =========================================================
+      // 9. 画面操作アクション
       // =========================================================
       window.applyQuickTheme = function (themeText, genreId) {
         const input = document.getElementById("input-theme");
@@ -1359,7 +2339,7 @@
         const samples = [
           "真夜中のドライブ", "夏の終わりの線香花火", "うさぎのぴょんぴょん散歩",
           "決戦のバトルフィールド", "冷蔵庫のプリン消失事件", "雨上がりの交差点",
-          "終電後の歩道橋", "キラキラおほしさまの夜", "放課後の屋上とサイダー"
+          "終電後の歩道橋", "キラキラおほしさまの夜", "古びた地図と始まりの村"
         ];
         const picked = pick(samples);
         const input = document.getElementById("input-theme");
@@ -1430,6 +2410,7 @@
         const pronoun = activePronounBtn ? activePronounBtn.getAttribute("data-val") || "" : "僕";
         const useRhyme = document.getElementById("chk-rhyme-mode")?.checked;
         const moraRange = document.getElementById("select-mora-range")?.value || "any";
+        const styleApproach = document.getElementById("select-style-approach")?.value || "story";
         const usedSet = new Set();
 
         state.sections.forEach(function (sec) {
@@ -1441,7 +2422,7 @@
             }
             const targetVowel = useRhyme && idx % 2 === 1 ? prevVowel : "";
             const effectiveGenre = mode === "kids" ? "nursery" : genreId;
-            line.text = buildSingleLine(effectiveGenre, sec.name, mode, themeWords, pronoun, targetVowel, moraRange, usedSet);
+            line.text = buildSingleLine(effectiveGenre, sec.name, mode, themeWords, pronoun, targetVowel, moraRange, styleApproach, usedSet);
             prevVowel = getTrailingVowel(line.text);
           });
         });
@@ -1459,6 +2440,7 @@
         document.getElementById("input-theme").value = "真夜中のドライブ";
         document.getElementById("select-genre").value = "jpop";
         document.getElementById("select-mood").value = "auto";
+        document.getElementById("select-style-approach").value = "story";
         document.getElementById("select-mora-range").value = "any";
         document.getElementById("chk-rhyme-mode").checked = true;
         window.applyStructurePreset("full_royal");
@@ -1466,7 +2448,7 @@
       };
 
       // =========================================================
-      // 9. 色ブロック構成ビルダーUI
+      // 10. 色ブロック構成ビルダーUI
       // =========================================================
       function renderPresetCards() {
         const grid = document.getElementById("preset-cards-grid");
@@ -1693,7 +2675,7 @@
       }
 
       // =========================================================
-      // 10. 右パネル：タイトル候補・セクション＆行エディタ描画
+      // 11. 右パネル：タイトル候補・セクション＆行エディタ描画
       // =========================================================
       function renderTitleCandidates() {
         const box = document.getElementById("title-candidates");
@@ -1758,6 +2740,7 @@
             const pronoun = activePronounBtn ? activePronounBtn.getAttribute("data-val") || "" : "僕";
             const useRhyme = document.getElementById("chk-rhyme-mode")?.checked;
             const moraRange = document.getElementById("select-mora-range")?.value || "any";
+            const styleApproach = document.getElementById("select-style-approach")?.value || "story";
             const moodSel = document.getElementById("select-mood")?.value || "auto";
             const usedSet = new Set();
 
@@ -1768,7 +2751,7 @@
                 return;
               }
               const targetVowel = useRhyme && idx % 2 === 1 ? prevVowel : "";
-              line.text = buildSingleLine(genreId, sec.name, moodSel, themeWords, pronoun, targetVowel, moraRange, usedSet);
+              line.text = buildSingleLine(genreId, sec.name, moodSel, themeWords, pronoun, targetVowel, moraRange, styleApproach, usedSet);
               prevVowel = getTrailingVowel(line.text);
             });
             renderSections();
@@ -1832,7 +2815,6 @@
               "line-row flex items-center gap-2 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 transition" +
               (line.locked ? " is-locked" : "");
 
-            // 🔒 ロックボタン
             const lockBtn = document.createElement("button");
             lockBtn.type = "button";
             lockBtn.title = line.locked ? "ロック解除" : "この行をロック（黄金色に光り変更を防止）";
@@ -1845,14 +2827,12 @@
               renderSections();
             };
 
-            // 直接編集欄
             const input = document.createElement("input");
             input.type = "text";
             input.value = line.text;
             input.placeholder = "ここに歌詞を入力...";
             input.className = "flex-1 min-w-0 bg-transparent text-sm md:text-[15px] text-white outline-none font-medium";
 
-            // 文字数＆音数（モーラ）表示
             const moraBadge = document.createElement("span");
             function refreshMoraBadge() {
               const m = countMora(line.text);
@@ -1874,7 +2854,6 @@
               updateTotalCounter();
             };
 
-            // 🎲 1行ガチャボタン
             const gachaBtn = document.createElement("button");
             gachaBtn.type = "button";
             gachaBtn.title = "この1行だけガチャで差し替え！";
@@ -1892,13 +2871,13 @@
               const activePronounBtn = document.querySelector("#pronoun-chips .chip-btn.active");
               const pronoun = activePronounBtn ? activePronounBtn.getAttribute("data-val") || "" : "僕";
               const moraRange = document.getElementById("select-mora-range")?.value || "any";
+              const styleApproach = document.getElementById("select-style-approach")?.value || "story";
               const moodSel = document.getElementById("select-mood")?.value || "auto";
 
-              line.text = buildSingleLine(genreId, sec.name, moodSel, themeWords, pronoun, "", moraRange, new Set([line.text]));
+              line.text = buildSingleLine(genreId, sec.name, moodSel, themeWords, pronoun, "", moraRange, styleApproach, new Set([line.text]));
               renderSections();
             };
 
-            // ✕ 行削除ボタン
             const delLineBtn = document.createElement("button");
             delLineBtn.type = "button";
             delLineBtn.title = "この行を削除";
@@ -1968,7 +2947,7 @@
       };
 
       // =========================================================
-      // 11. コピー・保存・お気に入り履歴モーダル
+      // 12. コピー・保存・お気に入り履歴モーダル
       // =========================================================
       function buildExportString() {
         const withHeaders = document.getElementById("chk-export-headers")?.checked;
@@ -2114,11 +3093,14 @@
       };
 
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") window.closeHistoryModal();
+        if (e.key === "Escape") {
+          window.closeHistoryModal();
+          window.closeAiExportModal();
+        }
       });
 
       // =========================================================
-      // 12. 初期起動
+      // 13. 初期起動
       // =========================================================
       function initApp() {
         renderPresetCards();
@@ -2136,1830 +3118,6 @@
         initApp();
       }
     })();
-  </script>
-</body>
-</html><!DOCTYPE html>
-<html lang="ja" class="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lyric Studio Offline | 100%ローカル動作・高速作詞ジェネレーター</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            daw: {
-              bg: '#080a0f',
-              panel: '#10141f',
-              card: '#151b2b',
-              border: '#222a3f',
-              hover: '#1c2438',
-              cyan: '#06b6d4',
-              violet: '#8b5cf6',
-              amber: '#f59e0b',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    body {
-      background-color: #080a0f;
-      color: #e2e8f0;
-      font-family: 'Inter', 'Noto Sans JP', sans-serif;
-    }
-
-    /* カスタムスクロールバー */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #080a0f;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #222a3f;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
-    }
-
-    /* トラック風微細グリッド背景 */
-    .daw-grid-bg {
-      background-image: 
-        linear-gradient(to right, rgba(34, 42, 63, 0.25) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(34, 42, 63, 0.25) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-
-    /* 瞬時生成時のフラッシュアニメーション */
-    @keyframes line-pop {
-      0% { opacity: 0.35; transform: translateX(-4px); background-color: rgba(6, 182, 212, 0.14); }
-      100% { opacity: 1; transform: translateX(0); background-color: transparent; }
-    }
-    .animate-line-pop {
-      animation: line-pop 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* 行編集テキストエリア */
-    .lyric-line-input {
-      background: transparent;
-      transition: background-color 0.12s ease, box-shadow 0.12s ease;
-    }
-    .lyric-line-input:hover {
-      background-color: rgba(255, 255, 255, 0.03);
-    }
-    .lyric-line-input:focus {
-      background-color: rgba(6, 182, 212, 0.08);
-      outline: none;
-      box-shadow: inset 2px 0 0 #06b6d4;
-    }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
-
-  <!-- トップナビゲーション / DAWトランスポートバー風ヘッダー -->
-  <header class="sticky top-0 z-30 bg-daw-panel/95 backdrop-blur-md border-b border-daw-border px-4 py-3">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-      <!-- ブランドロゴ -->
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg font-bold tracking-tight text-white">Lyric Studio <span class="text-cyan-400">Offline</span></h1>
-            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">NO-API / 0ms ENGINE</span>
-          </div>
-          <p class="text-xs text-slate-400 hidden sm:block">通信不要・内蔵日本語フレーズ辞書＆脚韻エンジンで瞬時に歌詞を組み立てる作詞DAW</p>
-        </div>
-      </div>
-
-      <!-- ステータス・お気に入り履歴ボタン -->
-      <div class="flex items-center gap-2.5">
-        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-daw-bg border border-daw-border text-xs font-mono text-slate-400">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span>LOCAL DICT: READY</span>
-        </div>
-
-        <button id="openHistoryBtn" type="button" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-daw-card hover:bg-daw-hover border border-daw-border text-slate-200 text-sm font-medium transition active:scale-95">
-          <svg class="w-4 h-4 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-          </svg>
-          <span>保存履歴</span>
-          <span id="historyCountBadge" class="px-1.5 py-0.5 text-xs font-mono rounded-md bg-violet-500/20 text-violet-300">0</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- メイン2カラムワークスペース -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-    <!-- 左カラム：コントロールパネル -->
-    <aside class="lg:col-span-5 xl:col-span-4 space-y-5">
-      
-      <!-- パラメータ設定カード -->
-      <div class="bg-daw-panel border border-daw-border rounded-2xl p-5 shadow-xl space-y-5">
-        <div class="flex items-center justify-between border-b border-daw-border pb-3">
-          <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-            </svg>
-            <h2 class="text-sm font-bold tracking-wide text-white uppercase">作詞パラメータ設定</h2>
-          </div>
-          <button id="resetParamsBtn" type="button" class="text-xs text-slate-400 hover:text-cyan-400 transition">初期化</button>
-        </div>
-
-        <!-- 1. ジャンル選択 -->
-        <div class="space-y-2">
-          <label class="block text-xs font-semibold text-slate-300">1. ジャンル（専用フレーズ辞書＆構文）</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5" id="genreSelector"></div>
-        </div>
-
-        <!-- 2. ムード（感情トーン） -->
-        <div class="space-y-2">
-          <label class="block text-xs font-semibold text-slate-300">2. ムード・感情トーン</label>
-          <div class="grid grid-cols-2 gap-1.5" id="moodSelector"></div>
-        </div>
-
-        <!-- 3. 一人称・二人称の選択 -->
-        <div class="grid grid-cols-2 gap-3">
-          <div class="space-y-1.5">
-            <label for="firstPersonSelect" class="block text-xs font-semibold text-slate-300">3. 一人称</label>
-            <select id="firstPersonSelect" class="w-full rounded-xl bg-daw-bg border border-daw-border focus:border-cyan-500 text-sm text-white px-3 py-2 transition">
-              <option value="僕">僕（ぼく）</option>
-              <option value="私">私（わたし）</option>
-              <option value="俺">俺（おれ）</option>
-              <option value="アタシ">アタシ</option>
-              <option value="自分">自分</option>
-            </select>
-          </div>
-          <div class="space-y-1.5">
-            <label for="secondPersonSelect" class="block text-xs font-semibold text-slate-300">二人称</label>
-            <select id="secondPersonSelect" class="w-full rounded-xl bg-daw-bg border border-daw-border focus:border-cyan-500 text-sm text-white px-3 py-2 transition">
-              <option value="君">君（きみ）</option>
-              <option value="あなた">あなた</option>
-              <option value="お前">お前</option>
-              <option value="キミ">キミ</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- 4. テーマキーワード入力 -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label for="themeInput" class="block text-xs font-semibold text-slate-300">
-              4. テーマキーワード <span class="text-slate-500 font-normal">（複数可・空欄なら自動）</span>
-            </label>
-          </div>
-          <input
-            id="themeInput"
-            type="text"
-            placeholder="例：終電, 雨, 缶コーヒー（カンマ・スペース区切り）"
-            class="w-full rounded-xl bg-daw-bg border border-daw-border focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/50 text-sm text-white placeholder-slate-500 px-3 py-2.5 transition"
-          />
-          <div class="flex flex-wrap gap-1.5 pt-0.5">
-            <button type="button" data-kw="終電, 缶コーヒー, 改札" class="kw-preset text-[11px] px-2 py-1 rounded-lg bg-daw-card hover:bg-cyan-500/15 hover:text-cyan-300 border border-daw-border text-slate-400 transition">終電・缶コーヒー</button>
-            <button type="button" data-kw="夏風, サイダー, 屋上" class="kw-preset text-[11px] px-2 py-1 rounded-lg bg-daw-card hover:bg-cyan-500/15 hover:text-cyan-300 border border-daw-border text-slate-400 transition">夏風・サイダー</button>
-            <button type="button" data-kw="ネオン, ハイウェイ, 午前2時" class="kw-preset text-[11px] px-2 py-1 rounded-lg bg-daw-card hover:bg-cyan-500/15 hover:text-cyan-300 border border-daw-border text-slate-400 transition">ネオン・午前2時</button>
-            <button type="button" data-kw="Wifi, レシート, 冷蔵庫" class="kw-preset text-[11px] px-2 py-1 rounded-lg bg-daw-card hover:bg-cyan-500/15 hover:text-cyan-300 border border-daw-border text-slate-400 transition">Wifi・レシート</button>
-          </div>
-        </div>
-
-        <!-- 5. 曲構成プリセット -->
-        <div class="space-y-2">
-          <label class="block text-xs font-semibold text-slate-300">5. 曲構成プリセット</label>
-          <div class="space-y-1.5" id="structureSelector"></div>
-        </div>
-
-        <!-- 6. 脚韻（ライム）モード -->
-        <div class="p-3 rounded-xl bg-daw-bg border border-daw-border flex items-center justify-between gap-3">
-          <div class="space-y-0.5">
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-bold text-white">脚韻（ライム）モード</span>
-              <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-violet-500/20 text-violet-300">VOWEL MATCH</span>
-            </div>
-            <p class="text-[11px] text-slate-400">連続する行末の母音(a/i/u/e/o)を揃えて韻を踏むフレーズを優先選出</p>
-          </div>
-          <label class="relative inline-flex items-center cursor-pointer shrink-0">
-            <input id="rhymeModeToggle" type="checkbox" class="sr-only peer">
-            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-violet-500"></div>
-          </label>
-        </div>
-
-        <!-- 生成実行ボタン -->
-        <button
-          id="generateBtn"
-          type="button"
-          class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 transition transform active:scale-[0.98]"
-        >
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          <span>歌詞を瞬時に生成する（ロック行は維持）</span>
-        </button>
-      </div>
-
-      <!-- マイワード辞書（カスタム単語追加）カード -->
-      <div class="bg-daw-panel border border-daw-border rounded-2xl p-5 shadow-xl space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-            <h3 class="text-xs font-bold tracking-wide text-white uppercase">マイワード辞書（カスタム単語）</h3>
-          </div>
-          <span id="myWordsCount" class="text-[11px] font-mono text-slate-400">0語登録</span>
-        </div>
-        <p class="text-[11px] text-slate-400">よく使う言葉や造語を登録すると、生成時のキーワードプールに自動で混ぜ込まれます。</p>
-        <div class="flex gap-2">
-          <input
-            id="myWordInput"
-            type="text"
-            placeholder="単語を入力（例：星屑、深夜バス）"
-            class="flex-1 rounded-xl bg-daw-bg border border-daw-border focus:border-amber-500 text-xs text-white placeholder-slate-500 px-3 py-2 transition"
-          />
-          <button id="addMyWordBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold transition active:scale-95">
-            追加
-          </button>
-        </div>
-        <div id="myWordsList" class="flex flex-wrap gap-1.5 pt-1"></div>
-      </div>
-
-    </aside>
-
-    <!-- 右カラム：歌詞エディタ＆プレビューエリア -->
-    <section class="lg:col-span-7 xl:col-span-8 space-y-5 min-w-0">
-
-      <!-- 楽曲メタデータ・タイトル案・BPM・コード進行メモ -->
-      <div class="bg-daw-panel border border-daw-border rounded-2xl p-5 shadow-xl space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-daw-border pb-4">
-          <div class="space-y-1 flex-1 min-w-[240px]">
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30">SONG TITLE</span>
-              <span class="text-xs text-slate-400">直接編集 or 下の候補からワンクリック切替</span>
-            </div>
-            <input
-              id="activeTitleInput"
-              type="text"
-              value=""
-              class="w-full text-xl sm:text-2xl font-bold text-white bg-transparent border-b border-transparent hover:border-daw-border focus:border-cyan-500 focus:outline-none py-1 transition"
-              placeholder="楽曲タイトルを入力..."
-            />
-          </div>
-
-          <!-- BPM・保存ボタン -->
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="px-3 py-2 rounded-xl bg-daw-bg border border-daw-border flex items-center gap-2">
-              <span class="text-[10px] font-mono text-slate-400 uppercase">BPM</span>
-              <span id="suggestedBpm" class="text-sm font-mono font-bold text-cyan-400">--</span>
-            </div>
-            <button id="saveFavoriteBtn" type="button" class="px-3.5 py-2 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
-              <svg class="w-4 h-4 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-              </svg>
-              <span>お気に入り保存</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- タイトル案3パターン & アレンジ・コード進行メモ -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-          <div class="md:col-span-6 space-y-1.5">
-            <span class="text-[11px] font-semibold text-slate-400 block">自動生成タイトル案（クリックで適用）：</span>
-            <div id="titleCandidatesList" class="flex flex-wrap gap-1.5"></div>
-          </div>
-          <div class="md:col-span-6 bg-daw-bg/90 border border-daw-border rounded-xl p-3 space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-mono text-cyan-400 uppercase">CHORD & ARRANGEMENT NOTE</span>
-              <span id="suggestedChord" class="text-[11px] font-mono text-violet-300 font-semibold">--</span>
-            </div>
-            <p id="moodNoteText" class="text-xs text-slate-300 leading-relaxed">--</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- アクションツールバー：ロック解除・書き出しコントロール -->
-      <div class="bg-daw-panel border border-daw-border rounded-2xl p-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="rerollUnlockedBtn" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-bold text-cyan-200 flex items-center gap-1.5 transition active:scale-95">
-            <span>🎲 未ロック行を一括リロール</span>
-          </button>
-          <button id="unlockAllBtn" type="button" class="px-3 py-2 rounded-xl bg-daw-card hover:bg-daw-hover border border-daw-border text-xs font-medium text-slate-300 transition active:scale-95">
-            🔓 全ロック解除
-          </button>
-        </div>
-
-        <!-- コピー・ダウンロードコントロール -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <label class="inline-flex items-center gap-2 cursor-pointer select-none px-2.5 py-1.5 rounded-lg bg-daw-bg border border-daw-border">
-            <input id="includeHeadersToggle" type="checkbox" checked class="sr-only peer">
-            <div class="w-8 h-4 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all relative peer-checked:bg-cyan-500"></div>
-            <span class="text-xs text-slate-300">見出しを含める</span>
-          </label>
-
-          <button id="copyAllBtn" type="button" class="px-3.5 py-2 rounded-xl bg-daw-card hover:bg-daw-hover border border-daw-border text-xs font-semibold text-white flex items-center gap-1.5 transition active:scale-95">
-            <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-            </svg>
-            <span>全文コピー</span>
-          </button>
-
-          <button id="downloadTxtBtn" type="button" class="px-3.5 py-2 rounded-xl bg-daw-card hover:bg-daw-hover border border-daw-border text-xs font-semibold text-white flex items-center gap-1.5 transition active:scale-95">
-            <svg class="w-4 h-4 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <span>.txt保存</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 凡例・統計バー -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-400">
-        <div class="flex flex-wrap items-center gap-3">
-          <span>🔒：行を固定</span>
-          <span>🎲：その1行だけ即座に再抽選</span>
-          <span class="hidden sm:inline">母音タグ：脚韻(ライム)判定用</span>
-        </div>
-        <div class="font-mono text-slate-300">
-          TOTAL: <span id="totalCharsCount" class="text-cyan-400 font-bold">0</span> 字 / <span id="totalMoraCount" class="text-violet-400 font-bold">0</span> 音
-        </div>
-      </div>
-
-      <!-- セクション別歌詞カード一覧コンテナ -->
-      <div id="sectionsContainer" class="space-y-4"></div>
-
-      <!-- セクション手動追加ボタン -->
-      <div class="flex justify-center pt-1">
-        <button id="addSectionBtn" type="button" class="px-4 py-2 rounded-xl bg-daw-panel hover:bg-daw-hover border border-dashed border-daw-border hover:border-cyan-500/50 text-xs font-semibold text-slate-400 hover:text-cyan-300 flex items-center gap-1.5 transition">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>新しいセクションを手動追加</span>
-        </button>
-      </div>
-
-    </section>
-  </main>
-
-  <!-- 保存履歴ドロワー（スライドオーバー） -->
-  <div id="historyDrawerOverlay" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden transition-opacity">
-    <div class="fixed inset-y-0 right-0 max-w-md w-full bg-daw-panel border-l border-daw-border shadow-2xl flex flex-col">
-      <div class="p-5 border-b border-daw-border flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <svg class="w-5 h-5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-          </svg>
-          <h3 class="text-base font-bold text-white">お気に入り歌詞履歴</h3>
-        </div>
-        <button id="closeHistoryBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-daw-hover transition">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div id="historyListContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-    </div>
-  </div>
-
-  <!-- トースト通知コンテナ -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- クリップボードフォールバック用 -->
-  <textarea id="clipboardFallback" class="sr-only" aria-hidden="true"></textarea>
-
-  <script>
-    /**
-     * ============================================================================
-     * Lyric Studio Offline - 完全内蔵型・日本語歌詞生成エンジン & フレーズ辞書
-     * ============================================================================
-     * すべてのフレーズオブジェクトは { text, vowel } 形式または構文テンプレートを持ち、
-     * {1P} = 一人称, {2P} = 二人称, {KW} = テーマキーワード1, {KW2} = テーマキーワード2
-     * に動的に置換されます。
-     */
-
-    const GENRES = [
-      { id: 'jpop', name: 'J-POP', tag: '王道・エモい', bpmRange: [118, 138], chords: 'C → G → Am → F（王道進行）' },
-      { id: 'rock', name: 'ロック', tag: '疾走感・熱い', bpmRange: [165, 195], chords: 'F → G → Em → Am（4536進行）' },
-      { id: 'citypop', name: 'シティポップ / チル', tag: '夜の都会・メロウ', bpmRange: [96, 116], chords: 'FM7 → Em7 → Dm7 → CM7（丸サ進行系）' },
-      { id: 'vocaloid', name: 'ボカロ風', tag: '文学的・言葉遊び・高速', bpmRange: [180, 220], chords: 'Am → F → C → G（疾走マイナー）' },
-      { id: 'chaos', name: 'ネタ / カオス', tag: 'シュール・日常の壮大化', bpmRange: [140, 175], chords: 'C → E7 → Am → G7（転調カオス進行）' }
-    ];
-
-    const MOODS = [
-      { id: 'nostalgic', name: '切ない・ノスタルジー' },
-      { id: 'positive', name: '前向き・爽やか' },
-      { id: 'dark', name: 'ダーク・葛藤' },
-      { id: 'hype', name: 'ハイテンション・突破' }
-    ];
-
-    const STRUCTURES = [
-      {
-        id: 'standard',
-        label: 'スタンダード（フル）',
-        desc: 'Aメロ → Bメロ → サビ → 2番A → 2番B → 落ちサビ → ラスサビ',
-        sections: [
-          { name: 'Aメロ', role: 'A' },
-          { name: 'Bメロ', role: 'B' },
-          { name: 'サビ', role: 'CHORUS' },
-          { name: '2番Aメロ', role: 'A' },
-          { name: '2番Bメロ', role: 'B' },
-          { name: '落ちサビ', role: 'BRIDGE' },
-          { name: 'ラスサビ', role: 'CHORUS' }
-        ]
-      },
-      {
-        id: 'one-chorus',
-        label: 'ワンコーラス',
-        desc: 'Aメロ → Bメロ → サビ',
-        sections: [
-          { name: 'Aメロ', role: 'A' },
-          { name: 'Bメロ', role: 'B' },
-          { name: 'サビ', role: 'CHORUS' }
-        ]
-      },
-      {
-        id: 'chorus-gacha',
-        label: 'サビ集中ガチャ',
-        desc: 'サビ パターンA → パターンB → パターンC',
-        sections: [
-          { name: 'サビ（案1）', role: 'CHORUS' },
-          { name: 'サビ（案2）', role: 'CHORUS' },
-          { name: 'サビ（案3）', role: 'CHORUS' }
-        ]
-      }
-    ];
-
-    // ジャンル別・キーワード空欄時のデフォルトテーマ語プール
-    const DEFAULT_KEYWORDS = {
-      jpop: ['終電', '改札', '缶コーヒー', '夕暮れ', 'イヤホン', '交差点', '白い息', 'スマホの画面', '歩道橋', '夏風'],
-      rock: ['錆びたギター', 'アスファルト', '向かい風', '火花', '深夜バス', 'ボロボロの靴', 'スピーカー', '雷鳴', '境界線', '心臓の音'],
-      citypop: ['ネオンサイン', 'ハイウェイ', '午前2時', 'グラスの氷', 'テールランプ', 'ビルの谷間', 'ラジオのノイズ', '香水', 'ベランダ', '月明かり'],
-      vocaloid: ['秒針', 'パラドックス', '電子音', '白紙のノート', 'メトロノーム', '万華鏡', 'アルゴリズム', '残像', '標本箱', 'モノクローム'],
-      chaos: ['半額シール', 'Wi-Fiの電波', '冷蔵庫のプリン', '濡れた靴下', '通知バッジ', '再起動', 'レシートの束', '低速モード', '自動ドア', '目覚まし時計']
-    };
-
-    // ムード別の修飾・感情フレーズ（A/B/CHORUS/BRIDGEに混ぜてニュアンスを補強）
-    const MOOD_OVERLAYS = {
-      nostalgic: {
-        A: [
-          { text: '遠ざかる{KW}の匂いだけが今も残ってる', vowel: 'u' },
-          { text: 'ポケットの奥で冷えた{KW}を握りしめた', vowel: 'a' },
-          { text: '{2P}が笑ったあの日の影を探してしまう', vowel: 'u' },
-          { text: '色褪せた{KW}みたいに記憶は薄れていくのに', vowel: 'i' },
-          { text: '少しだけ肌寒い風が{1P}の背中を押した', vowel: 'a' }
-        ],
-        B: [
-          { text: '「またね」って手を振る{2P}の横顔が滲んで', vowel: 'e' },
-          { text: '戻れない季節だと頭ではわかってるのに', vowel: 'i' },
-          { text: '言いそびれた言葉が喉の奥でつっかえる', vowel: 'u' },
-          { text: 'あと少しだけ時間が止まればいいと願った', vowel: 'a' }
-        ],
-        CHORUS: [
-          { text: 'さよなら、{KW}に溶けていく{2P}の記憶', vowel: 'u' },
-          { text: '{1P}はまだあの日の続きを歩いているよ', vowel: 'o' },
-          { text: '何度季節が巡っても消えない痛みさえ', vowel: 'e' },
-          { text: '愛おしいと思える日まで歌い続けるから', vowel: 'a' }
-        ],
-        BRIDGE: [
-          { text: '静まり返った部屋に響く{KW}の音', vowel: 'o' },
-          { text: '{2P}のいない明日をそっと受け入れて', vowel: 'e' }
-        ],
-        note: 'アコースティックギターと温かいストリングスが寄り添う、切なくエモーショナルなミディアムバラード調'
-      },
-      positive: {
-        A: [
-          { text: '朝焼けに染まる{KW}を飛び越えていく', vowel: 'u' },
-          { text: '昨日までの迷いなんて風に乗せてしまおう', vowel: 'o' },
-          { text: '{2P}と交わした約束が{1P}の背中を押すんだ', vowel: 'a' },
-          { text: '新しい靴紐を結んでドアを開け放つ', vowel: 'u' },
-          { text: '水たまりに映る青空が眩しくて目を細めた', vowel: 'a' }
-        ],
-        B: [
-          { text: '深呼吸ひとつで景色はこんなにも変わるから', vowel: 'a' },
-          { text: '完璧じゃなくてもいい、一歩ずつ前へ進めば', vowel: 'a' },
-          { text: '{2P}がいるそれだけで無敵になれる気がした', vowel: 'a' },
-          { text: '高鳴る鼓動のリズムに合わせて駆け出そう', vowel: 'o' }
-        ],
-        CHORUS: [
-          { text: '輝け、{KW}の向こう側で待つ未来へ！', vowel: 'e' },
-          { text: '{1P}と{2P}で描くストーリーは始まったばかり', vowel: 'i' },
-          { text: '涙の跡さえ光に変えてどこまでも行ける', vowel: 'u' },
-          { text: 'この声が届く場所まで全力で手を伸ばそう', vowel: 'o' }
-        ],
-        BRIDGE: [
-          { text: '立ち止まった日も無駄じゃなかったと笑える', vowel: 'u' },
-          { text: '{2P}と見上げる空はいつだって繋がってる', vowel: 'u' }
-        ],
-        note: '抜けるようなブラスと爽快なギターカッティングが弾ける、王道アップテンポ・ポップス'
-      },
-      dark: {
-        A: [
-          { text: 'ひび割れた{KW}に映る{1P}は誰なんだろう', vowel: 'o' },
-          { text: '偽りの笑顔を貼り付けて今日も人混みへ消える', vowel: 'u' },
-          { text: '{2P}の優しささえ今は少しだけ息苦しくて', vowel: 'e' },
-          { text: '出口のない迷路で同じ場所をぐるぐる回る', vowel: 'u' },
-          { text: '鳴り止まないノイズが{1P}の思考を塗りつぶす', vowel: 'u' }
-        ],
-        B: [
-          { text: '「大丈夫」と呟くたび心がすり減っていく', vowel: 'u' },
-          { text: '壊してしまいたい衝動をポケットに隠したまま', vowel: 'a' },
-          { text: '正解なんてどこにもないと知っていたはずなのに', vowel: 'i' },
-          { text: '暗闇の底でただひとつの光を待ち続けている', vowel: 'u' }
-        ],
-        CHORUS: [
-          { text: '切り裂け、{KW}に閉じ込められた{1P}の心を', vowel: 'o' },
-          { text: '矛盾だらけの世界で息をする意味を叫ぶ', vowel: 'u' },
-          { text: '{2P}を傷つけてでも守りたかった真実が', vowel: 'a' },
-          { text: 'この夜を焦がす炎になって燃え上がるまで', vowel: 'e' }
-        ],
-        BRIDGE: [
-          { text: 'ゼロとイチの狭間で揺れる{1P}の影', vowel: 'e' },
-          { text: 'すべてを失うとしてもこの手だけは離さない', vowel: 'i' }
-        ],
-        note: '重厚なベースラインと歪んだシンセが絡み合う、シリアスで内省的なダークエレクトロ／ロック'
-      },
-      hype: {
-        A: [
-          { text: '退屈な日常の{KW}を蹴り飛ばしてスイッチオン！', vowel: 'o' },
-          { text: 'ボリューム最大にして{1P}のビートを鳴らせ', vowel: 'e' },
-          { text: '{2P}も巻き込んでここから一気に加速していく', vowel: 'u' },
-          { text: '理屈なんて後回し、直感だけがルールだから', vowel: 'a' },
-          { text: '火花散るフロアで新しい伝説を始めようぜ', vowel: 'e' }
-        ],
-        B: [
-          { text: 'カウントダウンはもうゼロを指しているんだ', vowel: 'a' },
-          { text: '限界のボーダーラインなんて軽々と飛び越えて', vowel: 'e' },
-          { text: '心臓のベースラインが最高潮に跳ね上がる', vowel: 'u' },
-          { text: '準備はいいか、{2P}の声を聞かせてくれ！', vowel: 'u' }
-        ],
-        CHORUS: [
-          { text: '突き抜けろ！{KW}の壁をぶち壊すスピードで', vowel: 'e' },
-          { text: '{1P}たちの時代が今ここに幕を開ける', vowel: 'u' },
-          { text: '迷いも不安も全部エネルギーに変えて叫べ', vowel: 'e' },
-          { text: '銀河の果てまで響け、終わらないアンセム！', vowel: 'u' }
-        ],
-        BRIDGE: [
-          { text: '一瞬の静寂のあと、嵐が吹き荒れる', vowel: 'u' },
-          { text: '{2P}と一緒ならどんな壁だって突破できる', vowel: 'u' }
-        ],
-        note: '四つ打ちキックと強烈なドロップで一気にテンションを爆発させるライブ映え全開サウンド'
-      }
-    };
-
-    // ジャンル別メインフレーズ辞書（各行に末尾母音 vowel を付与しライムモードに対応）
-    const GENRE_DICTIONARY = {
-      jpop: {
-        A: [
-          { text: '最終電車のベルがホームに鳴り響くたび', vowel: 'i' },
-          { text: '{KW}を片手に{1P}は改札をすり抜けた', vowel: 'a' },
-          { text: '{2P}から届いた短いメッセージを何度も読み返す', vowel: 'u' },
-          { text: 'コンビニの明かりだけがやけに白く滲んで見えた', vowel: 'a' },
-          { text: 'イヤホンから流れるメロディが胸の奥を締めつける', vowel: 'u' },
-          { text: '見慣れたはずの帰り道が今日は少し長く感じる', vowel: 'u' },
-          { text: '{KW}の匂いがふいに{2P}の記憶を呼び覚ます', vowel: 'u' },
-          { text: '交差点の信号が変わる瞬間をただ待っていた', vowel: 'a' }
-        ],
-        B: [
-          { text: '強がることばかり上手くなっていくけれど', vowel: 'o' },
-          { text: '本当は今すぐ{2P}に会いたいと叫びたいんだ', vowel: 'a' },
-          { text: 'すれ違う人波の中で立ち止まる{1P}の影', vowel: 'e' },
-          { text: '言えなかった「ありがとう」が夜空に溶けていく', vowel: 'u' },
-          { text: 'あと一歩だけ踏み出せば何かが変わる気がした', vowel: 'a' },
-          { text: '{KW}を見つめながら{1P}は小さく息を吸い込む', vowel: 'u' }
-        ],
-        CHORUS: [
-          { text: '{2P}が好きだった{KW}の景色を今も覚えてる', vowel: 'u' },
-          { text: 'どんなに遠く離れてもこの想いは色褪せない', vowel: 'i' },
-          { text: '{1P}が{1P}らしくいられる場所を探し続けて', vowel: 'e' },
-          { text: '涙の夜を越えた先にきっと光が差すから', vowel: 'a' },
-          { text: '届けたい言葉が溢れてメロディになっていく', vowel: 'u' },
-          { text: '{2P}と歩いた日々が{1P}のすべてを支えてる', vowel: 'u' }
-        ],
-        BRIDGE: [
-          { text: 'もしも時間を巻き戻せるとしても', vowel: 'o' },
-          { text: '{1P}はやっぱり{2P}と出会う道を選ぶだろう', vowel: 'o' },
-          { text: '{KW}が照らす小さな希望を胸に抱いて', vowel: 'e' }
-        ],
-        titles: ['{KW}と夜風のメロディ', '{2P}に届くまで', '午前0時の{KW}', 'さよならの向こう側で', '{1P}らの小さな約束']
-      },
-      rock: {
-        A: [
-          { text: 'アスファルトを蹴り上げて{1P}は夜の街へ飛び出した', vowel: 'a' },
-          { text: '錆びついた{KW}を抱えて答えのない明日を探す', vowel: 'u' },
-          { text: '誰かが決めたレールの上なんて歩いてやるものか', vowel: 'a' },
-          { text: '擦り切れたスニーカーのままで向かい風に立ち向かう', vowel: 'u' },
-          { text: '{2P}が流した涙の理由を{1P}は決して忘れない', vowel: 'i' },
-          { text: 'ヘッドフォンを突き破る爆音で弱さをかき消した', vowel: 'a' },
-          { text: '泥だらけの{KW}こそが{1P}が生きた証だから', vowel: 'a' }
-        ],
-        B: [
-          { text: '笑われたって構わない、不器用なまま噛みつけ', vowel: 'e' },
-          { text: '胸の奥で燻る火種が今にも爆ぜそうさ', vowel: 'a' },
-          { text: '失うものなんて最初から何ひとつなかったはずだ', vowel: 'a' },
-          { text: '{2P}の声が聴こえる限り{1P}は絶対に止まらない', vowel: 'i' },
-          { text: '暗雲を切り裂く稲妻みたいに駆け抜けろ', vowel: 'o' }
-        ],
-        CHORUS: [
-          { text: '叫べ！{KW}の向こうに描いた夢を掴むまで', vowel: 'e' },
-          { text: '{1P}の心臓が鳴り止まない限り終わりじゃない', vowel: 'i' },
-          { text: '傷だらけの翼でもこの空を飛び越えてみせる', vowel: 'u' },
-          { text: '{2P}と誓ったあの日の約束を今ここで果たそう', vowel: 'o' },
-          { text: '限界なんてぶち壊して最高速で走り抜けろ！', vowel: 'o' },
-          { text: '燃え尽きるまで鳴らし続けろ、魂のロックンロール', vowel: 'u' }
-        ],
-        BRIDGE: [
-          { text: '静寂を切り裂くフィードバックノイズの海で', vowel: 'e' },
-          { text: '{2P}の手を強く握り返したんだ', vowel: 'a' },
-          { text: 'ここからが本当のクライマックスさ', vowel: 'a' }
-        ],
-        titles: ['{KW}・アンセム', '境界線を飛び越えろ', '爆音と{KW}', '未完成のストライカー', '{1P}らの革命前夜']
-      },
-      citypop: {
-        A: [
-          { text: '午前2時のハイウェイ、オレンジ色の街灯が流れる', vowel: 'u' },
-          { text: 'グラスの氷が溶ける音だけが部屋に響いてる', vowel: 'u' },
-          { text: '{KW}の余韻を纏ってベランダの夜風に吹かれた', vowel: 'a' },
-          { text: 'FMラジオから流れる古いソウルナンバーに揺れて', vowel: 'e' },
-          { text: 'ビルの谷間に浮かぶ三日月がやけに綺麗だね', vowel: 'e' },
-          { text: '{2P}が残した香水の匂いがまだ消えないまま', vowel: 'a' },
-          { text: '都会のノイズを遠くに聴きながら目を閉じる', vowel: 'u' }
-        ],
-        B: [
-          { text: '言葉にしなくてもわかり合える気がしていた夜', vowel: 'u' },
-          { text: 'ネオンの海を泳ぐようにふたりの影が重なる', vowel: 'u' },
-          { text: '朝が来れば夢から覚めてしまうとしても', vowel: 'o' },
-          { text: '今だけは時計の針を止めて踊り続けよう', vowel: 'o' },
-          { text: '{KW}に映るミラーボールが秘密を照らし出す', vowel: 'u' }
-        ],
-        CHORUS: [
-          { text: 'ミッドナイト・クルーズ、{KW}を抜けてどこまでも', vowel: 'o' },
-          { text: '{2P}とふたりきり、眠らない街の片隅で', vowel: 'e' },
-          { text: 'メロウなビートに身を任せて夜明けを待とう', vowel: 'o' },
-          { text: 'テールランプの赤い軌跡が恋を加速させる', vowel: 'u' },
-          { text: 'プラスチックな都会の夜に本物の愛を見つけた', vowel: 'a' },
-          { text: 'ささやき合う声さえも音楽に溶けていくよ', vowel: 'o' }
-        ],
-        BRIDGE: [
-          { text: 'エレピの和音が夜霧に滲んでいく', vowel: 'u' },
-          { text: '{2P}の瞳に映る{1P}は少し照れくさそうで', vowel: 'e' },
-          { text: '朝焼けのブルーが街を包み込む前に', vowel: 'i' }
-        ],
-        titles: ['ミッドナイト・{KW}', '午前2時のメロウ', 'ネオンと{KW}のランデブー', '都会の蜃気楼', 'トワイライト・ハイウェイ']
-      },
-      vocaloid: {
-        A: [
-          { text: '秒針が刻む十六分音符の迷宮に迷い込む', vowel: 'u' },
-          { text: '{KW}の定義さえ曖昧なまま世界は再起動した', vowel: 'a' },
-          { text: '白紙のノートに書き殴った感情のアルゴリズム', vowel: 'u' },
-          { text: 'ガラス越しの{2P}はまるで精巧な標本みたいだ', vowel: 'a' },
-          { text: '矛盾と逆説を飲み込んで電子の海を泳ぎ切る', vowel: 'u' },
-          { text: 'メトロノームの速度を上げて心臓を追い越してく', vowel: 'u' },
-          { text: 'モノクロームの街角で{KW}が静かに軋みを上げた', vowel: 'a' }
-        ],
-        B: [
-          { text: '「愛してる」の四文字さえバグみたいにループする', vowel: 'u' },
-          { text: '存在証明を求めて深夜のモニターを睨みつけた', vowel: 'a' },
-          { text: '正解率ゼロパーセントの賭けに{1P}は全財産を張る', vowel: 'u' },
-          { text: '{2P}が落とした言葉の破片をパズルみたいに繋いで', vowel: 'e' },
-          { text: '狂おしいほど綺麗な嘘で現実を塗り替えてしまえ', vowel: 'e' }
-        ],
-        CHORUS: [
-          { text: '回れ回れ万華鏡、{KW}が砕け散る音の中で', vowel: 'e' },
-          { text: '{1P}と{2P}の境界線が溶けてひとつになるまで', vowel: 'e' },
-          { text: '不完全なメロディでも構わないから声を上げろ', vowel: 'o' },
-          { text: '百年後の誰かに届くようにこの歌を刻みつける', vowel: 'u' },
-          { text: 'パラドックスだらけの夜を踊り明かそうぜ、{2P}', vowel: 'i' },
-          { text: '絶望さえもサンプリングして新しい世界を創れ！', vowel: 'e' }
-        ],
-        BRIDGE: [
-          { text: 'ノイズ混じりの通信が途切れるその直前に', vowel: 'i' },
-          { text: '{2P}は確かに微笑んだ気がしたんだ', vowel: 'a' },
-          { text: 'カウントゼロで世界が反転する', vowel: 'u' }
-        ],
-        titles: ['{KW}・パラドックス', '電子の海の{KW}', '不完全アルゴリズム', '深夜0時のメトロノーム', '{2P}という名のバグ']
-      },
-      chaos: {
-        A: [
-          { text: '冷蔵庫の奥に隠したはずの{KW}が消えている', vowel: 'u' },
-          { text: '深夜3時に突然部屋の片付けを始めてしまった{1P}', vowel: 'e' },
-          { text: 'Wi-Fiのアンテナが1本になっただけで絶望する夜', vowel: 'u' },
-          { text: 'スーパーの半額シールに人生のすべてを賭けていた', vowel: 'a' },
-          { text: '左足の靴下だけがいつも洗濯機の中で行方不明', vowel: 'i' },
-          { text: '{2P}からの既読スルーを宇宙の真理レベルで考察する', vowel: 'u' },
-          { text: '自動ドアに反応されないまま三秒間立ち尽くす{1P}', vowel: 'e' }
-        ],
-        B: [
-          { text: 'なぜだ！昨日まで確かにそこにあったはずなのに！', vowel: 'i' },
-          { text: '地球の自転速度が0.2ミリほど狂ったせいなのか', vowel: 'a' },
-          { text: 'もはや人類の叡智を結集するしかない緊急事態', vowel: 'i' },
-          { text: '{KW}よ、今こそ眠れる力を解放する時が来た！', vowel: 'a' },
-          { text: '通知バッジの赤い数字が{1P}の理性を削り取る', vowel: 'u' }
-        ],
-        CHORUS: [
-          { text: '嗚呼、栄光あれ！{KW}を讃える壮大なるファンファーレ', vowel: 'e' },
-          { text: '{1P}と{2P}の日常はもはや神話の領域へ突入した', vowel: 'a' },
-          { text: '意味なんて後からついてくる、全力でカオスを愛せ！', vowel: 'e' },
-          { text: 'レシートの束を空に舞い上げて勝利の雄叫びを上げろ', vowel: 'o' },
-          { text: '明日やろうは馬鹿野郎、でも今日やる気力も特にない！', vowel: 'i' },
-          { text: '銀河系で一番ドラマチックな{KW}に乾杯しようぜ！', vowel: 'e' }
-        ],
-        BRIDGE: [
-          { text: '（ここで壮大なパイプオルガンと謎の転調が入る）', vowel: 'u' },
-          { text: '結局のところ、{KW}があればそれで幸せなのだ', vowel: 'a' },
-          { text: 'さあ、もう一度サビを歌おうではないか！', vowel: 'a' }
-        ],
-        titles: ['{KW}の黙示録', '超銀河級{KW}伝説', '深夜3時の{KW}事変', '{1P}の日常が壮大すぎる件', 'さらば愛しき{KW}']
-      }
-    };
-
-    const STORAGE_KEY = 'lyric_studio_offline_favorites_v1';
-    const MYWORDS_STORAGE_KEY = 'lyric_studio_offline_mywords_v1';
-
-    // アプリケーション状態
-    const state = {
-      selectedGenreId: 'jpop',
-      selectedMoodId: 'nostalgic',
-      selectedStructureId: 'one-chorus',
-      rhymeMode: false,
-      myWords: [],
-      currentProject: null // { title, titleCandidates, bpm, chord, moodNote, sections: [{ name, role, lines: [{ text, vowel, locked }] }] }
-    };
-
-    // DOM要素キャッシュ
-    const el = {
-      genreSelector: document.getElementById('genreSelector'),
-      moodSelector: document.getElementById('moodSelector'),
-      firstPersonSelect: document.getElementById('firstPersonSelect'),
-      secondPersonSelect: document.getElementById('secondPersonSelect'),
-      themeInput: document.getElementById('themeInput'),
-      structureSelector: document.getElementById('structureSelector'),
-      rhymeModeToggle: document.getElementById('rhymeModeToggle'),
-      generateBtn: document.getElementById('generateBtn'),
-      resetParamsBtn: document.getElementById('resetParamsBtn'),
-      myWordInput: document.getElementById('myWordInput'),
-      addMyWordBtn: document.getElementById('addMyWordBtn'),
-      myWordsList: document.getElementById('myWordsList'),
-      myWordsCount: document.getElementById('myWordsCount'),
-      activeTitleInput: document.getElementById('activeTitleInput'),
-      suggestedBpm: document.getElementById('suggestedBpm'),
-      suggestedChord: document.getElementById('suggestedChord'),
-      titleCandidatesList: document.getElementById('titleCandidatesList'),
-      moodNoteText: document.getElementById('moodNoteText'),
-      sectionsContainer: document.getElementById('sectionsContainer'),
-      totalCharsCount: document.getElementById('totalCharsCount'),
-      totalMoraCount: document.getElementById('totalMoraCount'),
-      rerollUnlockedBtn: document.getElementById('rerollUnlockedBtn'),
-      unlockAllBtn: document.getElementById('unlockAllBtn'),
-      includeHeadersToggle: document.getElementById('includeHeadersToggle'),
-      copyAllBtn: document.getElementById('copyAllBtn'),
-      downloadTxtBtn: document.getElementById('downloadTxtBtn'),
-      saveFavoriteBtn: document.getElementById('saveFavoriteBtn'),
-      addSectionBtn: document.getElementById('addSectionBtn'),
-      openHistoryBtn: document.getElementById('openHistoryBtn'),
-      closeHistoryBtn: document.getElementById('closeHistoryBtn'),
-      historyDrawerOverlay: document.getElementById('historyDrawerOverlay'),
-      historyListContainer: document.getElementById('historyListContainer'),
-      historyCountBadge: document.getElementById('historyCountBadge'),
-      toastContainer: document.getElementById('toastContainer'),
-      clipboardFallback: document.getElementById('clipboardFallback')
-    };
-
-    /**
-     * ユーティリティ：配列からランダム要素を取得
-     */
-    function pickRandom(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    /**
-     * トースト通知
-     */
-    function showToast(message, type = 'info') {
-      const toast = document.createElement('div');
-      const colors = {
-        info: 'bg-daw-card border-cyan-500/50 text-cyan-100',
-        success: 'bg-daw-card border-emerald-500/50 text-emerald-100',
-        error: 'bg-daw-card border-rose-500/50 text-rose-100'
-      };
-      const icons = { info: '🎵', success: '✅', error: '⚠️' };
-      toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl border shadow-2xl text-xs font-medium transition-all duration-200 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-      toast.innerHTML = `<span>${icons[type] || icons.info}</span><span>${escapeHtml(message)}</span>`;
-      el.toastContainer.appendChild(toast);
-
-      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 220);
-      }, 2500);
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    /**
-     * 日本語テキストの近似モーラ数（音数）算出
-     */
-    function estimateMoraCount(line) {
-      const cleaned = line.replace(/[\s\u3000、。！？!?・「」『』（）()…〜~.,]/g, '');
-      if (!cleaned) return 0;
-
-      const hira = cleaned.replace(/[\u30a1-\u30f6]/g, ch =>
-        String.fromCharCode(ch.charCodeAt(0) - 0x60)
-      );
-
-      let mora = 0;
-      const smallKana = /^[ゃゅょぁぃぅぇぉゎ]$/;
-      const kanjiRegex = /[\u4e00-\u9faf\u3400-\u4dbf]/;
-      const alphaNumRegex = /[a-zA-Z0-9]/;
-
-      for (let i = 0; i < hira.length; i++) {
-        const ch = hira[i];
-        if (smallKana.test(ch)) {
-          continue;
-        } else if (kanjiRegex.test(ch)) {
-          mora += 1.8;
-        } else if (alphaNumRegex.test(ch)) {
-          mora += 0.8;
-        } else {
-          mora += 1;
-        }
-      }
-      return Math.max(1, Math.round(mora));
-    }
-
-    /**
-     * テキストの末尾母音（a/i/u/e/o）を簡易推定（手動編集時のリアルタイム表示用）
-     */
-    function detectEndVowel(line) {
-      const cleaned = line.replace(/[\s\u3000、。！？!?・「」『』（）()…〜~.,]/g, '');
-      if (!cleaned) return '-';
-      const last = cleaned[cleaned.length - 1];
-      const hira = last.replace(/[\u30a1-\u30f6]/g, ch =>
-        String.fromCharCode(ch.charCodeAt(0) - 0x60)
-      );
-
-      const mapA = 'あかさたなはまやらわがざだばぱゃぁ';
-      const mapI = 'いきしちにひみりぎじぢびぴぃ';
-      const mapU = 'うくすつぬふむゆるぐずづぶぷゅぅんっ';
-      const mapE = 'えけせてねへめれげぜでべぺぇ';
-      const mapO = 'おこそとのほもよろをごぞどぼぽょぉ';
-
-      if (mapA.includes(hira)) return 'a';
-      if (mapI.includes(hira)) return 'i';
-      if (mapU.includes(hira)) return 'u';
-      if (mapE.includes(hira)) return 'e';
-      if (mapO.includes(hira)) return 'o';
-      return 'u';
-    }
-
-    /**
-     * キーワードプールの構築（ユーザー入力 ＋ マイワード ＋ 空欄時デフォルト）
-     */
-    function buildKeywordPool() {
-      const raw = el.themeInput.value.trim();
-      const userKeywords = raw
-        ? raw.split(/[,、\s\u3000]+/).map(s => s.trim()).filter(Boolean)
-        : [];
-
-      const pool = [...userKeywords, ...state.myWords];
-      if (pool.length === 0) {
-        return [...(DEFAULT_KEYWORDS[state.selectedGenreId] || DEFAULT_KEYWORDS.jpop)];
-      }
-      return pool;
-    }
-
-    /**
-     * テンプレート文字列内のプレースホルダー置換
-     */
-    function hydrateTemplate(templateText, keywordPool) {
-      const p1 = el.firstPersonSelect.value;
-      const p2 = el.secondPersonSelect.value;
-      const kw1 = pickRandom(keywordPool);
-      const kw2 = keywordPool.length > 1
-        ? pickRandom(keywordPool.filter(k => k !== kw1)) || kw1
-        : kw1;
-
-      return templateText
-        .replace(/\{1P\}/g, p1)
-        .replace(/\{2P\}/g, p2)
-        .replace(/\{KW\}/g, kw1)
-        .replace(/\{KW2\}/g, kw2);
-    }
-
-    /**
-     * 指定ロール（A / B / CHORUS / BRIDGE）の候補フレーズ一覧を取得
-     */
-    function getCandidatePool(role) {
-      const genreDict = GENRE_DICTIONARY[state.selectedGenreId] || GENRE_DICTIONARY.jpop;
-      const moodDict = MOOD_OVERLAYS[state.selectedMoodId] || MOOD_OVERLAYS.nostalgic;
-
-      const baseList = genreDict[role] || genreDict.A;
-      const moodList = moodDict[role] || moodDict.A;
-      return [...baseList, ...moodList];
-    }
-
-    /**
-     * 脚韻（ライム）モードと重複回避を考慮して1フレーズを選出
-     */
-    function selectPhrase(candidates, usedTextsSet, targetVowel = null) {
-      // まず未使用の候補を優先
-      let available = candidates.filter(c => !usedTextsSet.has(c.text));
-      if (available.length === 0) available = candidates;
-
-      // 脚韻モードONかつターゲット母音がある場合、同じ末尾母音を持つフレーズを優先フィルタ
-      if (state.rhymeMode && targetVowel) {
-        const rhymed = available.filter(c => c.vowel === targetVowel);
-        if (rhymed.length > 0) {
-          return pickRandom(rhymed);
-        }
-      }
-      return pickRandom(available);
-    }
-
-    /**
-     * 完全ローカル・歌詞生成メイン処理（0ms即時実行）
-     */
-    function generateLyricsLocal(preserveLocked = true) {
-      const genreObj = GENRES.find(g => g.id === state.selectedGenreId) || GENRES[0];
-      const moodObj = MOOD_OVERLAYS[state.selectedMoodId] || MOOD_OVERLAYS.nostalgic;
-      const structureObj = STRUCTURES.find(s => s.id === state.selectedStructureId) || STRUCTURES[1];
-      const genreDict = GENRE_DICTIONARY[state.selectedGenreId] || GENRE_DICTIONARY.jpop;
-      const keywordPool = buildKeywordPool();
-
-      const usedTemplates = new Set();
-      const prevSections = state.currentProject?.sections || [];
-
-      const newSections = structureObj.sections.map((secDef, sIdx) => {
-        const lineCount = secDef.role === 'BRIDGE' ? 3 : 4;
-        const candidates = getCandidatePool(secDef.role);
-        const prevSec = prevSections[sIdx];
-        const lines = [];
-        let currentRhymeVowel = null;
-
-        for (let lIdx = 0; lIdx < lineCount; lIdx++) {
-          // 既存のロックされた行があればそのまま保持
-          if (
-            preserveLocked &&
-            prevSec &&
-            prevSec.name === secDef.name &&
-            prevSec.lines[lIdx] &&
-            prevSec.lines[lIdx].locked
-          ) {
-            const lockedLine = { ...prevSec.lines[lIdx], justUpdated: false };
-            lines.push(lockedLine);
-            // 偶数行のために直前行の母音を引き継ぐ
-            currentRhymeVowel = lockedLine.vowel;
-            continue;
-          }
-
-          // 脚韻モードON時は2行ペア（0-1行目、2-3行目）で末尾母音を揃える
-          const targetVowel = (state.rhymeMode && lIdx % 2 === 1) ? currentRhymeVowel : null;
-          const picked = selectPhrase(candidates, usedTemplates, targetVowel);
-          usedTemplates.add(picked.text);
-
-          if (lIdx % 2 === 0) {
-            currentRhymeVowel = picked.vowel;
-          }
-
-          const hydrated = hydrateTemplate(picked.text, keywordPool);
-          lines.push({
-            text: hydrated,
-            vowel: picked.vowel,
-            locked: false,
-            justUpdated: true
-          });
-        }
-
-        return {
-          name: secDef.name,
-          role: secDef.role,
-          lines
-        };
-      });
-
-      // タイトル案3パターンの生成
-      const titleTemplates = [...genreDict.titles];
-      const shuffledTitles = titleTemplates.sort(() => Math.random() - 0.5).slice(0, 3);
-      const titleCandidates = shuffledTitles.map(t => hydrateTemplate(t, keywordPool));
-
-      // BPMをジャンル推奨レンジからランダム選出
-      const [minBpm, maxBpm] = genreObj.bpmRange;
-      const bpm = Math.floor(Math.random() * (maxBpm - minBpm + 1)) + minBpm;
-
-      state.currentProject = {
-        title: titleCandidates[0],
-        titleCandidates,
-        bpm,
-        chord: genreObj.chords,
-        moodNote: moodObj.note,
-        sections: newSections,
-        meta: {
-          genreName: genreObj.name,
-          moodName: MOODS.find(m => m.id === state.selectedMoodId)?.name || ''
-        }
-      };
-
-      renderProject();
-    }
-
-    /**
-     * 特定セクションのみ再生成（ロックされた行は保護）
-     */
-    function rerollSingleSection(sIdx) {
-      if (!state.currentProject) return;
-      const sec = state.currentProject.sections[sIdx];
-      if (!sec) return;
-
-      const candidates = getCandidatePool(sec.role || 'A');
-      const keywordPool = buildKeywordPool();
-      const used = new Set(sec.lines.map(l => l.text));
-      let currentRhymeVowel = null;
-
-      sec.lines = sec.lines.map((lineObj, lIdx) => {
-        if (lineObj.locked) {
-          currentRhymeVowel = lineObj.vowel;
-          return { ...lineObj, justUpdated: false };
-        }
-        const targetVowel = (state.rhymeMode && lIdx % 2 === 1) ? currentRhymeVowel : null;
-        const picked = selectPhrase(candidates, used, targetVowel);
-        used.add(picked.text);
-        if (lIdx % 2 === 0) currentRhymeVowel = picked.vowel;
-
-        return {
-          text: hydrateTemplate(picked.text, keywordPool),
-          vowel: picked.vowel,
-          locked: false,
-          justUpdated: true
-        };
-      });
-
-      renderSections();
-      updateTotals();
-      showToast(`「${sec.name}」の未ロック行を再抽選しました`, 'info');
-    }
-
-    /**
-     * 1行単位の即座リロール（🎲）
-     */
-    function rerollSingleLine(sIdx, lIdx) {
-      if (!state.currentProject) return;
-      const sec = state.currentProject.sections[sIdx];
-      if (!sec || !sec.lines[lIdx]) return;
-
-      const candidates = getCandidatePool(sec.role || 'A');
-      const keywordPool = buildKeywordPool();
-      const used = new Set(sec.lines.map(l => l.text));
-
-      // 脚韻モードONで前の行があれば、前の行の母音に合わせる
-      let targetVowel = null;
-      if (state.rhymeMode && lIdx > 0) {
-        targetVowel = sec.lines[lIdx - 1].vowel;
-      }
-
-      const picked = selectPhrase(candidates, used, targetVowel);
-      sec.lines[lIdx] = {
-        text: hydrateTemplate(picked.text, keywordPool),
-        vowel: picked.vowel,
-        locked: false,
-        justUpdated: true
-      };
-
-      renderSections();
-      updateTotals();
-    }
-
-    /**
-     * 左パネルのセレクターUI構築
-     */
-    function initSelectors() {
-      // ジャンル
-      el.genreSelector.innerHTML = GENRES.map(g => {
-        const active = state.selectedGenreId === g.id;
-        return `
-          <button type="button" data-genre="${g.id}" class="genre-btn text-left px-3 py-2 rounded-xl border transition flex items-center justify-between ${
-            active
-              ? 'bg-cyan-500/15 border-cyan-500 text-white shadow-sm'
-              : 'bg-daw-bg border-daw-border text-slate-400 hover:text-slate-200 hover:border-slate-600'
-          }">
-            <div>
-              <div class="text-xs font-bold ${active ? 'text-cyan-300' : 'text-slate-200'}">${g.name}</div>
-              <div class="text-[10px] text-slate-400">${g.tag}</div>
-            </div>
-            <span class="w-2 h-2 rounded-full ${active ? 'bg-cyan-400' : 'bg-transparent'}"></span>
-          </button>
-        `;
-      }).join('');
-
-      // ムード
-      el.moodSelector.innerHTML = MOODS.map(m => {
-        const active = state.selectedMoodId === m.id;
-        return `
-          <button type="button" data-mood="${m.id}" class="mood-btn px-2.5 py-2 rounded-xl border text-xs font-medium transition text-left ${
-            active
-              ? 'bg-violet-500/20 border-violet-500 text-violet-200'
-              : 'bg-daw-bg border-daw-border text-slate-400 hover:text-slate-200 hover:border-slate-600'
-          }">
-            ${m.name}
-          </button>
-        `;
-      }).join('');
-
-      // 曲構成
-      el.structureSelector.innerHTML = STRUCTURES.map(st => {
-        const active = state.selectedStructureId === st.id;
-        return `
-          <button type="button" data-structure="${st.id}" class="structure-btn w-full text-left p-2.5 rounded-xl border transition ${
-            active
-              ? 'bg-cyan-500/10 border-cyan-500/70 text-white'
-              : 'bg-daw-bg border-daw-border text-slate-400 hover:border-slate-600'
-          }">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold ${active ? 'text-cyan-300' : 'text-slate-200'}">${st.label}</span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-daw-card text-slate-400">${st.sections.length} SECTIONS</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-0.5 truncate">${st.desc}</p>
-          </button>
-        `;
-      }).join('');
-
-      document.querySelectorAll('.genre-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedGenreId = btn.dataset.genre;
-          initSelectors();
-          generateLyricsLocal(true);
-        });
-      });
-
-      document.querySelectorAll('.mood-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedMoodId = btn.dataset.mood;
-          initSelectors();
-          generateLyricsLocal(true);
-        });
-      });
-
-      document.querySelectorAll('.structure-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedStructureId = btn.dataset.structure;
-          initSelectors();
-          generateLyricsLocal(true);
-        });
-      });
-    }
-
-    /**
-     * マイワード辞書の管理・描画
-     */
-    function loadMyWords() {
-      try {
-        const raw = localStorage.getItem(MYWORDS_STORAGE_KEY);
-        state.myWords = raw ? JSON.parse(raw) : [];
-      } catch {
-        state.myWords = [];
-      }
-      renderMyWords();
-    }
-
-    function saveMyWords() {
-      try {
-        localStorage.setItem(MYWORDS_STORAGE_KEY, JSON.stringify(state.myWords));
-      } catch {}
-    }
-
-    function renderMyWords() {
-      el.myWordsCount.textContent = `${state.myWords.length}語登録`;
-      if (state.myWords.length === 0) {
-        el.myWordsList.innerHTML = `<span class="text-[11px] text-slate-500 italic">まだ登録単語はありません</span>`;
-        return;
-      }
-
-      el.myWordsList.innerHTML = state.myWords.map((word, idx) => `
-        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs">
-          <span>${escapeHtml(word)}</span>
-          <button type="button" data-idx="${idx}" class="remove-myword-btn text-amber-400/70 hover:text-rose-400 transition ml-0.5" title="削除">×</button>
-        </span>
-      `).join('');
-
-      document.querySelectorAll('.remove-myword-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.idx);
-          state.myWords.splice(idx, 1);
-          saveMyWords();
-          renderMyWords();
-        });
-      });
-    }
-
-    function handleAddMyWord() {
-      const val = el.myWordInput.value.trim();
-      if (!val) return;
-      const words = val.split(/[,、\s\u3000]+/).map(w => w.trim()).filter(Boolean);
-      let added = 0;
-      words.forEach(w => {
-        if (!state.myWords.includes(w)) {
-          state.myWords.push(w);
-          added++;
-        }
-      });
-      el.myWordInput.value = '';
-      if (added > 0) {
-        saveMyWords();
-        renderMyWords();
-        showToast(`マイワードに${added}語追加しました`, 'success');
-      }
-    }
-
-    /**
-     * プロジェクト全体の描画
-     */
-    function renderProject() {
-      const proj = state.currentProject;
-      if (!proj) return;
-
-      el.activeTitleInput.value = proj.title;
-      el.suggestedBpm.textContent = proj.bpm;
-      el.suggestedChord.textContent = proj.chord;
-      el.moodNoteText.textContent = proj.moodNote;
-
-      // タイトル候補3パターン描画
-      el.titleCandidatesList.innerHTML = proj.titleCandidates.map(cand => `
-        <button type="button" class="title-cand-btn px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
-          proj.title === cand
-            ? 'bg-cyan-500/20 border-cyan-500 text-cyan-200'
-            : 'bg-daw-bg border-daw-border text-slate-300 hover:border-cyan-500/50 hover:text-white'
-        }">
-          ${escapeHtml(cand)}
-        </button>
-      `).join('');
-
-      document.querySelectorAll('.title-cand-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.currentProject.title = btn.textContent.trim();
-          el.activeTitleInput.value = state.currentProject.title;
-          renderProject();
-        });
-      });
-
-      renderSections();
-      updateTotals();
-    }
-
-    /**
-     * セクションカード群の描画
-     */
-    function renderSections() {
-      const proj = state.currentProject;
-      if (!proj) return;
-
-      el.sectionsContainer.innerHTML = proj.sections.map((section, sIdx) => {
-        const isChorus = section.name.includes('サビ');
-        const accentBorder = isChorus ? 'border-l-4 border-l-violet-500' : 'border-l-4 border-l-cyan-500';
-        const badgeStyle = isChorus
-          ? 'bg-violet-500/20 text-violet-300 border-violet-500/40'
-          : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
-
-        const linesHtml = section.lines.map((lineObj, lIdx) => {
-          const charCount = lineObj.text.replace(/\s+/g, '').length;
-          const moraCount = estimateMoraCount(lineObj.text);
-          const animClass = lineObj.justUpdated ? 'animate-line-pop' : '';
-          const lockedRowBg = lineObj.locked ? 'bg-amber-500/[0.06] border border-amber-500/25' : 'border border-transparent hover:bg-white/[0.02]';
-
-          return `
-            <div class="group flex items-center gap-1.5 sm:gap-2 py-1 px-2 rounded-lg transition ${lockedRowBg} ${animClass}">
-              <!-- 行ロックボタン（🔒） -->
-              <button
-                type="button"
-                data-sidx="${sIdx}"
-                data-lidx="${lIdx}"
-                title="${lineObj.locked ? 'ロック中（再生成から保護）' : 'クリックでこの行をロック'}"
-                class="lock-line-btn p-1.5 rounded-md text-xs transition shrink-0 ${
-                  lineObj.locked
-                    ? 'bg-amber-500/20 text-amber-300 shadow-sm'
-                    : 'text-slate-600 hover:text-amber-300 hover:bg-daw-bg'
-                }"
-              >
-                ${lineObj.locked ? '🔒' : '🔓'}
-              </button>
-
-              <!-- 1行即座リロールボタン（🎲） -->
-              <button
-                type="button"
-                data-sidx="${sIdx}"
-                data-lidx="${lIdx}"
-                title="この1行だけを即座にリロール"
-                class="reroll-line-btn p-1.5 rounded-md text-xs text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/15 transition active:scale-90 shrink-0"
-              >
-                🎲
-              </button>
-
-              <!-- 直接編集テキスト入力 -->
-              <input
-                type="text"
-                value="${escapeHtml(lineObj.text)}"
-                data-sidx="${sIdx}"
-                data-lidx="${lIdx}"
-                placeholder="歌詞フレーズを入力..."
-                class="lyric-line-input flex-1 min-w-0 text-sm sm:text-[15px] ${lineObj.locked ? 'text-amber-100' : 'text-slate-100'} px-2 py-1.5 rounded-md font-medium tracking-wide"
-              />
-
-              <!-- 末尾母音 & 文字数・音数（モーラ）リアルタイムバッジ -->
-              <div class="flex items-center gap-1.5 shrink-0 select-none">
-                <span class="vowel-badge hidden sm:inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded ${
-                  state.rhymeMode
-                    ? 'bg-violet-500/20 text-violet-300 border border-violet-500/30'
-                    : 'bg-daw-bg text-slate-500 border border-daw-border'
-                }" title="行末の母音（ライム判定）">
-                  ${escapeHtml(lineObj.vowel || '-')}
-                </span>
-                <span class="mora-badge text-[11px] font-mono px-2 py-0.5 rounded bg-daw-bg border border-daw-border text-slate-400" title="文字数 / 推定音数(モーラ)">
-                  <span class="char-val text-slate-300">${charCount}</span>字/<span class="mora-val text-cyan-400 font-semibold">${moraCount}</span>音
-                </span>
-                <button
-                  type="button"
-                  data-sidx="${sIdx}"
-                  data-lidx="${lIdx}"
-                  title="この行を削除"
-                  class="delete-line-btn opacity-40 group-hover:opacity-100 focus:opacity-100 p-1 rounded text-slate-500 hover:text-rose-400 transition"
-                >
-                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div class="bg-daw-panel border border-daw-border ${accentBorder} rounded-2xl p-4 sm:p-5 shadow-lg transition">
-            <!-- セクションヘッダー -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-2 border-b border-daw-border/80">
-              <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-1 rounded-lg border text-xs font-bold tracking-wider ${badgeStyle}">
-                  [${escapeHtml(section.name)}]
-                </span>
-                <span class="text-[11px] font-mono text-slate-500">${section.lines.length} LINES</span>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <button
-                  type="button"
-                  data-sidx="${sIdx}"
-                  class="regen-section-btn px-3 py-1.5 rounded-lg bg-daw-card hover:bg-cyan-500/15 hover:text-cyan-300 hover:border-cyan-500/40 border border-daw-border text-xs font-medium text-slate-300 flex items-center gap-1.5 transition active:scale-95"
-                >
-                  <span>🎲 このセクションを再生成</span>
-                </button>
-
-                <button
-                  type="button"
-                  data-sidx="${sIdx}"
-                  title="セクションを削除"
-                  class="delete-section-btn p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-daw-card transition"
-                >
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- 歌詞行リスト -->
-            <div class="space-y-1">
-              ${linesHtml}
-            </div>
-
-            <!-- 行追加ボタン -->
-            <div class="mt-2 pt-1 pl-8">
-              <button
-                type="button"
-                data-sidx="${sIdx}"
-                class="add-line-btn text-[11px] font-medium text-slate-500 hover:text-cyan-400 flex items-center gap-1 transition"
-              >
-                <span>+ 1行追加</span>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // justUpdatedフラグをリセット
-      proj.sections.forEach(sec => sec.lines.forEach(l => { l.justUpdated = false; }));
-
-      bindSectionEvents();
-    }
-
-    /**
-     * セクション内イベントのバインド
-     */
-    function bindSectionEvents() {
-      // 直接編集＆リアルタイムカウント
-      document.querySelectorAll('.lyric-line-input').forEach(input => {
-        input.addEventListener('input', (e) => {
-          const sIdx = Number(e.target.dataset.sidx);
-          const lIdx = Number(e.target.dataset.lidx);
-          const val = e.target.value;
-          const lineObj = state.currentProject.sections[sIdx].lines[lIdx];
-          lineObj.text = val;
-          lineObj.vowel = detectEndVowel(val);
-
-          const row = e.target.closest('.group');
-          if (row) {
-            row.querySelector('.char-val').textContent = val.replace(/\s+/g, '').length;
-            row.querySelector('.mora-val').textContent = estimateMoraCount(val);
-            const vBadge = row.querySelector('.vowel-badge');
-            if (vBadge) vBadge.textContent = lineObj.vowel;
-          }
-          updateTotals();
-        });
-      });
-
-      // 行ロック切替（🔒）
-      document.querySelectorAll('.lock-line-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sIdx = Number(btn.dataset.sidx);
-          const lIdx = Number(btn.dataset.lidx);
-          const lineObj = state.currentProject.sections[sIdx].lines[lIdx];
-          lineObj.locked = !lineObj.locked;
-          renderSections();
-        });
-      });
-
-      // 1行即座リロール（🎲）
-      document.querySelectorAll('.reroll-line-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sIdx = Number(btn.dataset.sidx);
-          const lIdx = Number(btn.dataset.lidx);
-          rerollSingleLine(sIdx, lIdx);
-        });
-      });
-
-      // セクション単位の再生成
-      document.querySelectorAll('.regen-section-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sIdx = Number(btn.dataset.sidx);
-          rerollSingleSection(sIdx);
-        });
-      });
-
-      // 行追加
-      document.querySelectorAll('.add-line-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sIdx = Number(btn.dataset.sidx);
-          state.currentProject.sections[sIdx].lines.push({
-            text: '',
-            vowel: '-',
-            locked: false,
-            justUpdated: true
-          });
-          renderSections();
-          const inputs = document.querySelectorAll(`.lyric-line-input[data-sidx="${sIdx}"]`);
-          if (inputs.length > 0) inputs[inputs.length - 1].focus();
-        });
-      });
-
-      // 行削除
-      document.querySelectorAll('.delete-line-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sIdx = Number(btn.dataset.sidx);
-          const lIdx = Number(btn.dataset.lidx);
-          if (state.currentProject.sections[sIdx].lines.length <= 1) {
-            state.currentProject.sections[sIdx].lines[0] = { text: '', vowel: '-', locked: false };
-          } else {
-            state.currentProject.sections[sIdx].lines.splice(lIdx, 1);
-          }
-          renderSections();
-          updateTotals();
-        });
-      });
-
-      // セクション削除
-      document.querySelectorAll('.delete-section-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sIdx = Number(btn.dataset.sidx);
-          if (state.currentProject.sections.length <= 1) {
-            showToast('最低1つのセクションが必要です', 'error');
-            return;
-          }
-          state.currentProject.sections.splice(sIdx, 1);
-          renderSections();
-          updateTotals();
-        });
-      });
-    }
-
-    /**
-     * 全体の文字数・音数集計更新
-     */
-    function updateTotals() {
-      if (!state.currentProject) return;
-      let totalChars = 0;
-      let totalMora = 0;
-
-      state.currentProject.sections.forEach(sec => {
-        sec.lines.forEach(lineObj => {
-          totalChars += lineObj.text.replace(/\s+/g, '').length;
-          totalMora += estimateMoraCount(lineObj.text);
-        });
-      });
-
-      el.totalCharsCount.textContent = totalChars;
-      el.totalMoraCount.textContent = totalMora;
-    }
-
-    /**
-     * 書き出し用テキスト生成
-     */
-    function formatLyricsForExport() {
-      if (!state.currentProject) return '';
-      const includeHeaders = el.includeHeadersToggle.checked;
-      const title = state.currentProject.title || '無題';
-
-      const body = state.currentProject.sections.map(sec => {
-        const linesText = sec.lines.map(l => l.text).join('\n');
-        return includeHeaders ? `[${sec.name}]\n${linesText}` : linesText;
-      }).join('\n\n');
-
-      return includeHeaders ? `『${title}』\n\n${body}` : body;
-    }
-
-    /**
-     * 全文コピー（document.execCommand 対応）
-     */
-    function copyLyricsToClipboard() {
-      const text = formatLyricsForExport();
-      if (!text) return;
-
-      el.clipboardFallback.value = text;
-      el.clipboardFallback.classList.remove('sr-only');
-      el.clipboardFallback.select();
-      el.clipboardFallback.setSelectionRange(0, 99999);
-
-      try {
-        const ok = document.execCommand('copy');
-        if (ok) {
-          showToast('歌詞をクリップボードにコピーしました！', 'success');
-        } else {
-          showToast('コピーに失敗しました', 'error');
-        }
-      } catch {
-        showToast('コピー処理中にエラーが発生しました', 'error');
-      } finally {
-        el.clipboardFallback.classList.add('sr-only');
-      }
-    }
-
-    /**
-     * .txt ファイルダウンロード
-     */
-    function downloadLyricsTxt() {
-      const text = formatLyricsForExport();
-      if (!text) return;
-
-      const safeTitle = (state.currentProject.title || 'lyrics').replace(/[\\/:*?"<>|]/g, '_');
-      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${safeTitle}.txt`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`「${safeTitle}.txt」をダウンロードしました`, 'success');
-    }
-
-    /**
-     * localStorage 履歴保存・読み込み
-     */
-    function getSavedFavorites() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveCurrentToFavorites() {
-      if (!state.currentProject) return;
-      const list = getSavedFavorites();
-      const entry = {
-        id: Date.now().toString(),
-        savedAt: new Date().toLocaleString('ja-JP', {
-          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-        }),
-        project: JSON.parse(JSON.stringify(state.currentProject))
-      };
-
-      list.unshift(entry);
-      if (list.length > 30) list.pop();
-
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        updateHistoryBadge();
-        showToast('お気に入り履歴に保存しました！', 'success');
-      } catch {
-        showToast('保存容量の上限に達しています', 'error');
-      }
-    }
-
-    function updateHistoryBadge() {
-      el.historyCountBadge.textContent = getSavedFavorites().length;
-    }
-
-    function renderHistoryList() {
-      const list = getSavedFavorites();
-      if (list.length === 0) {
-        el.historyListContainer.innerHTML = `
-          <div class="text-center py-12 space-y-2">
-            <p class="text-sm text-slate-400">保存された歌詞はまだありません</p>
-            <p class="text-xs text-slate-500">気に入った歌詞ができたら「お気に入り保存」ボタンでストックできます。</p>
-          </div>
-        `;
-        return;
-      }
-
-      el.historyListContainer.innerHTML = list.map(item => {
-        const p = item.project;
-        const previewText = p.sections?.[0]?.lines?.slice(0, 2).map(l => l.text).join(' / ') || '';
-        return `
-          <div class="bg-daw-card border border-daw-border rounded-xl p-4 space-y-2.5 hover:border-violet-500/40 transition">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h4 class="text-sm font-bold text-white">${escapeHtml(p.title)}</h4>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                  <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">${escapeHtml(p.meta?.genreName || 'J-POP')}</span>
-                  <span class="text-[10px] px-2 py-0.5 rounded bg-violet-500/15 text-violet-300">${escapeHtml(p.meta?.moodName || '')}</span>
-                  <span class="text-[10px] font-mono text-slate-500">${escapeHtml(item.savedAt)}</span>
-                </div>
-              </div>
-              <button type="button" data-id="${item.id}" class="delete-history-btn p-1 text-slate-500 hover:text-rose-400 transition" title="削除">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              </button>
-            </div>
-            <p class="text-xs text-slate-400 truncate">${escapeHtml(previewText)}</p>
-            <button type="button" data-id="${item.id}" class="load-history-btn w-full py-1.5 rounded-lg bg-daw-bg hover:bg-violet-500/20 border border-daw-border hover:border-violet-500/40 text-xs font-semibold text-violet-200 transition">
-              エディタに読み込む
-            </button>
-          </div>
-        `;
-      }).join('');
-
-      document.querySelectorAll('.load-history-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const found = getSavedFavorites().find(i => i.id === btn.dataset.id);
-          if (found) {
-            state.currentProject = JSON.parse(JSON.stringify(found.project));
-            renderProject();
-            el.historyDrawerOverlay.classList.add('hidden');
-            showToast(`「${found.project.title}」を読み込みました`, 'info');
-          }
-        });
-      });
-
-      document.querySelectorAll('.delete-history-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const updated = getSavedFavorites().filter(i => i.id !== btn.dataset.id);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-          updateHistoryBadge();
-          renderHistoryList();
-          showToast('履歴から削除しました', 'info');
-        });
-      });
-    }
-
-    /**
-     * イベントリスナー登録
-     */
-    function initEvents() {
-      // キーワードプリセット
-      document.querySelectorAll('.kw-preset').forEach(btn => {
-        btn.addEventListener('click', () => {
-          el.themeInput.value = btn.dataset.kw;
-          generateLyricsLocal(true);
-        });
-      });
-
-      // 一人称・二人称変更時に即時再生成
-      el.firstPersonSelect.addEventListener('change', () => generateLyricsLocal(true));
-      el.secondPersonSelect.addEventListener('change', () => generateLyricsLocal(true));
-
-      // 脚韻モード切替
-      el.rhymeModeToggle.addEventListener('change', (e) => {
-        state.rhymeMode = e.target.checked;
-        generateLyricsLocal(true);
-        showToast(state.rhymeMode ? '脚韻（母音ライム）モード ON' : '脚韻モード OFF', 'info');
-      });
-
-      // メイン生成ボタン
-      el.generateBtn.addEventListener('click', () => generateLyricsLocal(true));
-      el.rerollUnlockedBtn.addEventListener('click', () => generateLyricsLocal(true));
-
-      // 全ロック解除
-      el.unlockAllBtn.addEventListener('click', () => {
-        if (!state.currentProject) return;
-        state.currentProject.sections.forEach(sec => sec.lines.forEach(l => { l.locked = false; }));
-        renderSections();
-        showToast('すべての行ロックを解除しました', 'info');
-      });
-
-      // 初期化リセット
-      el.resetParamsBtn.addEventListener('click', () => {
-        state.selectedGenreId = 'jpop';
-        state.selectedMoodId = 'nostalgic';
-        state.selectedStructureId = 'one-chorus';
-        state.rhymeMode = false;
-        el.rhymeModeToggle.checked = false;
-        el.firstPersonSelect.value = '僕';
-        el.secondPersonSelect.value = '君';
-        el.themeInput.value = '';
-        initSelectors();
-        generateLyricsLocal(false);
-        showToast('パラメータを初期状態に戻しました', 'info');
-      });
-
-      // マイワード追加
-      el.addMyWordBtn.addEventListener('click', handleAddMyWord);
-      el.myWordInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          handleAddMyWord();
-        }
-      });
-
-      // タイトル編集同期
-      el.activeTitleInput.addEventListener('input', (e) => {
-        if (state.currentProject) {
-          state.currentProject.title = e.target.value;
-        }
-      });
-
-      // セクション手動追加
-      el.addSectionBtn.addEventListener('click', () => {
-        if (!state.currentProject) return;
-        const count = state.currentProject.sections.length + 1;
-        state.currentProject.sections.push({
-          name: `追加パート ${count}`,
-          role: 'A',
-          lines: [{ text: '新しいフレーズをここに入力', vowel: 'u', locked: false, justUpdated: true }]
-        });
-        renderSections();
-        updateTotals();
-      });
-
-      // 書き出し・保存
-      el.copyAllBtn.addEventListener('click', copyLyricsToClipboard);
-      el.downloadTxtBtn.addEventListener('click', downloadLyricsTxt);
-      el.saveFavoriteBtn.addEventListener('click', saveCurrentToFavorites);
-
-      // 履歴ドロワー
-      el.openHistoryBtn.addEventListener('click', () => {
-        renderHistoryList();
-        el.historyDrawerOverlay.classList.remove('hidden');
-      });
-      el.closeHistoryBtn.addEventListener('click', () => {
-        el.historyDrawerOverlay.classList.add('hidden');
-      });
-      el.historyDrawerOverlay.addEventListener('click', (e) => {
-        if (e.target === el.historyDrawerOverlay) {
-          el.historyDrawerOverlay.classList.add('hidden');
-        }
-      });
-    }
-
-    // 起動時に即時初回生成を実行
-    window.addEventListener('DOMContentLoaded', () => {
-      loadMyWords();
-      initSelectors();
-      initEvents();
-      updateHistoryBadge();
-      generateLyricsLocal(false);
-    });
   </script>
 </body>
 </html>
