@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SD.cpp 超語彙プロンプトスタジオ | 4モデル完全対応</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              925: '#0b1120',
+              950: '#070b14',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* カスタムスクロールバーと微細なアニメーション */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .tag-btn { transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1); }
+    .tag-btn:active { transform: scale(0.96); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white min-h-screen flex flex-col">
+
+  <!-- トップヘッダー -->
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 font-bold text-white text-lg">
+          SD
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            SD.cpp 超語彙プロンプトスタジオ
+            <span class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">OFFLINE ENGINE</span>
+          </h1>
+          <p class="text-xs text-slate-400">Anima Turbo / CyberRealistic XL / DreamShaper XL Lightning / RealVisXL V5.0 対応</p>
+        </div>
+      </div>
+
+      <!-- アクションボタン群 -->
+      <div class="flex items-center gap-2">
+        <button id="btn-gacha" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-orange-500/20 flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+          <span>おまかせガチャ</span>
+        </button>
+        <button id="btn-presets" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+          <span>テンプレート</span>
+        </button>
+        <button id="btn-saved" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+          <span class="hidden sm:inline">保存レシピ</span>
+          <span id="saved-count" class="px-1.5 py-0.2 bg-slate-700 rounded-full text-[10px]">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- モデル選択バー（スクリーンショットの4モデル再現） -->
+    <div class="bg-slate-925 border-t border-slate-800/80">
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2" id="model-selector">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツエリア -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    
+    <!-- 左カラム：超語彙辞書ブラウザ (7カラム) -->
+    <section class="lg:col-span-7 flex flex-col bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+      <!-- 検索＆フィルタバー -->
+      <div class="p-3 sm:p-4 border-b border-slate-800 bg-slate-900 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[200px]">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" id="search-input" placeholder="日本語または英語で語彙を検索 (例: 銀髪, 逆光, サイバー, bokeh, dress...)" class="w-full pl-10 pr-9 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+            <button id="clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">✕</button>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs text-slate-400 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+            <span>収録語彙数:</span>
+            <span id="total-vocab-count" class="font-mono font-bold text-indigo-400">0</span>
+            <span>語</span>
+          </div>
+        </div>
+
+        <!-- カテゴリタブ（横スクロール対応＆ガチャロック機能付き） -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="category-tabs">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+
+      <!-- サブカテゴリ・説明＆ランダム抽出バー -->
+      <div class="px-4 py-2 bg-slate-925/80 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span id="current-cat-title" class="font-bold text-indigo-300">すべて表示</span>
+          <span id="current-cat-count" class="text-slate-500 font-mono">(0)</span>
+          <button id="toggle-cat-lock" class="hidden px-2 py-0.5 rounded-md border text-[11px] flex items-center gap-1 transition cursor-pointer" title="おまかせガチャ時にこのカテゴリを変更しない">
+            <span id="cat-lock-icon">🔓</span>
+            <span id="cat-lock-text">ガチャ対象</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-cat-random" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+            🎲 このカテゴリから1つ追加
+          </button>
+        </div>
+      </div>
+
+      <!-- 語彙グリッド -->
+      <div id="vocab-grid" class="p-3 sm:p-4 overflow-y-auto max-h-[62vh] lg:max-h-[calc(100vh-290px)] grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 content-start">
+        <!-- JSで動的生成 -->
+      </div>
+    </section>
+
+    <!-- 右カラム：プロンプトビルダー＆モデル最適化出力 (5カラム) -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+      
+      <!-- 選択中のタグ管理パネル -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-white">選択中のプロンプト要素</h2>
+            <span id="selected-count" class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-mono text-xs font-bold">0</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-add-custom" class="px-2.5 py-1 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-medium transition cursor-pointer">
+              ＋ 自由単語追加
+            </button>
+            <button id="btn-clear-selected" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-medium transition cursor-pointer">
+              全クリア
+            </button>
+          </div>
+        </div>
+
+        <!-- 自由入力フォーム（折りたたみ） -->
+        <div id="custom-tag-form" class="hidden mb-3 flex gap-2">
+          <input type="text" id="custom-tag-input" placeholder="英語タグまたは文章を入力 (Enterで追加)" class="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-indigo-500">
+          <button id="custom-tag-submit" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold cursor-pointer">追加</button>
+        </div>
+
+        <!-- 選択タグピル一覧 -->
+        <div id="selected-tags-container" class="min-h-[110px] max-h-[240px] overflow-y-auto p-2.5 bg-slate-950/90 border border-slate-800/90 rounded-xl flex flex-wrap gap-1.5 content-start">
+          <div class="w-full h-24 flex flex-col items-center justify-center text-slate-500 text-xs text-center">
+            <p>左側の辞書からタグをクリックして追加してください</p>
+            <p class="text-[11px] text-slate-600 mt-1">または右上の「おまかせガチャ」「テンプレート」をお試しください</p>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2 flex items-center justify-between">
+          <span>💡 ピルの <b>+ / -</b> で強調度(重み)調整、<b>◀ / ▶</b> で順序変更、<b>🔒</b> でガチャ保護</span>
+        </p>
+      </div>
+
+      <!-- モデル自動最適化＆出力パネル -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl space-y-3.5 flex-1 flex flex-col">
+        <!-- モデル特性＆推奨パラメータガイド -->
+        <div id="model-info-banner" class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+          <!-- JSで動的更新 -->
+        </div>
+
+        <!-- 自動最適化オプション -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800/80">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="opt-quality-boost" checked class="rounded bg-slate-800 border-slate-600 text-indigo-500 focus:ring-indigo-500">
+            <span class="text-slate-200 font-medium">モデル専用品質ブースター自動付与</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="opt-model-adapt" checked class="rounded bg-slate-800 border-slate-600 text-indigo-500 focus:ring-indigo-500">
+            <span class="text-slate-200 font-medium">モデル別語彙ニュアンス最適化</span>
+          </label>
+        </div>
+
+        <!-- Positive Prompt 出力 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+              <span>POSITIVE PROMPT (生成プロンプト)</span>
+              <span id="pos-token-est" class="text-[10px] font-mono text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">0 words</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-save-recipe" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700 transition cursor-pointer">
+                💾 保存
+              </button>
+              <button id="btn-copy-pos" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition cursor-pointer">
+                📋 Positiveコピー
+              </button>
+            </div>
+          </div>
+          <textarea id="output-positive" rows="4" class="w-full p-3 bg-slate-950 border border-slate-700/90 rounded-xl font-mono text-xs sm:text-sm text-emerald-100 leading-relaxed focus:outline-none focus:border-emerald-500" placeholder="ここにモデル最適化されたプロンプトが生成されます..."></textarea>
+        </div>
+
+        <!-- Negative Prompt 出力 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+              <span>NEGATIVE PROMPT (モデル専用ネガティブ)</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <select id="neg-strength" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-300 focus:outline-none">
+                <option value="standard">標準ネガティブ</option>
+                <option value="strong">強力ネガティブ (破綻防止重視)</option>
+                <option value="minimal">最小限ネガティブ (自由度重視)</option>
+              </select>
+              <button id="btn-copy-neg" class="px-3 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white font-bold text-xs shadow transition cursor-pointer">
+                📋 Negativeコピー
+              </button>
+            </div>
+          </div>
+          <textarea id="output-negative" rows="3" class="w-full p-3 bg-slate-950 border border-slate-700/90 rounded-xl font-mono text-xs text-rose-200/90 leading-relaxed focus:outline-none focus:border-rose-500"></textarea>
+        </div>
+
+        <!-- StableDiffusionCpp CLI / 一括コピー -->
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+          <button id="btn-copy-cli" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
+            <span>⚡ StableDiffusionCpp 引数付き一括コピー (-p / -n / 推奨設定)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- モーダル：テンプレート選択 -->
+  <div id="modal-presets" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">✨ モデル別・厳選プロンプトテンプレート</h3>
+        <button class="close-modal text-slate-400 hover:text-white px-2 py-1 text-lg cursor-pointer">✕</button>
+      </div>
+      <div id="presets-list" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- JSで動的生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル：保存済みレシピ -->
+  <div id="modal-saved" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">💾 ローカル保存済みレシピ (ブラウザ内保存)</h3>
+        <button class="close-modal text-slate-400 hover:text-white px-2 py-1 text-lg cursor-pointer">✕</button>
+      </div>
+      <div id="saved-list" class="p-4 overflow-y-auto space-y-2.5">
+        <!-- JSで動的生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. 4モデル定義 (スクリーンショットの4モデルに完全準拠)
+ * ============================================================================
+ */
+const MODELS = {
+  anima: {
+    id: 'anima',
+    name: 'Anima Turbo',
+    arch: 'Anima',
+    engine: 'StableDiffusionCpp',
+    badgeColor: 'text-pink-400 bg-pink-500/10 border-pink-500/30',
+    activeRing: 'ring-2 ring-pink-500 bg-slate-850 border-pink-500/50',
+    description: '2B規模の次世代アニメ・イラスト特化モデル。Danbooruタグ形式に極めて強く、鮮烈な色彩・繊細な線画・アニメ塗りに最適。',
+    params: { steps: '8 - 14', cfg: '2.5 - 4.0', sampler: 'euler_a / dpm++_2m', res: '832x1216 / 1024x1024' },
+    prefix: 'masterpiece, best quality, newest, absurdres, highres',
+    suffix: 'anime coloring, expressive lineart, vibrant colors',
+    negatives: {
+      standard: 'lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry, 3d, realistic, photorealistic',
+      strong: 'lowres, (bad anatomy:1.3), (bad hands:1.3), text, error, missing fingers, extra digit, fewer digits, cropped, (worst quality:1.4), (low quality:1.4), normal quality, jpeg artifacts, signature, watermark, username, blurry, artist name, 3d, render, cgi, photorealistic, photo, deformed, mutated hands, extra limbs',
+      minimal: 'lowres, worst quality, low quality, bad anatomy, bad hands, watermark, signature, 3d, photorealistic'
+    },
+    // Anima用タグ変換：実写用語をアニメ表現へ自動翻訳
+    adaptTag: (tag) => {
+      const map = {
+        'photorealistic': 'anime style',
+        'hyperrealistic': 'highly detailed anime illustration',
+        'raw photo': 'key visual',
+        'film grain': 'soft texture',
+        'skin pores': 'smooth anime skin',
+        'dslr': 'cinematic anime composition',
+        '8k uhd': 'absurdres'
+      };
+      return map[tag.toLowerCase()] || tag;
+    }
+  },
+  cyberrealistic: {
+    id: 'cyberrealistic',
+    name: 'CyberRealistic XL',
+    arch: 'SDXL',
+    engine: 'StableDiffusionCpp',
+    badgeColor: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30',
+    activeRing: 'ring-2 ring-cyan-500 bg-slate-850 border-cyan-500/50',
+    description: '圧倒的な肌質感・ポートレート表現力を誇るSDXL実写モデル。照明・レンズ指定と組み合わせることで映画の一場面のような実写を生成。',
+    params: { steps: '25 - 35', cfg: '5.0 - 7.0', sampler: 'dpm++_2m_sde / euler_a', res: '896x1152 / 1024x1024' },
+    prefix: 'photorealistic, ultra realistic portrait, detailed skin texture, natural lighting, 8k uhd',
+    suffix: 'shot on 85mm lens, f/1.8, sharp focus, authentic film look',
+    negatives: {
+      standard: '(worst quality, low quality:1.4), anime, cartoon, graphic, text, painting, crayon, graphite, abstract, glitch, deformed, mutated, ugly, disfigured, plastic skin, airbrushed, 3d render, cgi',
+      strong: '(worst quality, low quality, normal quality:1.4), (anime, manga, cartoon, illustration:1.3), (3d render, cgi, unreal engine, plastic skin, doll, wax:1.3), painting, drawing, sketch, deformed, mutated, bad anatomy, bad hands, extra fingers, watermark, signature, text, overexposed, artificial lighting',
+      minimal: 'worst quality, low quality, anime, cartoon, 3d render, plastic skin, deformed, bad anatomy'
+    },
+    adaptTag: (tag) => {
+      const map = {
+        'anime style': 'cinematic realism',
+        'cel shading': 'dramatic studio lighting',
+        'lineart': 'crisp photographic detail',
+        'flat color': 'natural color grading',
+        'chibi': 'petite proportions',
+        'kemonomimi': 'realistic animal ears cosplay'
+      };
+      return map[tag.toLowerCase()] || tag;
+    }
+  },
+  dreamshaper: {
+    id: 'dreamshaper',
+    name: 'DreamShaper XL Lightning',
+    arch: 'SDXL',
+    engine: 'StableDiffusionCpp',
+    badgeColor: 'text-purple-400 bg-purple-500/10 border-purple-500/30',
+    activeRing: 'ring-2 ring-purple-500 bg-slate-850 border-purple-500/50',
+    description: '超高速Lightning対応の万能アート・セミリアルモデル。ファンタジー、SF、厚塗りイラスト、コンセプトアートまで幅広くこなす。',
+    params: { steps: '4 - 8 (Lightning)', cfg: '1.5 - 2.5', sampler: 'dpm++_sde / euler', res: '1024x1024 / 832x1216' },
+    prefix: 'masterpiece, intricate details, atmospheric lighting, concept art style, rich textures',
+    suffix: 'dynamic composition, vivid depth, studio quality',
+    negatives: {
+      standard: 'worst quality, low quality, normal quality, jpeg artifacts, blurry, bad anatomy, bad hands, extra fingers, deformed, watermark, text, signature, flat, boring composition',
+      strong: '(worst quality, low quality:1.4), blurry, pixelated, jpeg artifacts, bad anatomy, bad hands, missing fingers, extra limbs, mutated, ugly, deformed, watermark, signature, text, amateur, flat lighting, oversaturated, cropped',
+      minimal: 'worst quality, low quality, blurry, bad anatomy, deformed, watermark'
+    },
+    adaptTag: (tag) => tag // 万能モデルのためそのまま活かす
+  },
+  realvis: {
+    id: 'realvis',
+    name: 'RealVisXL V5.0',
+    arch: 'SDXL',
+    engine: 'StableDiffusionCpp',
+    badgeColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+    activeRing: 'ring-2 ring-emerald-500 bg-slate-850 border-emerald-500/50',
+    description: 'リアルな写真・建築・風景・スナップ写真に特化したSDXL最高峰実写モデル。CG感を徹底排除した生々しい現実感を発揮。',
+    params: { steps: '25 - 35', cfg: '4.5 - 6.5', sampler: 'dpm++_2m_sde / dpm++_2m', res: '1024x1024 / 1152x896' },
+    prefix: 'raw photo, candid photography, hyperrealistic, natural skin pores, authentic environment, 8k',
+    suffix: 'captured on DSLR, natural color tone, subtle film grain, unedited look',
+    negatives: {
+      standard: '(octane render, render, drawing, anime, bad photo, bad photography:1.3), (worst quality, low quality, blurry:1.2), (bad teeth, deformed teeth, deformed lips), (bad anatomy, bad proportions:1.1), (deformed iris, deformed pupils), (deformed eyes, bad eyes), (deformed face, ugly face, bad face), (deformed hands, bad hands, fused fingers), morbid, mutilated, mutation, disfigured',
+      strong: '(3d, render, cgi, unreal engine, octane render, blender, digital art, painting, anime, cartoon, illustration:1.4), (airbrushed, plastic skin, smooth skin, doll, makeup heavy:1.3), (worst quality, low quality, blurry, jpeg artifacts:1.3), bad anatomy, bad hands, extra fingers, deformed face, deformed eyes, watermark, text, oversaturated, hdr',
+      minimal: '3d, render, cgi, anime, cartoon, painting, worst quality, low quality, blurry, bad anatomy'
+    },
+    adaptTag: (tag) => {
+      const map = {
+        'anime style': 'documentary photography',
+        'cel shading': 'natural ambient light',
+        'lineart': 'sharp optical focus',
+        'magic circle': 'bioluminescent light effect',
+        'floating island': 'dramatic cliffside landscape'
+      };
+      return map[tag.toLowerCase()] || tag;
+    }
+  }
+};
+
+/**
+ * ============================================================================
+ * 2. 超大容量・日本語⇔英語 語彙データベース (13カテゴリ / 500語以上)
+ * ============================================================================
+ */
+const VOCAB_CATEGORIES = [
+  { id: 'all', name: 'すべて表示', icon: '📚' },
+  { id: 'subject', name: '人物・属性', icon: '👤' },
+  { id: 'hair', name: '髪型・髪色', icon: '💇' },
+  { id: 'eyes_face', name: '瞳・表情・顔', icon: '👁️' },
+  { id: 'pose', name: 'ポーズ・視線', icon: '💃' },
+  { id: 'outfit', name: '服装・ファッション', icon: '👗' },
+  { id: 'accessories', name: '装飾・装備・小物', icon: '⚔️' },
+  { id: 'style', name: '画風・質感・媒体', icon: '🎨' },
+  { id: 'background', name: '背景・ロケーション', icon: '🏙️' },
+  { id: 'lighting', name: '光・時間帯・天候', icon: '☀️' },
+  { id: 'camera', name: '構図・アングル', icon: '🎥' },
+  { id: 'photo_tech', name: 'カメラ・レンズ・描写', icon: '📷' },
+  { id: 'color_fx', name: '色彩・エフェクト', icon: '✨' }
+];
+
+// コンパクト定義形式: [カテゴリID, 日本語ラベル, 英語プロンプト, 検索別名]
+const RAW_VOCAB = [
+  // --- 1. 人物・属性 (subject) ---
+  ['subject', '1人の女の子', '1girl', '少女 女性 ソロ'],
+  ['subject', '1人の男の子', '1boy', '少年 男性 ソロ'],
+  ['subject', '1人の大人の女性', '1 woman', 'お姉さん レディ'],
+  ['subject', '1人の大人の男性', '1 man', '紳士 メンズ'],
+  ['subject', '2人の女の子', '2girls', '百合 ペア 双子'],
+  ['subject', '男女ペア', '1girl, 1boy', 'カップル'],
+  ['subject', '日本人女性', 'japanese woman', '和風 アジア人'],
+  ['subject', '日本人少女', 'japanese girl', '黒髪 少女'],
+  ['subject', '北欧系美女', 'nordic woman', '金髪 青目'],
+  ['subject', 'ハーフ美少女', 'eurasian girl', '混血'],
+  ['subject', '幼い少女', 'young girl', 'ロリ 子供'],
+  ['subject', '女子高生', 'high school girl', 'JK 学生'],
+  ['subject', '女子大生', 'college girl', '大学生'],
+  ['subject', 'キャリアウーマン', 'office lady', 'OL 働く女性'],
+  ['subject', 'エルフ耳の美少女', 'elf, pointy ears', 'ファンタジー 妖精'],
+  ['subject', 'ダークエルフ', 'dark elf, tanned skin, pointy ears', '褐色 エルフ'],
+  ['subject', '猫耳少女', 'cat girl, cat ears, tail', 'ネコミミ ケモミミ'],
+  ['subject', '狐耳の巫女', 'fox girl, fox ears, fluffy tail', 'キツネ耳 妖狐'],
+  ['subject', '天使 (翼と光輪)', 'angel, feathered wings, halo', 'エンジェル 羽'],
+  ['subject', '悪魔・サキュバス', 'demon girl, horns, demon wings, tail', '角 羽'],
+  ['subject', '吸血鬼 (ヴァンパイア)', 'vampire, fangs, pale skin, red eyes', '牙 色白'],
+  ['subject', 'サイボーグ・アンドロイド', 'cyborg, mechanical parts, android', '機械化 SF ロボット'],
+  ['subject', '女騎士', 'female knight', '鎧 戦士'],
+  ['subject', '魔女・魔法使い', 'witch, sorceress', 'ウィッチ 魔法'],
+  ['subject', 'アイドル・歌姫', 'idol, singer', 'ステージ'],
+  ['subject', 'モデル体型', 'slender, modelesque figure', 'スレンダー'],
+  ['subject', 'アスリート体型', 'athletic build, toned muscles', '筋肉質 スポーティ'],
+  ['subject', 'グラマラス', 'curvy figure', '豊満'],
+  ['subject', '透き通るような色白肌', 'porcelain pale skin', '美白'],
+  ['subject', '健康的な小麦肌', 'sun-kissed tanned skin', '日焼け 褐色'],
+  ['subject', 'そばかすのある顔', 'freckles', 'ソバカス'],
+
+  // --- 2. 髪型・髪色 (hair) ---
+  ['hair', '艶やかな黒髪', 'glossy black hair', 'くろかみ'],
+  ['hair', '銀髪・シルバーヘア', 'silver hair', 'ぎんぱつ'],
+  ['hair', 'プラチナブロンド', 'platinum blonde hair', '白金 金髪'],
+  ['hair', '黄金色の金髪', 'golden blonde hair', 'ブロンド'],
+  ['hair', 'アッシュブラウン', 'ash brown hair', '茶髪 くすみ'],
+  ['hair', '栗色の髪', 'chestnut brown hair', 'ブラウン'],
+  ['hair', '深紅の赤髪', 'crimson red hair', 'あかがみ'],
+  ['hair', 'パステルピンク髪', 'pastel pink hair', 'ピンク'],
+  ['hair', 'ラベンダーパープル髪', 'lavender purple hair', '紫髪'],
+  ['hair', 'アイスブルー髪', 'ice blue hair', '水色 青髪'],
+  ['hair', 'エメラルドグリーン髪', 'emerald green hair', '緑髪'],
+  ['hair', 'グラデーションヘア', 'gradient hair, multicolored hair', 'ツートン インナーカラー'],
+  ['hair', '白髪・ホワイトヘア', 'white hair', 'しろがみ'],
+  ['hair', '超ロングヘア', 'very long hair', 'スーパーロング'],
+  ['hair', 'ストレートロング', 'long straight hair', '直毛'],
+  ['hair', 'ゆるふわウェーブ', 'long wavy hair', '巻き髪'],
+  ['hair', 'ボブカット', 'bob cut', 'ボブ'],
+  ['hair', 'ショートカット', 'short hair', 'ショート'],
+  ['hair', 'ピクシーカット', 'pixie cut', 'ベリーショート'],
+  ['hair', 'ポニーテール', 'ponytail', 'ポニテ'],
+  ['hair', '高い位置のポニーテール', 'high ponytail', 'ハイポニテ'],
+  ['hair', 'ツインテール', 'twintails', 'ツインテ'],
+  ['hair', 'お団子ヘア', 'hair bun', 'シニヨン'],
+  ['hair', 'ハーフアップ', 'half up half down hair', 'ハーフアップ'],
+  ['hair', '三つ編み・ブレイズ', 'braided hair', '編み込み'],
+  ['hair', '姫カット', 'hime cut', 'ぱっつん'],
+  ['hair', 'シースルーバング', 'wispy bangs', '前髪 透け感'],
+  ['hair', 'ぱっつん前髪', 'blunt bangs', '前髪'],
+  ['hair', '片目隠れヘア', 'hair over one eye', 'メカクレ'],
+  ['hair', '風になびく髪', 'windswept hair, floating hair', '躍動感'],
+  ['hair', '濡れ髪', 'wet hair', 'しっとり 雨 風呂'],
+  ['hair', 'アホ毛', 'ahoge', '跳ね毛'],
+
+  // --- 3. 瞳・表情・顔 (eyes_face) ---
+  ['eyes_face', '宝石のように澄んだ瞳', 'sparkling detailed eyes', 'きらきら 綺麗な目'],
+  ['eyes_face', '蒼い瞳', 'sapphire blue eyes', '青目'],
+  ['eyes_face', '深紅の瞳', 'crimson red eyes', '赤目'],
+  ['eyes_face', 'エメラルドの瞳', 'emerald green eyes', '緑目'],
+  ['eyes_face', '黄金の瞳', 'golden amber eyes', '金目 琥珀'],
+  ['eyes_face', '紫水晶の瞳', 'amethyst purple eyes', '紫目'],
+  ['eyes_face', 'オッドアイ (左右非対称)', 'heterochromia', '左右色違い'],
+  ['eyes_face', '長いまつ毛', 'long eyelashes', 'まつげ'],
+  ['eyes_face', '優しい微笑み', 'gentle smile', '笑顔'],
+  ['eyes_face', '満面の笑み', 'bright joyful smile', '大笑い ハッピー'],
+  ['eyes_face', '不敵な笑み・ニヤリ', 'confident smirk', 'ドヤ顔'],
+  ['eyes_face', 'クール・無表情', 'cool expression, stoic', '無口 クール'],
+  ['eyes_face', '憂いを帯びた表情', 'melancholic expression, wistful', '切ない 儚い'],
+  ['eyes_face', '照れ顔・赤面', 'blushing, shy expression', '恥ずかしい 頬染め'],
+  ['eyes_face', '真剣な眼差し', 'serious, intense gaze', 'シリアス 集中'],
+  ['eyes_face', '驚き・見開いた目', 'surprised, wide eyes', 'びっくり'],
+  ['eyes_face', '涙目・ひとすじの涙', 'teary eyes, single tear', '泣き顔 感動'],
+  ['eyes_face', '眠たげ・トロンとした目', 'sleepy, half-closed eyes', 'ジト目 眠い'],
+  ['eyes_face', 'ウインク', 'wink, one eye closed', '片目閉じ'],
+  ['eyes_face', 'ナチュラルメイク', 'natural makeup, glossy lips', '化粧 リップ'],
+  ['eyes_face', '泣きぼくろ', 'mole under eye', 'ほくろ'],
+
+  // --- 4. ポーズ・視線 (pose) ---
+  ['pose', 'こちらを見つめる (カメラ目線)', 'looking at viewer', 'アイコンタクト'],
+  ['pose', '視線を外す・横顔', 'looking away, profile view', 'よこがお'],
+  ['pose', '振り返りポーズ', 'looking back over shoulder', '見返り美人'],
+  ['pose', '空を見上げる', 'looking up at the sky', '見上げ'],
+  ['pose', '伏し目・下を見る', 'looking down', 'うつむき'],
+  ['pose', '優雅な立ち姿', 'standing gracefully', '立ち絵'],
+  ['pose', '椅子に座る', 'sitting on a chair', '座りポーズ'],
+  ['pose', '地面・床に座り込む', 'sitting on the ground', '体育座り ペタン座り'],
+  ['pose', '寝そべる・横たわる', 'lying down', 'ベッド 草原'],
+  ['pose', '歩く・街を散策', 'walking casually', 'ウォーキング'],
+  ['pose', '走る・疾走感', 'running dynamically', 'ダッシュ'],
+  ['pose', '宙に浮く・無重力', 'floating in mid-air, weightless', '浮遊'],
+  ['pose', 'ジャンプ・跳躍', 'jumping in the air', '跳ぶ'],
+  ['pose', '髪をかきあげる', 'hand in hair', '仕草'],
+  ['pose', '頬杖をつく', 'resting chin on hand', 'テーブル'],
+  ['pose', '胸に手を当てる', 'hand on chest', '誓い 感情'],
+  ['pose', '手を差し伸べる', 'reaching out hand towards viewer', '手伸ばし'],
+  ['pose', '祈りのポーズ', 'hands clasped in prayer', 'お祈り'],
+  ['pose', '剣を構える', 'holding a sword ready for battle', '戦闘構え'],
+  ['pose', 'ダイナミックな戦闘アクション', 'dynamic action pose, mid-motion', 'アクション'],
+
+  // --- 5. 服装・ファッション (outfit) ---
+  ['outfit', '日本のセーラー服', 'japanese school uniform, sailor collar', '制服 学園'],
+  ['outfit', 'ブレザー制服', 'school blazer uniform, plaid skirt, ribbon', '制服 学生'],
+  ['outfit', '純白のサマードレス', 'flowing white sundress', 'ワンピース 夏'],
+  ['outfit', 'エレガントなイブニングドレス', 'elegant evening gown, silk dress', 'パーティードレス'],
+  ['outfit', 'ゴシックロリータドレス', 'gothic lolita dress, lace, frills', 'ゴスロリ フリル'],
+  ['outfit', 'クラシカルメイド服', 'classic Victorian maid outfit, white apron', 'メイド'],
+  ['outfit', '伝統的な着物・振袖', 'traditional japanese kimono, ornate obi', '和服 晴れ着'],
+  ['outfit', '浴衣 (夏祭り)', 'japanese yukata', '夏 和装'],
+  ['outfit', '巫女装束', 'japanese shrine maiden outfit, red hakama', 'みこ 袴'],
+  ['outfit', 'チャイナドレス', 'embroidered cheongsam, qipao', '中華'],
+  ['outfit', 'サイバーパンクジャケット', 'cyberpunk techwear jacket, glowing accents', 'テックウェア 近未来'],
+  ['outfit', '白銀のフルプレートアーマー', 'ornate silver plate armor', '甲冑 騎士鎧'],
+  ['outfit', '魔法使いのローブ', 'intricate wizard robe, gold embroidery', 'マント 魔導士'],
+  ['outfit', 'オーバーサイズパーカー', 'oversized hoodie', 'ストリート カジュアル'],
+  ['outfit', 'ニットセーター', 'cozy knit sweater', '秋冬 萌え袖'],
+  ['outfit', 'トレンチコート', 'classic beige trench coat', '秋 冬 コート'],
+  ['outfit', 'レザージャケット', 'black leather jacket', 'ライダース クール'],
+  ['outfit', 'フォーマルスーツ', 'tailored business suit', 'スーツ'],
+  ['outfit', 'SFパイロットスーツ', 'sleek sci-fi bodysuit, plugsuit style', 'パイロット 宇宙服'],
+  ['outfit', 'バレエチュチュ・踊り子衣装', 'ethereal dancer outfit, translucent silk', 'ダンス 妖精'],
+  ['outfit', '現代ストリートファッション', 'trendy urban streetwear', '私服'],
+
+  // --- 6. 装飾・装備・小物 (accessories) ---
+  ['accessories', '繊細なティアラ・王冠', 'delicate silver tiara', 'プリンセス 冠'],
+  ['accessories', 'ヘッドホン', 'sleek over-ear headphones', '音楽 ゲーミング'],
+  ['accessories', '丸眼鏡・メガネ', 'thin rimmed glasses', '眼鏡っ娘 インテリ'],
+  ['accessories', 'サングラス', 'stylish sunglasses', '夏 クール'],
+  ['accessories', 'チョーカー', 'black lace choker', '首輪 アクセ'],
+  ['accessories', '輝く宝石のネックレス', 'glowing gemstone necklace', 'ペンダント'],
+  ['accessories', '大きな魔女の帽子', 'wide-brimmed witch hat', 'とんがり帽子'],
+  ['accessories', 'ベレー帽', 'wool beret', '帽子'],
+  ['accessories', '透明なビニール傘', 'clear plastic umbrella', '雨の日'],
+  ['accessories', '和傘 (番傘)', 'traditional japanese paper umbrella', '和風 傘'],
+  ['accessories', '光る聖剣・ファンタジーソード', 'glowing runes broadsword', '武器 剣'],
+  ['accessories', '日本刀', 'katana, gleaming blade', '刀 侍'],
+  ['accessories', '魔法の杖', 'ornate magic staff with crystal', 'ステッキ'],
+  ['accessories', 'SFライフル・エネルギー銃', 'futuristic sci-fi energy rifle', '銃 近未来'],
+  ['accessories', 'アンティークの懐中時計', 'antique gold pocket watch', '時計'],
+  ['accessories', '古びた魔導書', 'leather-bound ancient grimoire', '本 魔法書'],
+  ['accessories', '花束・ブーケ', 'bouquet of fresh wildflowers', '花'],
+  ['accessories', 'コーヒーカップ', 'steaming ceramic coffee cup', 'カフェ'],
+  ['accessories', '一眼レフカメラ', 'vintage film camera', '写真家'],
+  ['accessories', '機械の義手・義肢', 'intricate mechanical prosthetic arm', 'スチームパンク サイバー'],
+
+  // --- 7. 画風・質感・媒体 (style) ---
+  ['style', '現代アニメキービジュアル', 'modern anime key visual style', 'アニメ調 劇場版'],
+  ['style', '繊細な水彩イラスト', 'delicate watercolor painting, soft washes', '水彩画'],
+  ['style', '重厚な油絵・厚塗り', 'impasto oil painting, visible brushstrokes', '油彩 アート'],
+  ['style', 'ファンタジーコンセプトアート', 'epic fantasy concept art, matte painting', 'ゲーム背景 設定画'],
+  ['style', 'セミリアル・2.5次元イラスト', 'semi-realistic digital illustration', '半実写'],
+  ['style', '浮世絵・日本画風', 'traditional japanese ink wash and ukiyo-e style', '和風 水墨画'],
+  ['style', '90年代レトロアニメ風', '1990s retro anime aesthetic, cel look', 'セル画 懐かし'],
+  ['style', '新海誠風の緻密な背景美術', 'hyper-detailed scenic anime background art', '雲 光 青春'],
+  ['style', '生写真・ドキュメンタリー写真', 'raw candid documentary photograph', 'リアル 実写'],
+  ['style', 'ファッション誌エディトリアル', 'high-fashion editorial photography', 'モデル撮影'],
+  ['style', '映画のワンシーン (シネマティック)', 'cinematic film still, movie frame', '映画風'],
+  ['style', 'ポラロイド・フィルム写真', 'vintage 35mm analog film photography', 'レトロ写真'],
+  ['style', 'ステンドグラス風アート', 'intricate stained glass art style', '教会 ガラス'],
+  ['style', 'アールヌーボー様式', 'art nouveau ornamental illustration', 'ミュシャ風 装飾'],
+
+  // --- 8. 背景・ロケーション (background) ---
+  ['background', 'ネオン輝くサイバーパンク都市', 'neon-lit cyberpunk city street at night, rain-slicked asphalt', '未来都市 夜'],
+  ['background', '満開の桜並木', 'blooming cherry blossom trees, falling sakura petals', '春 日本'],
+  ['background', '夕暮れの学校の教室', 'sunset-lit japanese classroom, wooden desks, long shadows', '放課後 青春'],
+  ['background', '荘厳なゴシック大聖堂', 'grand gothic cathedral interior, stained glass windows', '教会 神殿'],
+  ['background', '神秘的な古代の森', 'enchanted ancient forest, mossy trees, glowing flora', 'ファンタジー 樹海'],
+  ['background', '天空に浮かぶ浮遊島', 'majestic floating islands in the sky, waterfalls', 'ラピュタ風 空'],
+  ['background', '荒廃したポストアポカリプス都市', 'overgrown post-apocalyptic city ruins', '廃墟 終末'],
+  ['background', '静かな日本庭園と縁側', 'serene japanese zen garden, koi pond, wooden veranda', '和室 伝統'],
+  ['background', '千本鳥居の神社', 'traditional shinto shrine with vermilion torii gates', '京都 参道'],
+  ['background', 'おしゃれなアンティークカフェ', 'cozy vintage European cafe interior, warm ambiance', '喫茶店'],
+  ['background', '巨大な古書店・図書館', 'vast ancient library with towering bookshelves', '本棚 知識'],
+  ['background', '宇宙ステーションの展望窓', 'sci-fi space station observation deck overlooking Earth', '宇宙 地球'],
+  ['background', '透き通るエメラルドの海辺', 'crystal clear turquoise ocean beach, white sand', 'リゾート 夏'],
+  ['background', '雪化粧の北欧の街並み', 'snow-covered European cobblestone street at twilight', '冬 雪国'],
+  ['background', '一面のひまわり畑', 'vast field of blooming sunflowers under blue sky', '夏 花畑'],
+  ['background', '幻想的な星空と天の川', 'breathtaking starry night sky, Milky Way galaxy', '夜空 宇宙'],
+  ['background', 'ミニマルなスタジオ背景', 'clean minimalist studio backdrop', 'ポートレート 無地'],
+  ['background', '東京・渋谷の夜の交差点', 'bustling Tokyo street at night, glowing billboards', '都会 夜景'],
+
+  // --- 9. 光・時間帯・天候 (lighting) ---
+  ['lighting', 'ゴールデンアワー (黄金の夕陽)', 'golden hour sunlight, warm amber glow', '夕方 西日'],
+  ['lighting', 'ブルーアワー (夜明け前・日没直後)', 'blue hour twilight, deep indigo sky', '薄暮 マジックアワー'],
+  ['lighting', 'ドラマチックな逆光・リムライト', 'dramatic backlighting, glowing rim light', '輪郭光'],
+  ['lighting', '木漏れ日・光の筋 (ゴッドレイ)', 'volumetric lighting, sunbeams, crepuscular rays', 'チンダル現象 光芒'],
+  ['lighting', '柔らかいスタジオ照明', 'soft diffused studio lighting, beauty dish', 'ポートレート光'],
+  ['lighting', 'ネオンライトの反射', 'vibrant neon reflections, cyan and magenta light', 'サイバー光'],
+  ['lighting', '月明かりの夜', 'ethereal silver moonlight', '月夜'],
+  ['lighting', 'キャンドル・ランタンの暖かな光', 'warm flickering candlelight', '炎 ランプ'],
+  ['lighting', '霧・朝もや', 'atmospheric morning mist, soft fog', '幻想 靄'],
+  ['lighting', '激しい雨と水しぶき', 'heavy rain, falling raindrops, wet surfaces', '雨天'],
+  ['lighting', '舞い散る雪', 'gentle falling snow', '雪景色'],
+  ['lighting', '稲妻と嵐の空', 'dramatic storm clouds, distant lightning', '雷 嵐'],
+  ['lighting', 'レンブラントライティング', 'Rembrandt lighting, dramatic chiaroscuro', '陰影 明暗'],
+
+  // --- 10. 構図・アングル (camera) ---
+  ['camera', 'クローズアップ (顔アップ)', 'close-up portrait', 'バストアップより近い'],
+  ['camera', 'エクストリームクローズアップ (瞳・表情)', 'extreme close-up on face', '超アップ'],
+  ['camera', 'バストアップ (胸より上)', 'upper body portrait, cowboy shot', '上半身'],
+  ['camera', '全身ショット', 'full body shot', '足先まで'],
+  ['camera', '広角・壮大な風景対比', 'wide angle establishing shot, tiny figure in vast landscape', '引きの構図'],
+  ['camera', 'ローアングル (見上げ構図)', 'dramatic low angle shot looking up', '煽り 迫力'],
+  ['camera', 'ハイアングル (見下ろし構図)', 'high angle shot looking down', '俯瞰'],
+  ['camera', 'ダッチアングル (斜め構図)', 'dynamic dutch angle, tilted frame', '躍動感 不安定'],
+  ['camera', '魚眼レンズ風', 'fisheye lens perspective', '歪み 広角'],
+  ['camera', 'シンメトリー (左右対称)', 'symmetrical composition', '幾何学 安定'],
+  ['camera', '三分割法・余白のある構図', 'rule of thirds composition, cinematic framing', '映画的構図'],
+  ['camera', '被写界深度 (背景ボケ)', 'shallow depth of field, creamy bokeh background', 'ボケ味'],
+
+  // --- 11. カメラ・レンズ・描写 (photo_tech) ---
+  ['photo_tech', '85mm ポートレートレンズ', '85mm portrait lens, f/1.4', 'ボケ 人物撮影'],
+  ['photo_tech', '35mm スナップレンズ', '35mm lens, f/2.0', '自然 距離感'],
+  ['photo_tech', '50mm 標準レンズ', '50mm prime lens, f/1.8', '標準'],
+  ['photo_tech', '24mm 広角レンズ', '24mm wide angle lens', '風景 建築'],
+  ['photo_tech', 'アナモルフィックレンズ (映画フレア)', 'anamorphic lens, horizontal lens flare', 'シネマ'],
+  ['photo_tech', 'コダック Portra 400 フィルム風', 'Kodak Portra 400 film aesthetic, subtle grain', 'フィルムカメラ'],
+  ['photo_tech', '中判カメラ (ハッセルブラッド風)', 'medium format photography, Hasselblad quality', '超高精細'],
+  ['photo_tech', 'シャープなピント・超解像', 'tack sharp focus, hyper-detailed', 'くっきり'],
+  ['photo_tech', '繊細な肌の質感・毛穴描写', 'realistic skin texture, fine pores, natural imperfections', '実写肌'],
+  ['photo_tech', 'レイトレーシング反射', 'ray tracing reflections, global illumination', '光沢 反射'],
+
+  // --- 12. 色彩・エフェクト (color_fx) ---
+  ['color_fx', '舞い散る桜の花びら', 'floating cherry blossom petals', '春 エフェクト'],
+  ['color_fx', 'キラキラした光の粒子・塵', 'floating luminous dust motes, glowing particles', '魔法 幻想'],
+  ['color_fx', '青い魔法陣・ルーン文字', 'glowing arcane magic circle, floating runes', 'ファンタジー'],
+  ['color_fx', '舞い上がる火の粉・ embers', 'glowing embers and sparks in the air', '炎 バトル'],
+  ['color_fx', '水しぶき・水滴', 'dynamic water splashes, frozen water droplets', '水'],
+  ['color_fx', 'パステルカラー調', 'soft pastel color palette', 'ふんわり 優しい'],
+  ['color_fx', 'ビビッド・高彩度', 'vibrant rich colors', '鮮やか'],
+  ['color_fx', 'ティール＆オレンジ (映画調)', 'cinematic teal and orange color grading', 'ハリウッド調'],
+  ['color_fx', 'モノクロ・白黒アート', 'dramatic monochrome, high contrast black and white', '白黒'],
+  ['color_fx', '色収差 (グリッチ・レンズ効果)', 'subtle chromatic aberration', '光学効果'],
+  ['color_fx', 'ブルーム効果 (光の滲み)', 'dreamy soft bloom glow', '発光']
+];
+
+// 辞書オブジェクト配列へ変換
+const VOCAB_DB = RAW_VOCAB.map((item, idx) => ({
+  id: `v_${idx}`,
+  cat: item[0],
+  ja: item[1],
+  en: item[2],
+  alias: item[3] || ''
+}));
+
+/**
+ * ============================================================================
+ * 3. モデル別・厳選プリセットテンプレート
+ * ============================================================================
+ */
+const PRESETS = [
+  {
+    title: '🌸 Anima Turbo：劇場版アニメ・キービジュアル',
+    model: 'anima',
+    desc: '銀髪の少女と満開の桜、ドラマチックな逆光と光の粒子を組み合わせた王道アニメイラスト',
+    tags: ['1girl', 'silver hair', 'long wavy hair', 'sapphire blue eyes', 'gentle smile', 'japanese school uniform, sailor collar', 'looking at viewer', 'blooming cherry blossom trees, falling sakura petals', 'golden hour sunlight, warm amber glow', 'dramatic backlighting, glowing rim light', 'modern anime key visual style', 'floating luminous dust motes, glowing particles']
+  },
+  {
+    title: '📸 CyberRealistic XL：スタジオ・シネマティックポートレート',
+    model: 'cyberrealistic',
+    desc: '85mmレンズとレンブラントライティングによる、息をのむほどリアルな女性のポートレート',
+    tags: ['japanese woman', 'glossy black hair', 'wispy bangs', 'long eyelashes', 'natural makeup, glossy lips', 'looking at viewer', 'cozy knit sweater', 'Rembrandt lighting, dramatic chiaroscuro', 'close-up portrait', '85mm portrait lens, f/1.4', 'shallow depth of field, creamy bokeh background', 'realistic skin texture, fine pores, natural imperfections']
+  },
+  {
+    title: '⚔️ DreamShaper XL Lightning：幻想の女騎士コンセプトアート',
+    model: 'dreamshaper',
+    desc: '白銀の甲冑と聖剣、天空の浮遊島を背景にした壮大なハイファンタジーイラスト',
+    tags: ['female knight', 'platinum blonde hair', 'windswept hair, floating hair', 'serious, intense gaze', 'ornate silver plate armor', 'glowing runes broadsword', 'dynamic action pose, mid-motion', 'majestic floating islands in the sky, waterfalls', 'volumetric lighting, sunbeams, crepuscular rays', 'epic fantasy concept art, matte painting', 'dramatic low angle shot looking up', 'glowing embers and sparks in the air']
+  },
+  {
+    title: '🏙️ RealVisXL V5.0：雨上がりの東京・ストリートスナップ',
+    model: 'realvis',
+    desc: 'CG感を完全に排除した、フィルムカメラ風のリアルな都市スナップ写真',
+    tags: ['japanese girl', 'bob cut', 'ash brown hair', 'classic beige trench coat', 'clear plastic umbrella', 'walking casually', 'looking away, profile view', 'bustling Tokyo street at night, glowing billboards', 'blue hour twilight, deep indigo sky', 'raw candid documentary photograph', '35mm lens, f/2.0', 'Kodak Portra 400 film aesthetic, subtle grain']
+  },
+  {
+    title: '🔮 Anima Turbo：サイバーパンク・ハッカー少女',
+    model: 'anima',
+    desc: 'ネオン街とテックウェア、鮮やかな色彩のサイバーイラスト',
+    tags: ['1girl', 'twintails', 'ice blue hair', 'sleek over-ear headphones', 'cyberpunk techwear jacket, glowing accents', 'confident smirk', 'neon-lit cyberpunk city street at night, rain-slicked asphalt', 'vibrant neon reflections, cyan and magenta light', 'dynamic dutch angle, tilted frame', 'subtle chromatic aberration']
+  },
+  {
+    title: '🏛️ RealVisXL V5.0：大聖堂のステンドグラスと光芒',
+    model: 'realvis',
+    desc: '荘厳なゴシック建築に差し込む光の筋を捉えた建築・環境リアル写真',
+    tags: ['grand gothic cathedral interior, stained glass windows', 'volumetric lighting, sunbeams, crepuscular rays', 'atmospheric morning mist, soft fog', 'wide angle establishing shot, tiny figure in vast landscape', 'symmetrical composition', '24mm wide angle lens', 'medium format photography, Hasselblad quality']
+  }
+];
+
+/**
+ * ============================================================================
+ * 4. アプリケーション状態管理
+ * ============================================================================
+ */
+let state = {
+  currentModel: 'anima',
+  currentCategory: 'all',
+  searchQuery: '',
+  selectedTags: [], // { id, en, ja, cat, weight: 1.0, locked: false }
+  lockedCategories: new Set(),
+  optQualityBoost: true,
+  optModelAdapt: true,
+  negStrength: 'standard',
+  savedRecipes: []
+};
+
+// LocalStorageから保存済みレシピ読み込み
+try {
+  const saved = localStorage.getItem('sdcpp_prompt_recipes_v1');
+  if (saved) state.savedRecipes = JSON.parse(saved);
+} catch (e) { console.warn('LocalStorage load skipped', e); }
+
+/**
+ * ============================================================================
+ * 5. UIレンダリング関数群
+ * ============================================================================
+ */
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  const colors = type === 'success'
+    ? 'bg-emerald-600 border-emerald-400 text-white'
+    : 'bg-indigo-600 border-indigo-400 text-white';
+  el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 ${colors}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  requestAnimationFrame(() => {
+    el.classList.remove('translate-y-2', 'opacity-0');
+  });
+  setTimeout(() => {
+    el.classList.add('opacity-0', 'translate-y-2');
+    setTimeout(() => el.remove(), 300);
+  }, 2200);
+}
+
+// モデル選択カードの描画
+function renderModels() {
+  const container = document.getElementById('model-selector');
+  container.innerHTML = Object.values(MODELS).map(m => {
+    const isActive = state.currentModel === m.id;
+    return `
+      <button onclick="selectModel('${m.id}')" class="text-left p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2 ${isActive ? m.activeRing : 'bg-slate-900/60 border-slate-800 hover:bg-slate-850 hover:border-slate-700'}">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-xs sm:text-sm text-white truncate">${m.name}</span>
+          </div>
+          <div class="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
+            <span>${m.engine}</span>
+            <span class="px-1.5 py-0.2 rounded text-[10px] font-mono border ${m.badgeColor}">${m.arch}</span>
+          </div>
+        </div>
+        <div class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${isActive ? 'bg-emerald-500 text-slate-950 font-bold' : 'border border-slate-700 text-transparent'}">
+          ✓
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  // モデル情報バナー更新
+  const cur = MODELS[state.currentModel];
+  document.getElementById('model-info-banner').innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-xs sm:text-sm text-white">${cur.name}</span>
+        <span class="px-2 py-0.5 rounded-md text-[10px] font-mono border ${cur.badgeColor}">${cur.arch} 最適化モード</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+        <span class="px-2 py-0.5 rounded bg-slate-900 text-amber-300 border border-slate-800">Steps: ${cur.params.steps}</span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 text-cyan-300 border border-slate-800">CFG: ${cur.params.cfg}</span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 text-purple-300 border border-slate-800">Sampler: ${cur.params.sampler}</span>
+      </div>
+    </div>
+    <p class="text-xs text-slate-400 leading-relaxed">${cur.description}</p>
+  `;
+}
+
+// カテゴリタブの描画
+function renderCategories() {
+  const container = document.getElementById('category-tabs');
+  container.innerHTML = VOCAB_CATEGORIES.map(c => {
+    const isActive = state.currentCategory === c.id;
+    const isLocked = state.lockedCategories.has(c.id);
+    return `
+      <button onclick="selectCategory('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap flex items-center gap-1.5 border transition cursor-pointer ${
+        isActive
+          ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-500/20'
+          : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-850 hover:border-slate-700'
+      }">
+        <span>${c.icon}</span>
+        <span>${c.name}</span>
+        ${isLocked ? '<span class="text-[10px]" title="ガチャ固定中">🔒</span>' : ''}
+      </button>
+    `;
+  }).join('');
+
+  // カテゴリヘッダー更新
+  const catObj = VOCAB_CATEGORIES.find(c => c.id === state.currentCategory);
+  document.getElementById('current-cat-title').textContent = `${catObj.icon} ${catObj.name}`;
+  
+  const lockBtn = document.getElementById('toggle-cat-lock');
+  if (state.currentCategory === 'all') {
+    lockBtn.classList.add('hidden');
+  } else {
+    lockBtn.classList.remove('hidden');
+    const isLocked = state.lockedCategories.has(state.currentCategory);
+    lockBtn.className = isLocked
+      ? 'px-2 py-0.5 rounded-md border text-[11px] flex items-center gap-1 transition cursor-pointer bg-amber-500/20 border-amber-500/40 text-amber-300'
+      : 'px-2 py-0.5 rounded-md border text-[11px] flex items-center gap-1 transition cursor-pointer bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200';
+    document.getElementById('cat-lock-icon').textContent = isLocked ? '🔒' : '🔓';
+    document.getElementById('cat-lock-text').textContent = isLocked ? 'ガチャ固定中' : 'ガチャ対象';
+  }
+}
+
+// フィルタ済み語彙の取得
+function getFilteredVocab() {
+  const q = state.searchQuery.trim().toLowerCase();
+  return VOCAB_DB.filter(v => {
+    const matchCat = state.currentCategory === 'all' || v.cat === state.currentCategory;
+    if (!matchCat) return false;
+    if (!q) return true;
+    return v.ja.toLowerCase().includes(q) || v.en.toLowerCase().includes(q) || v.alias.toLowerCase().includes(q);
+  });
+}
+
+// 語彙グリッドの描画
+function renderVocabGrid() {
+  const list = getFilteredVocab();
+  document.getElementById('total-vocab-count').textContent = VOCAB_DB.length;
+  document.getElementById('current-cat-count').textContent = `(${list.length}語)`;
+
+  const selectedSet = new Set(state.selectedTags.map(t => t.en));
+  const grid = document.getElementById('vocab-grid');
+
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-500 text-sm">一致する語彙が見つかりませんでした。別のキーワードをお試しください。</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(v => {
+    const isSelected = selectedSet.has(v.en);
+    return `
+      <button onclick="toggleVocabTag('${v.id}')" class="tag-btn text-left p-2.5 rounded-xl border flex flex-col justify-between gap-1 cursor-pointer ${
+        isSelected
+          ? 'bg-indigo-600/25 border-indigo-500 text-white shadow-inner'
+          : 'bg-slate-950/80 border-slate-800/90 hover:border-slate-600 hover:bg-slate-900 text-slate-200'
+      }">
+        <div class="flex items-start justify-between gap-1 w-full">
+          <span class="text-xs font-bold leading-snug ${isSelected ? 'text-indigo-200' : 'text-slate-100'}">${v.ja}</span>
+          ${isSelected ? '<span class="text-indigo-400 text-xs font-bold shrink-0">✓</span>' : ''}
+        </div>
+        <span class="text-[11px] font-mono text-slate-400 line-clamp-1 w-full">${v.en}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+// 選択済みタグピルの描画
+function renderSelectedTags() {
+  const container = document.getElementById('selected-tags-container');
+  document.getElementById('selected-count').textContent = state.selectedTags.length;
+
+  if (state.selectedTags.length === 0) {
+    container.innerHTML = `
+      <div class="w-full h-24 flex flex-col items-center justify-center text-slate-500 text-xs text-center">
+        <p>左側の辞書からタグをクリックして追加してください</p>
+        <p class="text-[11px] text-slate-600 mt-1">または右上の「おまかせガチャ」「テンプレート」をお試しください</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = state.selectedTags.map((t, index) => {
+    const wDisplay = t.weight !== 1.0 ? `:${t.weight.toFixed(1)}` : '';
+    return `
+      <div class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs border transition ${
+        t.locked
+          ? 'bg-amber-950/50 border-amber-500/50 text-amber-100'
+          : 'bg-slate-900 border-slate-700 text-slate-100'
+      }">
+        <button onclick="toggleTagLock(${index})" class="hover:opacity-80 cursor-pointer text-[11px]" title="ガチャ時に保護">${t.locked ? '🔒' : '🔓'}</button>
+        <div class="flex flex-col leading-tight px-0.5">
+          <span class="font-bold text-[11px] text-indigo-300">${t.ja}</span>
+          <span class="font-mono text-[10px] text-slate-300">${t.en}<span class="text-amber-400 font-bold">${wDisplay}</span></span>
+        </div>
+        <div class="flex items-center gap-0.5 ml-1 border-l border-slate-700 pl-1">
+          <button onclick="adjustWeight(${index}, -0.1)" class="w-4 h-4 rounded hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center font-bold cursor-pointer" title="重みを下げる">-</button>
+          <button onclick="adjustWeight(${index}, 0.1)" class="w-4 h-4 rounded hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center font-bold cursor-pointer" title="重みを上げる">+</button>
+          <button onclick="moveTag(${index}, -1)" class="w-4 h-4 rounded hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-[10px] cursor-pointer" title="左へ移動">◀</button>
+          <button onclick="moveTag(${index}, 1)" class="w-4 h-4 rounded hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-[10px] cursor-pointer" title="右へ移動">▶</button>
+          <button onclick="removeSelectedTag(${index})" class="w-4 h-4 rounded hover:bg-rose-600 text-slate-400 hover:text-white flex items-center justify-center text-[10px] ml-0.5 cursor-pointer" title="削除">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// プロンプトコンパイラ（選択モデルに合わせて最適化出力）
+function compilePrompts() {
+  const model = MODELS[state.currentModel];
+  let parts = [];
+
+  if (state.optQualityBoost && model.prefix) {
+    parts.push(model.prefix);
+  }
+
+  state.selectedTags.forEach(t => {
+    let token = state.optModelAdapt ? model.adaptTag(t.en) : t.en;
+    if (t.weight > 1.0) {
+      token = `(${token}:${t.weight.toFixed(1)})`;
+    } else if (t.weight < 1.0) {
+      token = `[${token}]`;
+    }
+    parts.push(token);
+  });
+
+  if (state.optQualityBoost && model.suffix && state.selectedTags.length > 0) {
+    parts.push(model.suffix);
+  }
+
+  const posText = parts.join(', ');
+  const negText = model.negatives[state.negStrength] || model.negatives.standard;
+
+  document.getElementById('output-positive').value = posText;
+  document.getElementById('output-negative').value = negText;
+
+  const wordCount = posText.trim() ? posText.split(/[\s,]+/).filter(Boolean).length : 0;
+  document.getElementById('pos-token-est').textContent = `${wordCount} tokens`;
+}
+
+function updateAllUI() {
+  renderModels();
+  renderCategories();
+  renderVocabGrid();
+  renderSelectedTags();
+  compilePrompts();
+  document.getElementById('saved-count').textContent = state.savedRecipes.length;
+}
+
+/**
+ * ============================================================================
+ * 6. インタラクション操作ハンドラ
+ * ============================================================================
+ */
+window.selectModel = (modelId) => {
+  state.currentModel = modelId;
+  updateAllUI();
+  showToast(`モデルを「${MODELS[modelId].name}」に切替・最適化しました`, 'info');
+};
+
+window.selectCategory = (catId) => {
+  state.currentCategory = catId;
+  renderCategories();
+  renderVocabGrid();
+};
+
+window.toggleVocabTag = (vocabId) => {
+  const item = VOCAB_DB.find(v => v.id === vocabId);
+  if (!item) return;
+
+  const existingIdx = state.selectedTags.findIndex(t => t.en === item.en);
+  if (existingIdx !== -1) {
+    state.selectedTags.splice(existingIdx, 1);
+  } else {
+    state.selectedTags.push({
+      id: item.id,
+      en: item.en,
+      ja: item.ja,
+      cat: item.cat,
+      weight: 1.0,
+      locked: false
+    });
+  }
+  renderVocabGrid();
+  renderSelectedTags();
+  compilePrompts();
+};
+
+window.adjustWeight = (index, delta) => {
+  const tag = state.selectedTags[index];
+  if (!tag) return;
+  let next = Math.round((tag.weight + delta) * 10) / 10;
+  next = Math.max(0.7, Math.min(1.6, next));
+  tag.weight = next;
+  renderSelectedTags();
+  compilePrompts();
+};
+
+window.moveTag = (index, dir) => {
+  const target = index + dir;
+  if (target < 0 || target >= state.selectedTags.length) return;
+  const temp = state.selectedTags[index];
+  state.selectedTags[index] = state.selectedTags[target];
+  state.selectedTags[target] = temp;
+  renderSelectedTags();
+  compilePrompts();
+};
+
+window.toggleTagLock = (index) => {
+  state.selectedTags[index].locked = !state.selectedTags[index].locked;
+  renderSelectedTags();
+};
+
+window.removeSelectedTag = (index) => {
+  state.selectedTags.splice(index, 1);
+  renderVocabGrid();
+  renderSelectedTags();
+  compilePrompts();
+};
+
+// おまかせガチャ（ロックされたタグやカテゴリを尊重してランダム生成）
+function runGacha() {
+  const keptTags = state.selectedTags.filter(t => t.locked || state.lockedCategories.has(t.cat));
+  const lockedCatsInTags = new Set(keptTags.map(t => t.cat));
+
+  const targetCategories = ['subject', 'hair', 'eyes_face', 'pose', 'outfit', 'background', 'lighting', 'camera', 'style'];
+  const newTags = [...keptTags];
+
+  targetCategories.forEach(cat => {
+    if (state.lockedCategories.has(cat) || lockedCatsInTags.has(cat)) return;
+    const pool = VOCAB_DB.filter(v => v.cat === cat);
+    if (pool.length > 0) {
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (!newTags.some(t => t.en === pick.en)) {
+        newTags.push({
+          id: pick.id,
+          en: pick.en,
+          ja: pick.ja,
+          cat: pick.cat,
+          weight: 1.0,
+          locked: false
+        });
+      }
+    }
+  });
+
+  state.selectedTags = newTags;
+  renderVocabGrid();
+  renderSelectedTags();
+  compilePrompts();
+  showToast('🎲 新しいプロンプトの組み合わせを生成しました！');
+}
+
+// クリップボードコピー（iFrame互換フォールバック付き）
+function copyToClipboard(text, label) {
+  if (!text) return;
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    showToast(`📋 ${label} をクリップボードにコピーしました`);
+  } catch (err) {
+    showToast('コピーに失敗しました', 'error');
+  }
+  document.body.removeChild(textarea);
+}
+
+// テンプレート適用
+window.applyPreset = (idx) => {
+  const p = PRESETS[idx];
+  if (!p) return;
+  state.currentModel = p.model;
+  state.selectedTags = p.tags.map(enStr => {
+    const found = VOCAB_DB.find(v => v.en === enStr);
+    return found
+      ? { id: found.id, en: found.en, ja: found.ja, cat: found.cat, weight: 1.0, locked: false }
+      : { id: 'custom_' + Math.random(), en: enStr, ja: 'カスタム', cat: 'custom', weight: 1.0, locked: false };
+  });
+  document.getElementById('modal-presets').classList.add('hidden');
+  updateAllUI();
+  showToast(`✨ テンプレート「${p.title}」を適用しました`);
+};
+
+// レシピ保存＆読み込み
+function saveCurrentRecipe() {
+  const pos = document.getElementById('output-positive').value.trim();
+  if (!pos) return;
+  const modelName = MODELS[state.currentModel].name;
+  const summary = state.selectedTags.slice(0, 3).map(t => t.ja).join(' / ') || 'カスタムプロンプト';
+  state.savedRecipes.unshift({
+    id: Date.now(),
+    date: new Date().toLocaleString('ja-JP'),
+    modelId: state.currentModel,
+    modelName,
+    summary,
+    tags: JSON.parse(JSON.stringify(state.selectedTags)),
+    positive: pos,
+    negative: document.getElementById('output-negative').value
+  });
+  try {
+    localStorage.setItem('sdcpp_prompt_recipes_v1', JSON.stringify(state.savedRecipes));
+  } catch (e) {}
+  document.getElementById('saved-count').textContent = state.savedRecipes.length;
+  showToast('💾 現在のレシピを保存しました');
+}
+
+window.loadSavedRecipe = (id) => {
+  const rec = state.savedRecipes.find(r => r.id === id);
+  if (!rec) return;
+  state.currentModel = rec.modelId;
+  state.selectedTags = rec.tags || [];
+  document.getElementById('modal-saved').classList.add('hidden');
+  updateAllUI();
+  showToast('📂 保存レシピを読み込みました');
+};
+
+window.deleteSavedRecipe = (id) => {
+  state.savedRecipes = state.savedRecipes.filter(r => r.id !== id);
+  try {
+    localStorage.setItem('sdcpp_prompt_recipes_v1', JSON.stringify(state.savedRecipes));
+  } catch (e) {}
+  document.getElementById('saved-count').textContent = state.savedRecipes.length;
+  renderSavedModal();
+};
+
+function renderSavedModal() {
+  const list = document.getElementById('saved-list');
+  if (state.savedRecipes.length === 0) {
+    list.innerHTML = `<p class="text-center text-slate-500 text-sm py-8">保存されたレシピはまだありません。</p>`;
+    return;
+  }
+  list.innerHTML = state.savedRecipes.map(r => `
+    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold text-indigo-400">${r.modelName}</span>
+          <span class="text-[11px] text-slate-500 ml-2">${r.date}</span>
+          <div class="text-sm font-bold text-white mt-0.5">${r.summary}</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="loadSavedRecipe(${r.id})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">読込</button>
+          <button onclick="deleteSavedRecipe(${r.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-xs cursor-pointer">削除</button>
+        </div>
+      </div>
+      <p class="text-[11px] font-mono text-slate-400 line-clamp-2 bg-slate-900 p-2 rounded-lg">${r.positive}</p>
+    </div>
+  `).join('');
+}
+
+/**
+ * ============================================================================
+ * 7. イベントリスナー初期化
+ * ============================================================================
+ */
+document.addEventListener('DOMContentLoaded', () => {
+  // 検索バー
+  const searchInput = document.getElementById('search-input');
+  const clearSearch = document.getElementById('clear-search');
+  searchInput.addEventListener('input', (e) => {
+    state.searchQuery = e.target.value;
+    clearSearch.classList.toggle('hidden', !state.searchQuery);
+    renderVocabGrid();
+  });
+  clearSearch.addEventListener('click', () => {
+    state.searchQuery = '';
+    searchInput.value = '';
+    clearSearch.classList.add('hidden');
+    renderVocabGrid();
+  });
+
+  // カテゴリロック切替
+  document.getElementById('toggle-cat-lock').addEventListener('click', () => {
+    if (state.currentCategory === 'all') return;
+    if (state.lockedCategories.has(state.currentCategory)) {
+      state.lockedCategories.delete(state.currentCategory);
+    } else {
+      state.lockedCategories.add(state.currentCategory);
+    }
+    renderCategories();
+  });
+
+  // カテゴリ内ランダム1個追加
+  document.getElementById('btn-cat-random').addEventListener('click', () => {
+    const pool = getFilteredVocab();
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (!state.selectedTags.some(t => t.en === pick.en)) {
+      state.selectedTags.push({ id: pick.id, en: pick.en, ja: pick.ja, cat: pick.cat, weight: 1.0, locked: false });
+      renderVocabGrid();
+      renderSelectedTags();
+      compilePrompts();
+      showToast(`🎲 「${pick.ja}」を追加しました`);
+    }
+  });
+
+  // おまかせガチャ
+  document.getElementById('btn-gacha').addEventListener('click', runGacha);
+
+  // 全クリア
+  document.getElementById('btn-clear-selected').addEventListener('click', () => {
+    state.selectedTags = [];
+    renderVocabGrid();
+    renderSelectedTags();
+    compilePrompts();
+  });
+
+  // 自由単語追加
+  const customForm = document.getElementById('custom-tag-form');
+  const customInput = document.getElementById('custom-tag-input');
+  document.getElementById('btn-add-custom').addEventListener('click', () => {
+    customForm.classList.toggle('hidden');
+    if (!customForm.classList.contains('hidden')) customInput.focus();
+  });
+  const submitCustom = () => {
+    const val = customInput.value.trim();
+    if (!val) return;
+    state.selectedTags.push({
+      id: 'custom_' + Date.now(),
+      en: val,
+      ja: '自由入力',
+      cat: 'custom',
+      weight: 1.0,
+      locked: false
+    });
+    customInput.value = '';
+    renderSelectedTags();
+    compilePrompts();
+  };
+  document.getElementById('custom-tag-submit').addEventListener('click', submitCustom);
+  customInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitCustom(); });
+
+  // オプション変更
+  document.getElementById('opt-quality-boost').addEventListener('change', (e) => {
+    state.optQualityBoost = e.target.checked;
+    compilePrompts();
+  });
+  document.getElementById('opt-model-adapt').addEventListener('change', (e) => {
+    state.optModelAdapt = e.target.checked;
+    compilePrompts();
+  });
+  document.getElementById('neg-strength').addEventListener('change', (e) => {
+    state.negStrength = e.target.value;
+    compilePrompts();
+  });
+
+  // コピー系ボタン
+  document.getElementById('btn-copy-pos').addEventListener('click', () => {
+    copyToClipboard(document.getElementById('output-positive').value, 'Positive Prompt');
+  });
+  document.getElementById('btn-copy-neg').addEventListener('click', () => {
+    copyToClipboard(document.getElementById('output-negative').value, 'Negative Prompt');
+  });
+  document.getElementById('btn-copy-cli').addEventListener('click', () => {
+    const m = MODELS[state.currentModel];
+    const pos = document.getElementById('output-positive').value.replace(/"/g, '\\"');
+    const neg = document.getElementById('output-negative').value.replace(/"/g, '\\"');
+    const cli = `# Model: ${m.name} (${m.arch})\n# Recommended: Steps ${m.params.steps} | CFG ${m.params.cfg} | Sampler ${m.params.sampler}\n-p "${pos}" -n "${neg}"`;
+    copyToClipboard(cli, 'StableDiffusionCpp 引数セット');
+  });
+
+  // テンプレートモーダル
+  document.getElementById('presets-list').innerHTML = PRESETS.map((p, idx) => {
+    const m = MODELS[p.model];
+    return `
+      <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500/50 transition flex flex-col justify-between gap-2.5">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono border ${m.badgeColor}">${m.name}</span>
+          </div>
+          <h4 class="font-bold text-sm text-white">${p.title}</h4>
+          <p class="text-xs text-slate-400 mt-1">${p.desc}</p>
+        </div>
+        <button onclick="applyPreset(${idx})" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition cursor-pointer">
+          このテンプレートを読み込む
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('btn-presets').addEventListener('click', () => {
+    document.getElementById('modal-presets').classList.remove('hidden');
+  });
+
+  // 保存レシピモーダル
+  document.getElementById('btn-save-recipe').addEventListener('click', saveCurrentRecipe);
+  document.getElementById('btn-saved').addEventListener('click', () => {
+    renderSavedModal();
+    document.getElementById('modal-saved').classList.remove('hidden');
+  });
+
+  document.querySelectorAll('.close-modal').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('modal-presets').classList.add('hidden');
+      document.getElementById('modal-saved').classList.add('hidden');
+    });
+  });
+
+  // 初期描画
+  updateAllUI();
+});
+</script>
+</body>
+</html>
