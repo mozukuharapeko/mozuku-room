@@ -25,6 +25,14 @@
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
       background: radial-gradient(circle at top, #1e1b4b 0%, #06080f 100%);
     }
+    button {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* ボタン内の文字やアイコンにタッチが吸われるのを完全に防ぐ */
+    button * {
+      pointer-events: none;
+    }
     canvas {
       display: block;
       width: 100%;
@@ -53,7 +61,7 @@
   <div id="cabinetFrame" class="w-full max-w-md h-full max-h-[820px] bg-slate-950 border-2 border-cyan-500/70 rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
 
     <!-- 1. トップステータスHUD -->
-    <header class="shrink-0 bg-slate-900/95 border-b border-slate-800 px-2.5 py-1.5 flex flex-col gap-1">
+    <header class="shrink-0 bg-slate-900/95 border-b border-slate-800 px-2.5 py-1.5 flex flex-col gap-1 z-10">
       <div class="flex items-center justify-between gap-1">
         <div class="flex items-center gap-1 min-w-0">
           <span id="ageBadge" class="bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-[11px] px-1.5 py-0.5 rounded-lg shadow truncate">
@@ -67,10 +75,14 @@
           </span>
         </div>
 
-        <div class="flex items-center gap-1.5 text-[11px] font-black shrink-0">
+        <div class="flex items-center gap-1 text-[11px] font-black shrink-0">
           <span id="livesText" title="残機（命）" class="tracking-tighter">❤️❤️❤️</span>
           <span id="scoreText" class="text-amber-300">0</span>
-          <button id="soundBtn" type="button"
+          <button id="dragModeBtn" type="button" title="スマホ操作方式切替（相対移動 / 指追従）"
+            class="bg-slate-800 hover:bg-slate-700 border border-cyan-600/70 px-1.5 py-0.5 rounded text-[10px] text-cyan-300 cursor-pointer">
+            👆相対
+          </button>
+          <button id="soundBtn" type="button" title="BGM・効果音 ON/OFF"
             class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-1.5 py-0.5 rounded text-slate-200 cursor-pointer">
             🔊
           </button>
@@ -126,8 +138,8 @@
       </div>
 
       <!-- タイトル / スタート画面オーバーレイ -->
-      <div id="startOverlay" class="absolute inset-0 bg-slate-950/93 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-3.5 text-center gap-2.5 overflow-y-auto">
-        <div class="text-3xl sm:text-4xl animate-bounce">👴🧬🔫</div>
+      <div id="startOverlay" class="absolute inset-0 bg-slate-950/95 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-3 text-center gap-2 overflow-y-auto">
+        <div class="text-3xl animate-bounce">👴🧬🔫</div>
         <div>
           <div class="text-[10px] font-black text-cyan-400 tracking-widest mb-0.5">HARDCORE REJUVENATION BULLET-HELL STG</div>
           <h1 class="text-lg sm:text-2xl font-black bg-gradient-to-r from-amber-200 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">
@@ -138,9 +150,12 @@
           </p>
         </div>
 
-        <!-- 3段階難易度セレクター -->
+        <!-- 3段階難易度セレクター＆ハイスコア表示 -->
         <div class="w-full max-w-xs bg-slate-900/95 border border-slate-700 rounded-xl p-2 flex flex-col gap-1.5">
-          <div class="text-[10px] font-black text-cyan-300 tracking-wider">▼ 難易度を選択 ▼</div>
+          <div class="flex items-center justify-between text-[10px] font-black px-0.5">
+            <span class="text-cyan-300">▼ 難易度を選択 ▼</span>
+            <span id="highScoreSummary" class="text-amber-300">🏆 記録: 0pt (最高ST1)</span>
+          </div>
           <div class="grid grid-cols-3 gap-1.5" id="diffSelector">
             <button type="button" data-diff="easy"
               class="diff-btn py-1.5 px-1 rounded-lg border text-[10px] font-black transition cursor-pointer bg-slate-950 border-slate-700 text-slate-300 hover:border-emerald-400">
@@ -160,14 +175,14 @@
           </div>
         </div>
 
-        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 text-left text-[10px] sm:text-[11px] text-slate-300 leading-relaxed max-w-xs flex flex-col gap-1">
+        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2 text-left text-[10px] sm:text-[11px] text-slate-300 leading-snug max-w-xs flex flex-col gap-1">
+          <div>👆 <b>快適スマホ操作</b>：画面のどこをなぞっても指の移動差分だけ自機が動く「相対移動」搭載！</div>
           <div>🛡️ <b>装甲敵登場</b>：盾持ち町内会＆高級外車はワイド弾を軽減！<b>レーザーやミサイル</b>で貫通しろ！</div>
-          <div>💢 <b>撃ち返し＆予告ビーム</b>：若いほど敵撃破時に撃ち返し弾！ボスは渦巻き弾＋予告ビーム搭載！</div>
-          <div>🎯 <b>若気の至りリスク</b>：98歳は当たり判定<b>極小6px</b>、20代は胸を張り<b>14pxへ拡大</b>＋1.2秒で老化！</div>
+          <div>🎯 <b>若気の至りリスク</b>：98歳は当たり判定<b>極小6px</b>、20代は胸を張り<b>14pxへ拡大</b>＋高速老化！</div>
           <div>👧 <b>孫</b>は強制98歳＋被弾まで無双 ／ 👨 <b>息子</b>は脛齧り(被弾で離脱) ／ 💣 <b>ボム</b>1〜11面ボス即死！</div>
         </div>
 
-        <div class="flex flex-col gap-2 w-full max-w-xs">
+        <div class="flex flex-col gap-1.5 w-full max-w-xs">
           <button id="startBtn" type="button"
             class="w-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-sm py-2.5 rounded-full shadow-xl rejuvenate-glow cursor-pointer">
             ▶ 1週目：98歳ジジイで出撃！
@@ -185,7 +200,7 @@
       </div>
 
       <!-- 若返り / 成長 RPGスキル選択モーダル -->
-      <div id="levelUpOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-4 text-center gap-3">
+      <div id="levelUpOverlay" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-4 text-center gap-3">
         <div class="bg-slate-900 border-2 border-cyan-400 rounded-2xl p-4 w-full max-w-xs flex flex-col gap-2.5 shadow-2xl">
           <div id="lvlUpSub" class="text-xs font-black text-cyan-400">🧬 TELOMERE EVOLUTION!</div>
           <h2 id="lvlUpTitle" class="text-lg font-black text-white">93歳に若返った！</h2>
@@ -195,18 +210,22 @@
       </div>
 
       <!-- ゲームオーバー / エンディングオーバーレイ -->
-      <div id="endOverlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-4 text-center gap-3 overflow-y-auto">
+      <div id="endOverlay" class="hidden absolute inset-0 bg-slate-950/94 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-4 text-center gap-3 overflow-y-auto">
         <div id="endIcon" class="text-5xl">🏥</div>
         <div>
           <div id="endBadge" class="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full bg-slate-800 text-cyan-300 mb-1">RESULT</div>
           <h2 id="endTitle" class="text-xl sm:text-2xl font-black text-rose-400">ぎっくり腰でリタイア…</h2>
           <p id="endDesc" class="text-xs text-slate-300 mt-1.5 leading-relaxed max-w-xs mx-auto"></p>
         </div>
+        <div id="newRecordBanner" class="hidden text-xs font-black bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 px-3 py-1 rounded-full shadow animate-bounce">
+          🎉 NEW HIGH SCORE!! 記録更新！
+        </div>
         <div class="bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs font-bold flex flex-col gap-1 w-full max-w-xs">
           <div id="endFinalDiff" class="text-fuchsia-300 font-black">難易度：🔥 激闘カオス</div>
           <div id="endFinalStage" class="text-emerald-300 font-black">到達ステージ：STAGE 1 / 12</div>
           <div id="endFinalAge" class="text-cyan-300 font-black">最終年齢：98歳 (Lv.1)</div>
           <div id="endFinalScore" class="text-amber-300">最終スコア：0 pt</div>
+          <div id="endBestRecord" class="text-[11px] text-slate-400 border-t border-slate-800 pt-1 mt-0.5">最高記録：0 pt (ST 1)</div>
         </div>
         <div class="flex flex-col gap-2 w-full max-w-xs">
           <button id="retryBtn" type="button"
@@ -218,8 +237,8 @@
     </main>
 
     <!-- 3. 下部操作ガイド＆命がけボムバー -->
-    <footer class="shrink-0 bg-slate-900 border-t border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-400 font-bold">
-      <span class="truncate">🕹️ ドラッグ / 矢印移動（自機中心の核が判定）</span>
+    <footer class="shrink-0 bg-slate-900 border-t border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-400 font-bold z-10">
+      <span id="controlHintText" class="truncate">👆 相対ドラッグ移動（指で自機が隠れない！）</span>
       <button id="bombBtn" type="button"
         class="bg-gradient-to-r from-rose-600 to-purple-700 disabled:opacity-40 hover:brightness-110 active:scale-95 text-white font-black text-[11px] px-2.5 py-1 rounded-lg border border-rose-300/60 cursor-pointer shrink-0">
         💣 命がけ自爆ボム (命-1)
@@ -230,20 +249,19 @@
   <script>
     /**
      * ==========================================================================
-     * ジジイシューティング ～テロメア強奪若返り大作戦～ 弾幕地獄＆若気の至り版
+     * ジジイシューティング ～テロメア強奪若返り大作戦～ 完全検証済み版
      * --------------------------------------------------------------------------
-     * 【4大ハードコア調整】
-     * 1. 敵HPの「プレイヤーDPSリアルタイム追従」＆高耐久アーマー敵（盾持ち町内会・高級外車）
-     * 2. 「撃ち返し弾（Revenge Bullets）」＆ボス複合弾幕（回転渦巻き＋自機狙い＋予告線ビーム）
-     * 3. 若返りすぎの副作用「若気の至りリスク」（当たり判定6px→14px拡大＋20代1.2秒高速老化）
-     * 4. タイトル画面「3段階難易度選択」（🍵らくらく介護 / 🔥激闘カオス / 💀地獄の老後）
+     * - BGM音階周波数テーブル（E2〜A5）完全定義
+     * - 命がけ自爆ボム相打ち時の生存・勝利・ゲームオーバー判定順序の厳密化
+     * - 全ボタン内子要素への pointer-events: none 付与＆確実なイベントバインド
+     * - 難易度別ハイスコア＆最高到達ステージ保存 / スマホ相対ドラッグ移動
      * ==========================================================================
      */
     (() => {
       'use strict';
 
       /* ------------------------------------------------------------------------
-         1. Web Audio API サウンドエンジン
+         1. Web Audio API サウンド＆チップチューンBGMエンジン
          ------------------------------------------------------------------------ */
       class RetroStgAudio {
         constructor() {
@@ -251,7 +269,12 @@
           this.enabled = true;
           this.lastShot = 0;
           this.lastArmor = 0;
+
+          this.bgmTimer = null;
+          this.bgmTrack = 'none'; // 'none' | 'stage' | 'boss' | 'babaa'
+          this.bgmStep = 0;
         }
+
         init() {
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -261,11 +284,112 @@
             this.ctx.resume().catch(() => {});
           }
         }
+
         toggle() {
           this.enabled = !this.enabled;
-          if (this.enabled) this.init();
+          if (this.enabled) {
+            this.init();
+            if (this.bgmTrack !== 'none') {
+              const cur = this.bgmTrack;
+              this.bgmTrack = 'none';
+              this.setBgm(cur);
+            }
+          } else {
+            this.stopBgmTimer();
+          }
           return this.enabled;
         }
+
+        stopBgmTimer() {
+          if (this.bgmTimer) {
+            clearInterval(this.bgmTimer);
+            this.bgmTimer = null;
+          }
+        }
+
+        setBgm(track) {
+          if (this.bgmTrack === track && (this.bgmTimer || !this.enabled)) return;
+          this.bgmTrack = track;
+          this.stopBgmTimer();
+          this.bgmStep = 0;
+          if (!this.enabled || track === 'none') return;
+
+          this.init();
+          const stepMs = track === 'boss' ? 115 : (track === 'babaa' ? 125 : 138);
+          this.bgmTimer = setInterval(() => this.tickBgm(), stepMs);
+        }
+
+        tickBgm() {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          const step = this.bgmStep % 32;
+          this.bgmStep++;
+
+          // 完全定義された音階周波数テーブル（E2〜A5）
+          const N = {
+            _:   0,
+            E2:  82.41,  F2:  87.31,  G2:  98.00,
+            A2:  110.00, Bb2: 116.54, B2:  123.47,
+            C3:  130.81, Cs3: 138.59, D3:  146.83, E3:  164.81, F3:  174.61, G3:  196.00, Gs3: 207.65,
+            A3:  220.00, Bb3: 233.08, B3:  246.94,
+            C4:  261.63, Cs4: 277.18, D4:  293.66, Ds4: 311.13, E4:  329.63, F4:  349.23, Fs4: 369.99, G4:  392.00, Gs4: 415.30,
+            A4:  440.00, Bb4: 466.16, B4:  493.88,
+            C5:  523.25, Cs5: 554.37, D5:  587.33, Ds5: 622.25, E5:  659.25, F5:  698.46, Fs5: 739.99, G5:  783.99, A5:  880.00
+          };
+
+          if (this.bgmTrack === 'stage') {
+            // 【通常ステージ】哀愁と疾走感のレトロSTGマイナーメロディ
+            const lead = [
+              N.A4, N._,  N.E5, N.D5, N.C5, N.B4, N.A4, N.E4,
+              N.F4, N._,  N.A4, N.C5, N.B4, N._,  N.G4, N.E4,
+              N.A4, N._,  N.C5, N.E5, N.G5, N.F5, N.E5, N.D5,
+              N.E5, N._,  N.C5, N.B4, N.A4, N._,  N._,  N._
+            ];
+            const bass = [
+              N.A2, N.A3, N.A2, N.A3, N.A2, N.A3, N.G2, N.G3,
+              N.F2, N.F3, N.F2, N.F3, N.E2, N.E3, N.E2, N.E3,
+              N.A2, N.A3, N.A2, N.A3, N.C3, N.C4, N.C3, N.C4,
+              N.D3, N.D4, N.E3, N.E4, N.A2, N.E3, N.A2, N._
+            ];
+            if (lead[step]) this.tone(lead[step], 0.12, 'square', 0.017);
+            if (bass[step]) this.tone(bass[step], 0.11, 'triangle', 0.028);
+            if (step % 4 === 2) this.tone(900, 0.025, 'sawtooth', 0.009);
+          } else if (this.bgmTrack === 'boss') {
+            // 【ボス戦】緊迫感MAXの高速オクターブベース＆警戒メロディ
+            const lead = [
+              N.E5, N.Ds5, N.E5, N.B4, N.C5, N.A4, N.B4, N.E4,
+              N.F5, N.E5,  N.D5, N.C5, N.B4, N.C5, N.Ds5, N.E5,
+              N.G5, N.Fs5, N.G5, N.E5, N.F5, N.E5, N.D5, N.C5,
+              N.B4, N.E5,  N.Ds5, N.B4, N.E5, N._, N.E5, N._
+            ];
+            const bass = [
+              N.E2, N.E3, N.E2, N.E3, N.E2, N.E3, N.E2, N.E3,
+              N.F2, N.F3, N.F2, N.F3, N.B2, N.B3, N.B2, N.B3,
+              N.C3, N.C4, N.C3, N.C4, N.D3, N.D4, N.D3, N.D4,
+              N.E3, N.E4, N.B2, N.B3, N.E2, N.E3, N.E2, N._
+            ];
+            if (lead[step]) this.tone(lead[step], 0.10, 'sawtooth', 0.019);
+            if (bass[step]) this.tone(bass[step], 0.09, 'square', 0.021);
+            if (step % 2 === 1) this.tone(1200, 0.02, 'triangle', 0.008);
+          } else if (this.bgmTrack === 'babaa') {
+            // 【2週目ババア編】ゴージャス＆威圧感たっぷりのラスボス風マーチ
+            const lead = [
+              N.D5,  N._,  N.A4, N.D5,  N.F5,  N._,  N.E5, N.D5,
+              N.Cs5, N._,  N.A4, N.Cs5, N.E5,  N._,  N.G5, N._,
+              N.F5,  N.E5, N.D5, N.C5,  N.Bb4, N._,  N.A4, N.G4,
+              N.A4,  N._,  N.Cs5, N.E5, N.D5,  N._,  N._,  N._
+            ];
+            const bass = [
+              N.D3,  N.A3, N.D3,  N.A3, N.D3, N.A3, N.D3, N.A3,
+              N.A2,  N.E3, N.A2,  N.E3, N.A2, N.E3, N.Cs3, N.A3,
+              N.Bb2, N.F3, N.Bb2, N.F3, N.G2, N.D3, N.G2, N.D3,
+              N.A2,  N.E3, N.A2,  N.E3, N.D3, N.A3, N.D3, N._
+            ];
+            if (lead[step]) this.tone(lead[step], 0.11, 'sawtooth', 0.02);
+            if (bass[step]) this.tone(bass[step], 0.10, 'triangle', 0.028);
+            if (step % 4 === 0) this.tone(110, 0.05, 'sine', 0.035, 0, 55);
+          }
+        }
+
         tone(freq, dur, type = 'triangle', vol = 0.045, delay = 0, slideTo = null) {
           if (!this.enabled) return;
           this.init();
@@ -283,86 +407,87 @@
           osc.start(t);
           osc.stop(t + dur + 0.01);
         }
+
         playShoot(age, isBabaa, isMago) {
           if (!this.enabled || !this.ctx) return;
           const now = this.ctx.currentTime;
           if (now - this.lastShot < 0.055) return;
           this.lastShot = now;
           if (isBabaa) {
-            this.tone(760, 0.06, 'sawtooth', 0.035, 0, 1240);
+            this.tone(760, 0.06, 'sawtooth', 0.03, 0, 1240);
           } else if (isMago) {
-            this.tone(1100, 0.05, 'square', 0.04, 0, 520);
+            this.tone(1100, 0.05, 'square', 0.035, 0, 520);
           } else if (age > 75) {
-            this.tone(250, 0.05, 'triangle', 0.038, 0, 130);
+            this.tone(250, 0.05, 'triangle', 0.034, 0, 130);
           } else if (age > 45) {
-            this.tone(540, 0.06, 'square', 0.032, 0, 260);
+            this.tone(540, 0.06, 'square', 0.028, 0, 260);
           } else {
-            this.tone(960, 0.07, 'sawtooth', 0.038, 0, 380);
+            this.tone(960, 0.07, 'sawtooth', 0.032, 0, 380);
           }
         }
         playHit() {
-          this.tone(190, 0.04, 'square', 0.03, 0, 90);
+          this.tone(190, 0.04, 'square', 0.026, 0, 90);
         }
         playArmorClink() {
           if (!this.enabled || !this.ctx) return;
           const now = this.ctx.currentTime;
           if (now - this.lastArmor < 0.08) return;
           this.lastArmor = now;
-          this.tone(1250, 0.05, 'square', 0.035, 0, 1800);
+          this.tone(1250, 0.05, 'square', 0.03, 0, 1800);
         }
         playBeamWarn() {
-          this.tone(880, 0.12, 'sawtooth', 0.06, 0, 1320);
+          this.tone(880, 0.12, 'sawtooth', 0.055, 0, 1320);
         }
         playBeamFire() {
-          this.tone(140, 0.35, 'sawtooth', 0.1, 0, 55);
+          this.tone(140, 0.35, 'sawtooth', 0.09, 0, 55);
         }
         playKill() {
-          this.tone(320, 0.07, 'sawtooth', 0.05, 0, 80);
-          this.tone(640, 0.08, 'triangle', 0.04, 0.03, 960);
+          this.tone(320, 0.07, 'sawtooth', 0.045, 0, 80);
+          this.tone(640, 0.08, 'triangle', 0.035, 0.03, 960);
         }
         playTelomere() {
-          this.tone(880, 0.06, 'sine', 0.06, 0, 1320);
-          this.tone(1320, 0.09, 'sine', 0.05, 0.04, 1760);
+          this.tone(880, 0.06, 'sine', 0.055, 0, 1320);
+          this.tone(1320, 0.09, 'sine', 0.045, 0.04, 1760);
         }
         playWeaponUp() {
-          this.tone(587.33, 0.08, 'square', 0.06, 0);
-          this.tone(880, 0.12, 'square', 0.06, 0.06);
+          this.tone(587.33, 0.08, 'square', 0.055, 0);
+          this.tone(880, 0.12, 'square', 0.055, 0.06);
         }
         play1Up() {
           [523, 659, 784, 1046, 784, 1046].forEach((f, i) => {
-            this.tone(f, 0.09, 'triangle', 0.07, i * 0.065);
+            this.tone(f, 0.09, 'triangle', 0.065, i * 0.065);
           });
         }
         playLevelUp() {
           [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-            this.tone(f, 0.12, 'square', 0.055, i * 0.06);
+            this.tone(f, 0.12, 'square', 0.05, i * 0.06);
           });
         }
         playMago() {
           [659, 784, 987, 1318, 1567].forEach((f, i) => {
-            this.tone(f, 0.11, 'sine', 0.07, i * 0.05);
+            this.tone(f, 0.11, 'sine', 0.065, i * 0.05);
           });
         }
         playMusuko() {
-          this.tone(240, 0.18, 'sawtooth', 0.08, 0, 110);
-          this.tone(180, 0.25, 'sawtooth', 0.08, 0.15, 85);
+          this.tone(240, 0.18, 'sawtooth', 0.075, 0, 110);
+          this.tone(180, 0.25, 'sawtooth', 0.075, 0.15, 85);
         }
         playEnrage() {
           [220, 311, 220, 440].forEach((f, i) => {
-            this.tone(f, 0.12, 'sawtooth', 0.08, i * 0.06);
+            this.tone(f, 0.12, 'sawtooth', 0.075, i * 0.06);
           });
         }
         playReincarnate() {
           [392, 523, 659, 784, 1046, 1318, 1568].forEach((f, i) => {
-            this.tone(f, 0.16, 'triangle', 0.08, i * 0.07);
+            this.tone(f, 0.16, 'triangle', 0.075, i * 0.07);
           });
         }
         playDamage() {
-          this.tone(150, 0.18, 'sawtooth', 0.09, 0, 55);
+          this.tone(150, 0.18, 'sawtooth', 0.085, 0, 55);
         }
         playBomb() {
-          this.tone(110, 0.55, 'sawtooth', 0.13, 0, 35);
-          [330, 440, 660, 880, 1320].forEach((f, i) => this.tone(f, 0.28, 'square', 0.06, i * 0.05));
+          this.tone(110, 0.55, 'sawtooth', 0.12, 0, 35);
+          [330, 440, 660, 880, 1320].forEach((f, i) => this.tone(f, 0.28, 'square', 0.055, i * 0.05));
         }
       }
 
@@ -422,7 +547,6 @@
         { stage: 12, name: 'ラスボス：自身の嫁ババア', emoji: '👹', hp: 7800, pattern: 'yome',    line1: '「あんた！勝手に若返って浮気する気かい！！」', line2: '「誰が勝手に若返っていいって言った！！」', babaaBossName: 'ラスボス：調子に乗った20代夫', babaaBossEmoji: '🦸‍♂️' }
       ];
 
-      // isArmored: true の敵は通常ワイド弾を70%軽減し、レーザー・ミサイル・電撃が特効！
       const NEIGHBOR_ENEMIES = [
         { name: 'ゴミ捨て場のカラス',     emoji: '🐦‍⬛', hp: 22, speed: 84,  score: 100, telo: 6,  r: 15, shootRate: 0,   moveType: 'diag',     isArmored: false },
         { name: 'ベル鳴らし自転車おばさん', emoji: '🚲', hp: 32, speed: 100, score: 140, telo: 8,  r: 17, shootRate: 0,   moveType: 'straight', isArmored: false },
@@ -433,7 +557,6 @@
         { name: 'ゴミ出し厳しい管理人',   emoji: '🚮', hp: 56, speed: 56,  score: 250, telo: 13, r: 19, shootRate: 1.4, moveType: 'zigzag',   isArmored: false }
       ];
 
-      // 道中に乱入するエリート中ボス3種
       const ELITE_INTRUDERS = [
         { name: '頑固な町内会長',       emoji: '🎖️', hp: 260, speed: 34, score: 650, telo: 28, r: 26, shootRate: 1.3,  eliteType: 'chairman', isArmored: true },
         { name: '健康マニア集団リーダー', emoji: '💪', hp: 230, speed: 58, score: 620, telo: 26, r: 25, shootRate: 1.1,  eliteType: 'fitness',  isArmored: false },
@@ -441,10 +564,54 @@
       ];
 
       /* ------------------------------------------------------------------------
-         3. DOM参照・セーブデータ（2週目解放フラグ）
+         3. DOM参照・セーブデータ（2週目解放フラグ・難易度別ハイスコア＆最高ステージ）
          ------------------------------------------------------------------------ */
       const STORAGE_KEY_BABAA = 'ggstg_babaa_unlocked_v1';
+      const STORAGE_KEY_RECORDS = 'ggstg_records_v1';
       let babaaUnlocked = localStorage.getItem(STORAGE_KEY_BABAA) === '1';
+
+      function loadRecords() {
+        const defaultRecords = {
+          easy:   { score: 0, stage: 1, cleared: false },
+          normal: { score: 0, stage: 1, cleared: false },
+          hell:   { score: 0, stage: 1, cleared: false }
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_RECORDS);
+          if (!raw) return defaultRecords;
+          const parsed = JSON.parse(raw);
+          return {
+            easy:   { ...defaultRecords.easy,   ...(parsed.easy || {}) },
+            normal: { ...defaultRecords.normal, ...(parsed.normal || {}) },
+            hell:   { ...defaultRecords.hell,   ...(parsed.hell || {}) }
+          };
+        } catch (e) {
+          return defaultRecords;
+        }
+      }
+
+      let records = loadRecords();
+
+      function saveRecord(diff, score, stage, cleared = false) {
+        const cur = records[diff] || { score: 0, stage: 1, cleared: false };
+        let isNewScore = false;
+        if (score > cur.score) {
+          cur.score = score;
+          isNewScore = true;
+        }
+        if (stage > cur.stage) {
+          cur.stage = stage;
+        }
+        if (cleared) {
+          cur.cleared = true;
+          cur.stage = 12;
+        }
+        records[diff] = cur;
+        try {
+          localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+        } catch (e) {}
+        return { isNewScore, record: cur };
+      }
 
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
@@ -469,12 +636,30 @@
       const rejuvBanner = document.getElementById('rejuvBanner');
       const statusPill = document.getElementById('statusPill');
       const bombBtn = document.getElementById('bombBtn');
+      const dragModeBtn = document.getElementById('dragModeBtn');
+      const controlHintText = document.getElementById('controlHintText');
+      const highScoreSummary = document.getElementById('highScoreSummary');
 
       const startOverlay = document.getElementById('startOverlay');
       const startBabaaBtn = document.getElementById('startBabaaBtn');
       const lockHintText = document.getElementById('lockHintText');
       const levelUpOverlay = document.getElementById('levelUpOverlay');
       const endOverlay = document.getElementById('endOverlay');
+
+      // オーバーレイ表示直後の誤タップ防止タイムスタンプ
+      let overlayGuardUntil = 0;
+      function setOverlayGuard(ms = 450) {
+        overlayGuardUntil = performance.now() + ms;
+      }
+      function isOverlayGuarded() {
+        return performance.now() < overlayGuardUntil;
+      }
+
+      function refreshHighScoreUI(diff) {
+        const rec = records[diff] || { score: 0, stage: 1, cleared: false };
+        const crown = rec.cleared ? '👑制覇 ' : '';
+        highScoreSummary.textContent = `🏆 ${crown}${rec.score.toLocaleString()}pt (最高ST${rec.stage})`;
+      }
 
       function refreshTitleUnlockUI() {
         if (babaaUnlocked) {
@@ -485,6 +670,7 @@
         } else {
           startBabaaBtn.classList.add('hidden');
         }
+        refreshHighScoreUI(state.difficulty);
       }
 
       /* ------------------------------------------------------------------------
@@ -493,8 +679,9 @@
       const state = {
         running: false,
         paused: false,
-        mode: 'jijii',       // 'jijii' (1週目) or 'babaa' (2週目)
+        mode: 'jijii',        // 'jijii' (1週目) or 'babaa' (2週目)
         difficulty: 'normal', // 'easy' | 'normal' | 'hell'
+        dragMode: 'relative', // 'relative' (指の移動差分) | 'direct' (指の位置追従)
         width: 360,
         height: 560,
         score: 0,
@@ -542,21 +729,29 @@
         lasers: [],
         enemies: [],
         enemyBullets: [],
-        bossBeams: [],        // 予告線付き極太ビーム
+        bossBeams: [],
         telomeres: [],
         items: [],
         particles: [],
         popups: [],
         stars: [],
         keys: { left: false, right: false, up: false, down: false },
-        pointer: { active: false, x: 0, y: 0 }
+        pointer: {
+          active: false,
+          x: 0,
+          y: 0,
+          lastClientX: 0,
+          lastClientY: 0
+        }
       };
 
       // 難易度選択ボタンのUI切り替え
       const diffBtns = document.querySelectorAll('.diff-btn');
       const diffDescText = document.getElementById('diffDescText');
       diffBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isOverlayGuarded()) return;
           const d = btn.dataset.diff;
           state.difficulty = d;
           diffBtns.forEach(b => {
@@ -570,7 +765,24 @@
             btn.className = 'diff-btn py-1.5 px-1 rounded-lg border text-[10px] font-black transition cursor-pointer bg-rose-600/25 border-rose-500 text-rose-200 shadow';
           }
           diffDescText.textContent = DIFFICULTY_CONFIG[d].desc;
+          refreshHighScoreUI(d);
         });
+      });
+
+      // スマホ操作方式切替ボタン（相対移動 ⇔ 指先追従）
+      dragModeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.dragMode = state.dragMode === 'relative' ? 'direct' : 'relative';
+        state.pointer.active = false;
+        if (state.dragMode === 'relative') {
+          dragModeBtn.textContent = '👆相対';
+          controlHintText.textContent = '👆 相対ドラッグ移動（指で自機が隠れない！）';
+          showToast('👆 操作切替：相対ドラッグ移動（指の移動差分だけ自機が動く）');
+        } else {
+          dragModeBtn.textContent = '🎯追従';
+          controlHintText.textContent = '🎯 ダイレクト追従移動（指の少し上に自機が追従）';
+          showToast('🎯 操作切替：ダイレクト追従移動');
+        }
       });
 
       /* ------------------------------------------------------------------------
@@ -583,8 +795,6 @@
         return Math.max(0, Math.min(1, (98 - p.age) / 78));
       }
 
-      // ★ 3) 若返るほど当たり判定が大きくなる「若気の至りリスク」
-      // 98歳（腰曲がり）：6px → 20代全盛期（胸を張る）：14px
       function getPlayerHitboxRadius() {
         const p = state.player;
         if (p.reincarnated && !p.awakened20) {
@@ -595,7 +805,6 @@
         return Math.round((6 + youth * 8 + extra) * 10) / 10;
       }
 
-      // ★ 1) プレイヤーの現在推定DPSをリアルタイム算出
       function getPlayerEstimatedDPS() {
         const p = state.player;
         const baseDmg = getBaseDamage();
@@ -607,7 +816,6 @@
         let mainMult = 1.0;
         if (p.mainType === 'wide') {
           const ways = mLv === 1 ? 1 : (mLv === 2 ? 3 : (mLv === 3 ? 5 : 7));
-          // 全弾フルヒット換算だと過剰になるため実効ヒット係数0.62を掛ける
           mainMult = ways * 0.62 * (0.72 + mLv * 0.14);
         } else if (p.mainType === 'laser') {
           mainMult = 0.95 + mLv * 0.28;
@@ -623,15 +831,13 @@
         return Math.max(50, mainDps + subDps);
       }
 
-      // プレイヤーDPSとステージ数に追従する敵HP倍率（20代フル強化でも雑魚が1〜2秒耐える）
       function getEnemyHpMultiplier() {
         const cfg = DIFFICULTY_CONFIG[state.difficulty];
         const dps = getPlayerEstimatedDPS();
-        const baseDps = 55; // 98歳初期状態のDPS
+        const baseDps = 55;
         const dpsRatio = Math.max(1, dps / baseDps);
         const stageFactor = 1 + (state.stage - 1) * 0.16;
         const modeFactor = state.mode === 'babaa' ? 1.35 : 1.0;
-        // 対数＋線形ハイブリッドでインフレ火力にしっかり食らいつく
         const scaled = (1 + (dpsRatio - 1) * cfg.dpsScale) * stageFactor * modeFactor;
         return Math.max(1.0, scaled);
       }
@@ -772,7 +978,6 @@
 
         rangeStatText.textContent = curRange >= 650 ? '📏MAX' : `📏${curRange}px`;
 
-        // 状態ピル表示
         if (p.awakened20) {
           statusPill.textContent = '🌟 転生20歳・完全無敵覚醒中！';
           statusPill.className = 'pointer-events-none absolute top-11 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-black shadow-md whitespace-nowrap z-20 border bg-amber-400/95 text-slate-950 border-white';
@@ -824,6 +1029,7 @@
       }
 
       function startNewGame(mode = 'jijii') {
+        if (isOverlayGuarded()) return;
         sound.init();
         resizeCanvas();
         initStars();
@@ -842,6 +1048,7 @@
         state.timeSaleTimer = 0;
         state.timeSaleCooldown = 14;
         state.lastAgingToastAge = 98;
+        state.pointer.active = false;
 
         const isBabaa = mode === 'babaa';
         cabinetFrame.classList.toggle('border-fuchsia-500/80', isBabaa);
@@ -891,6 +1098,8 @@
         levelUpOverlay.classList.add('hidden');
         endOverlay.classList.add('hidden');
 
+        sound.setBgm(isBabaa ? 'babaa' : 'stage');
+
         const cfg = DIFFICULTY_CONFIG[state.difficulty];
         updateHUD();
         if (isBabaa) {
@@ -912,7 +1121,6 @@
 
         sound.playLevelUp();
 
-        // 転生ルート（0歳→20歳へ成長）
         if (p.reincarnated) {
           const oldAge = p.age;
           p.age = Math.min(20, p.age + 4);
@@ -933,7 +1141,6 @@
           return;
         }
 
-        // 通常ルート（98歳→20歳へ若返り）
         const ageDrop = p.age > 60 ? 6 : 5;
         const oldAge = p.age;
         p.age = Math.max(20, p.age - ageDrop);
@@ -942,11 +1149,13 @@
         updateHUD();
 
         if (p.age === 20 && oldAge > 20) {
-          showToast('🦸‍♂️ 20歳全盛期到達！判定14px拡大＆1.2秒ごとに代謝老化！攻め続けろ！');
+          showToast('🦸‍♂️ 20歳全盛期到達！判定14px拡大＆高速老化！攻め続けろ！');
         }
 
-        // RPGスキル3択モーダル
         state.paused = true;
+        state.pointer.active = false;
+        setOverlayGuard(350);
+
         document.getElementById('lvlUpSub').textContent = state.mode === 'babaa' ? '👵 MADAM REJUVENATION!' : '🧬 TELOMERE EVOLUTION!';
         document.getElementById('lvlUpTitle').textContent = `✨ ${p.age}歳に若返った！`;
         document.getElementById('lvlUpDesc').textContent = `判定核 ${getPlayerHitboxRadius()}px に拡大！装甲敵に効く強化を選べ！`;
@@ -988,7 +1197,9 @@
         `).join('');
 
         choicesEl.querySelectorAll('.skill-choice-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isOverlayGuarded()) return;
             choices[Number(btn.dataset.idx)].apply();
             levelUpOverlay.classList.add('hidden');
             state.paused = false;
@@ -1001,7 +1212,7 @@
       }
 
       /* ------------------------------------------------------------------------
-         8. 命がけ自爆ボム（残機1消費：1〜11面ボス即死 / 12面ラスボス無効）
+         8. 命がけ自爆ボム（処理順序を厳密化し、相打ち時は「撃破成功後に敗北処理」へ）
          ------------------------------------------------------------------------ */
       function useSuicideBomb() {
         const p = state.player;
@@ -1026,22 +1237,33 @@
           addPopup(finalBoss.x, finalBoss.y, '自爆完全無効!!', '#f43f5e');
         } else {
           let killedBoss = false;
-          state.enemies.forEach(e => {
+          for (let i = state.enemies.length - 1; i >= 0; i--) {
+            const e = state.enemies[i];
             if (e.isBoss) killedBoss = true;
-            e.hp = 0;
-            e.bombed = true; // ボム撃破時は撃ち返しなし
+            state.score += e.score;
             spawnExplosion(e.x, e.y, '#fbbf24', e.isBoss ? 36 : 12);
-          });
+            state.enemies.splice(i, 1);
+          }
+
           if (killedBoss) {
-            showToast('💣 命がけ自爆炸裂！ステージボスを一撃で葬った！', 'from-amber-500 to-rose-600 text-white');
-          } else {
+            state.bossBeams = [];
+            state.stage += 1;
+            state.stageTimer = 0;
+            state.eliteSpawnedInStage = false;
+            state.bossSpawned = false;
+            saveRecord(state.difficulty, state.score, state.stage, false);
+            if (p.lives > 0) {
+              sound.setBgm(state.mode === 'babaa' ? 'babaa' : 'stage');
+              showToast(`💣 命がけ自爆炸裂！ボスを一撃で葬り STAGE ${state.stage} へ！`, 'from-amber-500 to-rose-600 text-white');
+            }
+          } else if (p.lives > 0) {
             showToast('💣 命がけ自爆炸裂！画面内の敵大群と弾幕を吹き飛ばした！', 'from-amber-500 to-rose-600 text-white');
           }
         }
 
-        updateHUD();
-
         if (p.lives <= 0) {
+          p.hp = 0;
+          updateHUD();
           handleLifeDepleted(true);
         } else {
           p.hp = p.maxHp;
@@ -1058,7 +1280,6 @@
         const idx = forcedTplIndex !== null ? forcedTplIndex : Math.floor(Math.random() * maxPool);
         const tpl = NEIGHBOR_ENEMIES[idx];
 
-        // ★ 1) プレイヤーの現在推定DPSに追従して敵HPを決定！
         const hpMult = getEnemyHpMultiplier();
         const scaledHp = Math.round(tpl.hp * hpMult);
 
@@ -1097,7 +1318,6 @@
         const typeRoll = Math.random();
 
         if (typeRoll < 0.34) {
-          // V字カラス大編隊（5〜7羽）
           const count = chaos >= 2.0 ? 7 : 5;
           const centerX = 70 + Math.random() * (w - 140);
           for (let i = 0; i < count; i++) {
@@ -1108,7 +1328,6 @@
           }
           addPopup(centerX, 34, '🐦‍⬛ カラスV字大編隊!', '#38bdf8');
         } else if (typeRoll < 0.68) {
-          // 横一列ラッシュ（20代以上 or ST3以上は中央に「🛡️盾持ち町内会」が混ざる！）
           const cols = 6;
           const gapCol = Math.floor(Math.random() * cols);
           const stepX = (w - 48) / (cols - 1);
@@ -1120,7 +1339,6 @@
           }
           addPopup(w * 0.5, 34, useShield ? '🛡️ 盾持ち混成横一列壁!' : '🚲 自転車横一列ラッシュ!', '#fbbf24');
         } else {
-          // ジグザグ原付暴走族連隊
           const count = chaos >= 2.2 ? 5 : 4;
           const startX = 50 + Math.random() * (w - 100);
           const dir = Math.random() < 0.5 ? -95 : 95;
@@ -1175,6 +1393,8 @@
         const isBabaaMode = state.mode === 'babaa';
         const isFinal = state.stage === 12;
 
+        sound.setBgm('boss');
+
         const bossName = (isFinal && isBabaaMode) ? info.babaaBossName : info.name;
         const bossEmoji = (isFinal && isBabaaMode) ? info.babaaBossEmoji : info.emoji;
 
@@ -1210,13 +1430,11 @@
         showToast(`⚠️ ST${state.stage} ${bossName}！${line}`, isFinal ? 'from-rose-600 to-fuchsia-600 text-white' : 'from-amber-400 to-orange-500 text-slate-950');
       }
 
-      // ★ 2) 敵撃破時の「恨みの撃ち返し弾」生成
       function spawnRevengeBullets(x, y, isElite) {
         const cfg = DIFFICULTY_CONFIG[state.difficulty];
         if (cfg.revengeProb <= 0) return;
 
         const jealousy = getJealousyRatio();
-        // らくらく介護以外で、若返っている or 地獄モード or エリート撃破時に発動
         const prob = isElite
           ? 1.0
           : Math.min(1.0, cfg.revengeProb * (state.difficulty === 'hell' ? 1.0 : jealousy * 1.15));
@@ -1224,7 +1442,6 @@
         if (prob <= 0.05 || Math.random() > prob) return;
 
         const p = state.player;
-        // 至近距離すぎる撃ち返し（封印距離65px以内）は理不尽回避のため抑制
         if (Math.hypot(p.x - x, p.y - y) < 65) return;
 
         const ang = Math.atan2(p.y - y, p.x - x);
@@ -1293,7 +1510,6 @@
          10. プレイヤー発射ロジック（装甲敵への特効＆軽減処理含む）
          ------------------------------------------------------------------------ */
       function applyLaserDamageToEnemy(e, rawDmg) {
-        // レーザー・へそくり電撃・6連メガ粒子砲は「🛡️装甲敵」に対して135%の装甲貫通特効！
         const finalDmg = e.isArmored ? Math.round(rawDmg * 1.35) : rawDmg;
         e.hp -= finalDmg;
       }
@@ -1308,7 +1524,6 @@
 
         sound.playShoot(p.age, state.mode === 'babaa', isSuper);
 
-        // 【ババア専用】🟣 へそくりホーミングレーザー（装甲貫通）
         if (p.mainType === 'hesokuri') {
           const beamCount = Math.min(4, 1 + Math.floor(effLv / 2));
           for (let b = 0; b < beamCount; b++) {
@@ -1340,7 +1555,6 @@
           return;
         }
 
-        // 【雷電式メイン②】🔵 貫通レーザー（装甲貫通特効！）
         if (p.mainType === 'laser') {
           const beamWidth = 6 + effLv * 4;
           const beamTopY = Math.max(-20, p.y - maxRange);
@@ -1366,7 +1580,6 @@
           return;
         }
 
-        // 【雷電式メイン①】🔴 ワイドショット（1〜7方向拡散：装甲敵には軽減される）
         const count = effLv === 1 ? 1 : (effLv === 2 ? 3 : (effLv === 3 ? 5 : 7));
         const speed = 340 + (98 - p.age) * 3.6 + (isSuper ? 260 : 0);
         const angleStep = 0.12;
@@ -1396,7 +1609,6 @@
         const isSuper = p.piggyback === 'mago' || p.awakened20;
         const effLv = isSuper ? 5 : p.subLevel;
 
-        // 【ババア専用】🌈 ババアの威光ミサイル（6連装拡散メガ粒子砲）
         if (p.subType === 'ikoh') {
           const beamCount = 6;
           const spreadAngle = 0.52;
@@ -1432,7 +1644,6 @@
           return;
         }
 
-        // 【雷電式サブ①＆②】🟡 ストレート爆風ミサイル / 🟢 ホーミングミサイル（装甲貫通特効！）
         const pairs = effLv >= 4 ? 2 : 1;
         const mDmg = Math.round(baseDmg * (0.72 + effLv * 0.24));
         const mSpeed = 295 + (98 - p.age) * 2.5 + (isSuper ? 220 : 0);
@@ -1550,8 +1761,14 @@
         }
 
         state.running = false;
+        state.pointer.active = false;
+        sound.setBgm('none');
+        setOverlayGuard(480);
+
+        const saved = saveRecord(state.difficulty, state.score, state.stage, false);
         const bossInfo = STAGE_BOSSES[state.stage - 1];
         const cfg = DIFFICULTY_CONFIG[state.difficulty];
+
         document.getElementById('endIcon').textContent = '🏥';
         document.getElementById('endBadge').textContent = state.mode === 'babaa' ? '2週目・ババア編 敗北' : 'GAME OVER';
         document.getElementById('endTitle').textContent = state.mode === 'babaa'
@@ -1559,10 +1776,13 @@
           : 'ぎっくり腰でリタイア…';
         document.getElementById('endTitle').className = 'text-xl sm:text-2xl font-black text-rose-400';
         document.getElementById('endDesc').textContent = `STAGE ${state.stage}（${bossInfo.name}）にて力尽きた…！（到達年齢：${p.age}歳）`;
+
+        document.getElementById('newRecordBanner').classList.toggle('hidden', !saved.isNewScore);
         document.getElementById('endFinalDiff').textContent = `難易度：${cfg.label}`;
         document.getElementById('endFinalStage').textContent = `到達ステージ：STAGE ${state.stage} / 12`;
         document.getElementById('endFinalAge').textContent = `最終年齢：${p.age}歳 (Lv.${p.level})`;
         document.getElementById('endFinalScore').textContent = `最終スコア：${state.score.toLocaleString()} pt`;
+        document.getElementById('endBestRecord').textContent = `この難易度の最高記録：${saved.record.score.toLocaleString()} pt (最高ST ${saved.record.stage})`;
         endOverlay.classList.remove('hidden');
       }
 
@@ -1571,8 +1791,13 @@
          ------------------------------------------------------------------------ */
       function triggerGameClear() {
         state.running = false;
+        state.pointer.active = false;
+        sound.setBgm('none');
+        setOverlayGuard(550);
+
         const p = state.player;
         const cfg = DIFFICULTY_CONFIG[state.difficulty];
+        const saved = saveRecord(state.difficulty, state.score, 12, true);
         sound.playReincarnate();
 
         if (state.mode === 'babaa') {
@@ -1599,10 +1824,12 @@
           document.getElementById('endDesc').textContent = '転生に頼らず98歳から自力で若返り、最凶の嫁ババアとの夫婦喧嘩に勝利！タイトル画面に【2週目：嫁ババア編】が解放されたぞ！';
         }
 
+        document.getElementById('newRecordBanner').classList.toggle('hidden', !saved.isNewScore);
         document.getElementById('endFinalDiff').textContent = `クリア難易度：${cfg.label}`;
         document.getElementById('endFinalStage').textContent = '全12ステージ完全制覇！';
         document.getElementById('endFinalAge').textContent = `クリア時年齢：${p.age}歳 (Lv.${p.level})`;
         document.getElementById('endFinalScore').textContent = `最終スコア：${state.score.toLocaleString()} pt`;
+        document.getElementById('endBestRecord').textContent = `この難易度の最高記録：${saved.record.score.toLocaleString()} pt (👑制覇)`;
         endOverlay.classList.remove('hidden');
       }
 
@@ -1621,8 +1848,6 @@
         if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt);
         if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
 
-        // ★ 3) 若返りすぎの副作用「超高速の代謝老化」
-        // 20代全盛期は燃費が悪すぎ、激闘モードで1.2秒ごと、地獄モードで1.02秒ごとに+1歳！
         if (!p.reincarnated && !p.awakened20 && p.piggyback !== 'mago' && p.age < 98) {
           p.metabolismTimer += dt;
           const baseDecay = Math.max(1.20, 3.6 - jealousy * 2.40);
@@ -1639,7 +1864,6 @@
           }
         }
 
-        // 2週目専用：スーパー特売タイムセール管理
         if (state.mode === 'babaa') {
           if (state.timeSaleTimer > 0) {
             state.timeSaleTimer = Math.max(0, state.timeSaleTimer - dt);
@@ -1656,7 +1880,6 @@
           }
         }
 
-        // 息子に脛を齧られている間のスリップダメージ
         if (p.piggyback === 'musuko') {
           p.musukoTickTimer += dt;
           if (p.musukoTickTimer >= 0.45) {
@@ -1674,7 +1897,6 @@
           }
         }
 
-        // 背景星スクロール
         state.stars.forEach(s => {
           s.y += s.speed * dt;
           if (s.y > h) {
@@ -1696,7 +1918,7 @@
           const len = Math.hypot(moveX, moveY);
           p.x += (moveX / len) * spd * dt;
           p.y += (moveY / len) * spd * dt;
-        } else if (state.pointer.active) {
+        } else if (state.pointer.active && state.dragMode === 'direct') {
           const dx = state.pointer.x - p.x;
           const dy = state.pointer.y - p.y;
           const dist = Math.hypot(dx, dy);
@@ -1709,7 +1931,7 @@
         p.x = Math.max(20, Math.min(w - 20, p.x));
         p.y = Math.max(40, Math.min(h - 24, p.y));
 
-        // 2) オート射撃（メイン ＋ 別枠ミサイル）
+        // 2) オート射撃
         p.fireTimer -= dt;
         if (p.fireTimer <= 0) {
           p.fireTimer = getEffectiveFireInterval();
@@ -1774,7 +1996,7 @@
           if (state.lasers[i].life <= 0) state.lasers.splice(i, 1);
         }
 
-        // 5) ステージ進行＆大編隊＆エリート中ボス＆単体スポーン
+        // 5) ステージ進行＆敵スポーン
         state.stageTimer += dt;
 
         if (!state.eliteSpawnedInStage && !state.bossSpawned && state.stageTimer >= 7.5) {
@@ -1823,7 +2045,7 @@
           }
         }
 
-        // 7) 敵更新・発狂チェック・ボス＆エリート攻撃・当たり判定
+        // 7) 敵更新・発狂チェック・当たり判定
         for (let i = state.enemies.length - 1; i >= 0; i--) {
           const e = state.enemies[i];
           e.phaseTimer += dt;
@@ -1846,7 +2068,6 @@
               if (e.x < 46 || e.x > w - 46) e.vx *= -1;
             }
 
-            // ボスの予告線付き極太ビーム発射タイマー
             e.beamCooldown -= dt;
             if (e.beamCooldown <= 0 && e.y >= 65) {
               e.beamCooldown = state.difficulty === 'hell' ? (e.enraged ? 3.2 : 4.4) : (e.enraged ? 4.2 : 6.0);
@@ -1914,7 +2135,7 @@
             }
           }
 
-          // プレイヤー弾との衝突（🛡️装甲敵は通常ワイド弾を70%軽減！）
+          // プレイヤー弾との衝突
           for (let j = state.bullets.length - 1; j >= 0; j--) {
             const b = state.bullets[j];
             if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 8) {
@@ -1934,7 +2155,7 @@
             }
           }
 
-          // 別枠ミサイルとの衝突（🛡️装甲敵に対して135%装甲貫通ダメージ！）
+          // ミサイルとの衝突
           if (e.hp > 0) {
             for (let j = state.missiles.length - 1; j >= 0; j--) {
               const m = state.missiles[j];
@@ -1961,7 +2182,6 @@
             spawnExplosion(e.x, e.y, '#34d399', e.isBoss ? 32 : (e.isElite ? 22 : 11));
             addPopup(e.x, e.y, `+${e.score}`, '#fde047');
 
-            // ★ 2) 撃ち返し弾の発生（自爆ボム撃破以外）
             if (!e.bombed && !e.isBoss) {
               spawnRevengeBullets(e.x, e.y, e.isElite);
             }
@@ -1999,6 +2219,8 @@
                 state.stageTimer = 0;
                 state.eliteSpawnedInStage = false;
                 state.bossSpawned = false;
+                saveRecord(state.difficulty, state.score, state.stage, false);
+                sound.setBgm(state.mode === 'babaa' ? 'babaa' : 'stage');
                 showToast(`🎉 ボス撃破！STAGE ${state.stage} / 12 へ突入！`);
               }
             }
@@ -2007,7 +2229,6 @@
             continue;
           }
 
-          // プレイヤー本体との接触（若返ると当たり判定が拡大する！）
           if (Math.hypot(p.x - e.x, p.y - e.y) < e.r + hitRadius) {
             if (p.awakened20) {
               e.hp -= 55;
@@ -2022,7 +2243,7 @@
           if (e.y > h + 45) state.enemies.splice(i, 1);
         }
 
-        // 8) 敵弾の移動＆当たり判定（若気の至り・拡大判定コアで判定！）
+        // 8) 敵弾の移動＆当たり判定
         for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
           const eb = state.enemyBullets[i];
           if (eb.kind === 'fake_mago') {
@@ -2124,7 +2345,7 @@
       }
 
       /* ------------------------------------------------------------------------
-         14. エリート中ボス＆ボス複合弾幕パターン（回転渦巻き＋自機狙い＋発狂）
+         14. エリート中ボス＆ボス複合弾幕パターン
          ------------------------------------------------------------------------ */
       function fireElitePattern(e) {
         const p = state.player;
@@ -2190,7 +2411,6 @@
           return;
         }
 
-        // ★ 複合弾幕：1) 自機狙い扇状高速弾 ＋ 2) 回転渦巻き弾（Spiral Vortex）
         const ways = Math.min(9, 4 + Math.floor(state.stage / 3) + (e.enraged ? 3 : 0));
         for (let i = 0; i < ways; i++) {
           const a = angToPlayer + (i - (ways - 1) / 2) * 0.17;
@@ -2204,7 +2424,6 @@
           });
         }
 
-        // 回転渦巻き弾（弾幕STGらしい隙間抜け弾幕）
         if (state.difficulty !== 'easy') {
           e.spiralAngle += 0.45;
           const spiralWays = e.enraged || state.difficulty === 'hell' ? 6 : 4;
@@ -2338,7 +2557,7 @@
       }
 
       /* ------------------------------------------------------------------------
-         16. Canvas描画（予告線ビーム・装甲シールド・拡大する当たり判定コア・撃ち返し弾）
+         16. Canvas描画
          ------------------------------------------------------------------------ */
       function render() {
         const dpr = window.devicePixelRatio || 1;
@@ -2376,7 +2595,6 @@
         const vis = getPlayerVisualInfo();
         const hitR = getPlayerHitboxRadius();
 
-        // 射程限界可視化サークル
         if (curRange < h * 0.95) {
           ctx.save();
           ctx.beginPath();
@@ -2395,7 +2613,6 @@
           ctx.restore();
         }
 
-        // ★ ボス予告線付き極太ビーム描画
         state.bossBeams.forEach(bm => {
           const ex = bm.x + Math.cos(bm.angle) * (h + 150);
           const ey = bm.y + Math.sin(bm.angle) * (h + 150);
@@ -2423,7 +2640,6 @@
           ctx.restore();
         });
 
-        // プレイヤーレーザー・電撃・6連メガ粒子砲
         state.lasers.forEach(ls => {
           const alpha = Math.max(0, ls.life / ls.maxLife);
           ctx.save();
@@ -2477,7 +2693,6 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
-        // 🧬 テロメア
         state.telomeres.forEach(t => {
           ctx.beginPath();
           ctx.arc(t.x, t.y, 10, 0, Math.PI * 2);
@@ -2487,7 +2702,6 @@
           ctx.fillText('🧬', t.x, t.y);
         });
 
-        // アイテム＆NPC
         state.items.forEach(it => {
           ctx.save();
           if (it.kind === '1up') {
@@ -2538,7 +2752,6 @@
           ctx.restore();
         });
 
-        // プレイヤー弾
         state.bullets.forEach(b => {
           const fade = Math.max(0.3, 1 - (b.traveled / b.maxRange) * 0.6);
           ctx.save();
@@ -2548,7 +2761,6 @@
           ctx.restore();
         });
 
-        // ミサイル
         state.missiles.forEach(m => {
           ctx.save();
           ctx.font = '14px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
@@ -2556,7 +2768,6 @@
           ctx.restore();
         });
 
-        // 敵キャラクター（ボス発狂・エリート・🛡️装甲オーラ付き）
         state.enemies.forEach(e => {
           ctx.save();
 
@@ -2570,7 +2781,6 @@
             ctx.lineWidth = 2.5;
             ctx.stroke();
           } else if (e.isArmored) {
-            // 装甲持ち敵のメタリックブルー六角シールド風リング
             ctx.beginPath();
             ctx.arc(e.x, e.y, e.r + 3, 0, Math.PI * 2);
             ctx.fillStyle = 'rgba(148, 163, 184, 0.2)';
@@ -2607,7 +2817,6 @@
           ctx.restore();
         });
 
-        // 敵弾（通常弾・渦巻き弾・撃ち返し弾・呪い弾）
         state.enemyBullets.forEach(eb => {
           ctx.save();
           if (eb.kind === 'aging') {
@@ -2617,7 +2826,6 @@
             ctx.font = '17px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
             ctx.fillText('👿', eb.x, eb.y);
           } else if (eb.kind === 'revenge') {
-            // 恨みの撃ち返し弾（紫のひし形弾）
             ctx.translate(eb.x, eb.y);
             ctx.rotate(Math.PI / 4);
             ctx.fillStyle = '#d946ef';
@@ -2645,7 +2853,6 @@
           ctx.restore();
         });
 
-        // プレイヤー本体＆拡大する当たり判定コアの可視化！
         ctx.save();
         if (p.invuln > 0 && Math.floor(p.invuln * 18) % 2 === 0) {
           ctx.globalAlpha = 0.42;
@@ -2685,7 +2892,6 @@
           ctx.fillText('👨', p.x + 12, p.y - 10);
         }
 
-        // ★ 自機中心の当たり判定コア（98歳は極小6px、20代は14pxへ拡大！）
         ctx.beginPath();
         ctx.arc(p.x, p.y, hitR, 0, Math.PI * 2);
         ctx.fillStyle = hitR >= 12 ? 'rgba(244, 63, 94, 0.55)' : 'rgba(56, 189, 248, 0.55)';
@@ -2699,7 +2905,6 @@
         ctx.fillText(`${p.age}歳`, p.x, p.y + 23);
         ctx.restore();
 
-        // パーティクル＆ポップアップ
         state.particles.forEach(pt => {
           ctx.save();
           ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
@@ -2726,7 +2931,7 @@
       }
 
       /* ------------------------------------------------------------------------
-         17. リサイズ・入力・メインループ
+         17. リサイズ・入力（相対ドラッグ移動＆確実ボタン反応）・メインループ
          ------------------------------------------------------------------------ */
       function resizeCanvas() {
         const dpr = window.devicePixelRatio || 1;
@@ -2741,18 +2946,41 @@
 
       window.addEventListener('resize', resizeCanvas);
 
-      function updatePointer(clientX, clientY) {
-        const rect = canvas.getBoundingClientRect();
-        state.pointer.x = clientX - rect.left;
-        state.pointer.y = clientY - rect.top - 24;
+      function handlePointerStart(clientX, clientY) {
+        if (!state.running || state.paused) return;
+        state.pointer.active = true;
+        state.pointer.lastClientX = clientX;
+        state.pointer.lastClientY = clientY;
+        if (state.dragMode === 'direct') {
+          const rect = canvas.getBoundingClientRect();
+          state.pointer.x = clientX - rect.left;
+          state.pointer.y = clientY - rect.top - 26;
+        }
+      }
+
+      function handlePointerMove(clientX, clientY) {
+        if (!state.pointer.active || !state.running || state.paused) return;
+        if (state.dragMode === 'relative') {
+          const dx = clientX - state.pointer.lastClientX;
+          const dy = clientY - state.pointer.lastClientY;
+          state.pointer.lastClientX = clientX;
+          state.pointer.lastClientY = clientY;
+
+          const sluggish = state.player.piggyback === 'musuko' ? 0.38 : 1.05;
+          state.player.x = Math.max(20, Math.min(state.width - 20, state.player.x + dx * sluggish));
+          state.player.y = Math.max(40, Math.min(state.height - 24, state.player.y + dy * sluggish));
+        } else {
+          const rect = canvas.getBoundingClientRect();
+          state.pointer.x = clientX - rect.left;
+          state.pointer.y = clientY - rect.top - 26;
+        }
       }
 
       canvas.addEventListener('mousedown', (e) => {
-        state.pointer.active = true;
-        updatePointer(e.clientX, e.clientY);
+        handlePointerStart(e.clientX, e.clientY);
       });
       window.addEventListener('mousemove', (e) => {
-        if (state.pointer.active) updatePointer(e.clientX, e.clientY);
+        if (state.pointer.active) handlePointerMove(e.clientX, e.clientY);
       });
       window.addEventListener('mouseup', () => {
         state.pointer.active = false;
@@ -2761,19 +2989,21 @@
       canvas.addEventListener('touchstart', (e) => {
         e.preventDefault();
         if (e.touches.length > 0) {
-          state.pointer.active = true;
-          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+          handlePointerStart(e.touches[0].clientX, e.touches[0].clientY);
         }
       }, { passive: false });
 
       canvas.addEventListener('touchmove', (e) => {
         e.preventDefault();
         if (e.touches.length > 0) {
-          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+          handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
         }
       }, { passive: false });
 
       canvas.addEventListener('touchend', () => {
+        state.pointer.active = false;
+      });
+      canvas.addEventListener('touchcancel', () => {
         state.pointer.active = false;
       });
 
@@ -2794,17 +3024,33 @@
         if (e.code === 'ArrowDown' || e.code === 'KeyS') state.keys.down = false;
       });
 
-      document.getElementById('startBtn').addEventListener('click', () => startNewGame('jijii'));
-      startBabaaBtn.addEventListener('click', () => startNewGame('babaa'));
-      document.getElementById('retryBtn').addEventListener('click', () => {
+      document.getElementById('startBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        startNewGame('jijii');
+      });
+
+      startBabaaBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startNewGame('babaa');
+      });
+
+      document.getElementById('retryBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isOverlayGuarded()) return;
         endOverlay.classList.add('hidden');
+        setOverlayGuard(250);
         refreshTitleUnlockUI();
         startOverlay.classList.remove('hidden');
       });
-      bombBtn.addEventListener('click', useSuicideBomb);
+
+      bombBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        useSuicideBomb();
+      });
 
       const soundBtn = document.getElementById('soundBtn');
-      soundBtn.addEventListener('click', () => {
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         const on = sound.toggle();
         soundBtn.textContent = on ? '🔊' : '🔇';
       });
